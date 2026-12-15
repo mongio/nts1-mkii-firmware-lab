@@ -44,8 +44,9 @@ def main() -> int:
         print("The patched raw image has an unexpected size or SHA-256", file=sys.stderr)
         return 3
 
-    if args.output_vsb.resolve() == args.original_vsb.resolve():
-        print("Refusing to overwrite the original VSB", file=sys.stderr)
+    output_path = args.output_vsb.resolve()
+    if output_path in {args.original_vsb.resolve(), args.patched_raw.resolve()}:
+        print("Refusing to overwrite an input file", file=sys.stderr)
         return 4
 
     rebuilt = bytearray(original)
@@ -54,8 +55,8 @@ def main() -> int:
         print("Internal error: header or trailing block changed", file=sys.stderr)
         return 5
 
-    args.output_vsb.write_bytes(rebuilt)
-    print(f"Wrote {len(rebuilt)} bytes to {args.output_vsb}")
+    output_path.write_bytes(rebuilt)
+    print(f"Wrote {len(rebuilt)} bytes to {output_path}")
     print(f"SHA-256: {sha256(rebuilt)}")
     print("The updater/bootloader acceptance of this experimental file is unverified.")
     return 0

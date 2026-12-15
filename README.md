@@ -30,6 +30,12 @@ Apply the patch with:
 python scripts/apply_ips_patch.py original_flash.bin patched_flash.bin patch/nts1_mkii_v1_3_up2_rip.ips
 ```
 
+Rebuild a `.VSB` from your own official 1.3 file and the patched raw image with:
+
+```text
+python scripts/rebuild_vsb.py original.vsb patched_flash.bin experimental.vsb
+```
+
 ## Status
 
 This is an offline prototype. Neither the new code nor the reconstructed updater file has been tested on hardware. The added code uses a region that is `0xFF` in the supplied dump; whether that area is safe to use on hardware remains unverified.
