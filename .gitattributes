@@ -1,0 +1,8 @@
+firmware/rev3/src/map.json text eol=lf
+firmware/rev3/mac/** text eol=lf
+*.vsb binary
+*.VSB binary
+*.ips binary
+*.zip binary
+*.bps binary
+*.html text eol=lf

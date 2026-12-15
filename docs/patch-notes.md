@@ -1,5 +1,7 @@
 # UP2 and RIP patch notes
 
+> **Historical Rev 2 notes.** The current [Rev 3 implementation](../firmware/rev3/Verifica.md) relocates the modified routines. The original addresses below describe the older build.
+
 The prototype targets the raw NTS-1 digital kit mkII 1.3 flash image whose SHA-256 is recorded in the root README.
 
 ## Revision 2

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NTS-1 mkII • Firmware Lab</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#101317;--line:#393f45;--panel:#1b2025;--ink:#f2f3ef;--soft:#aab7bf;--accent:#78efd2;--orange:#ffab69;--font:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:26px auto}header,.row,nav,footer,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.spread{justify-content:space-between}header{margin-bottom:26px}.brand{gap:9px}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1.6px}h1 em{font-size:19px;font-style:normal;color:var(--soft);letter-spacing:-.7px}
+.tag,small,output,code,.kicker,footer{font:12px/1.45 var(--font);letter-spacing:.04em}
+.tag{color:var(--accent);border:1px solid #47726b;padding:3px 7px;border-radius:4px}small,.kicker,footer{color:var(--soft)}.kicker{letter-spacing:.13em;text-transform:uppercase}
+h2{font-size:24px;letter-spacing:-.7px}h3{font-size:17px}
+p{color:#bdc7cd;max-width:70ch}strong{color:var(--ink)}
+button,select,.button,input[type=text]{min-height:39px;border:1px solid #4b535b;border-radius:7px;background:#282f36;color:var(--ink);font:600 14px system-ui;padding:9px 14px;cursor:pointer;max-width:100%}
+button:disabled,select:disabled{opacity:.52;cursor:default}
+button:hover:enabled,.button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid #faf9e9;outline-offset:3px}
+nav{gap:3px;background:#242a30;border-radius:9px;padding:4px}nav button{background:transparent;color:var(--soft);border:none;min-height:34px;padding:7px 17px}
+nav .on,.primary{background:var(--accent);color:#08211c;border-color:transparent}
+.box,article{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:19px}
+#ports{display:flex;gap:12px;flex-wrap:wrap;align-items:end}#ports label{flex:1 1 175px;min-width:0}#ports label:last-child{flex:0 0 99px}select{display:block;width:100%;margin-top:5px;text-overflow:ellipsis}
+#msg,#memmsg{color:var(--soft);margin-top:10px;font-size:13px}
+#controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}
+article{--tone:var(--accent);padding:17px 18px 20px}
+article:nth-child(3n),article:nth-child(3n - 1){--tone:var(--orange)}
+article h3{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+article h3:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--tone)}
+.bank{display:flex;align-items:flex-start;justify-content:space-around;gap:8px}
+.knob{text-align:center;flex:1;min-width:0;display:grid;justify-items:center;gap:4px;position:relative;font-size:14px}
+.dial{--r:0deg;position:relative;width:min(78px,90%);aspect-ratio:1;display:grid;place-items:center;margin-bottom:4px;touch-action:none;cursor:ns-resize;
+background:conic-gradient(from 220deg,var(--tone) 0deg var(--r),#434b51 var(--r) 280deg,transparent 280deg);border-radius:50%}
+.dial:before{content:"";position:absolute;inset:4px;border-radius:50%;background:linear-gradient(145deg,#404750,#171a1e);border:5px solid var(--panel);box-shadow:inset 0 1px 3px #73787f,inset 0 -3px 7px #090a0d}
+.dial:after{content:"";position:absolute;top:17%;width:3px;height:33%;transform-origin:50% 100%;transform:rotate(calc(var(--r) - 140deg));background:linear-gradient(#fff 0 45%,transparent 45%)}
+.dial:focus-visible{outline:2px solid white}.knob output{font-size:15px;color:var(--tone)}.knob small{font-size:11px}
+#memory select{width:auto;margin:0}#memory input{cursor:text;width:160px}
+footer{border-top:1px solid var(--line);margin-top:23px;padding:16px 0;letter-spacing:0}
+a{color:var(--accent)}[hidden]{display:none!important}.warning{color:var(--orange)}.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.steps .box{display:grid;gap:12px;align-content:space-between}.steps .button{justify-self:start}
+#firmware>.box{display:grid;gap:12px}.hash{font:13px/1.55 var(--font);overflow-wrap:anywhere;color:var(--accent);letter-spacing:0}.step{color:var(--accent);font:16px var(--font);margin-right:6px}
+#result{margin:14px 0;overflow-wrap:anywhere}.intro{background:linear-gradient(106deg,#1d3232,#1a2328);border-color:#37524f}
+#state{max-width:100%;overflow-wrap:anywhere}#events{color:var(--accent)}
+@media(max-width:780px){#controls,.steps{grid-template-columns:1fr}#ports label{flex:1 1 45%}article{padding:15px 9px}.bank{gap:3px}.knob{font-size:12px}main{margin:15px auto}nav{width:100%}nav button{flex:1}header{margin-bottom:13px}.box{padding:14px}#memory input{flex:1;min-width:100px}}
+</style>
+<main>
+<header>
+<div class="brand">
+<svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
+<h1>NTS-1 <em>mkII</em></h1><span class="tag">LAB</span>
+</div>
+<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="fwTab" aria-pressed="false">Firmware</button></nav>
+</header>
+<section id="synth">
+<div class="box">
+<div id="ports">
+<button id="connect" class="primary">Connetti MIDI</button>
+<label><span class="kicker">Ingresso</span><select id="portIn" disabled><option value="">Nessuno</option></select></label>
+<label><span class="kicker">Uscita</span><select id="portOut" disabled><option value="">Nessuna</option></select></label>
+<label><span class="kicker">Canale</span><select id="channel"></select></label>
+</div>
+<p id="msg" role="status">Modalità locale. Trascina le manopole in verticale o usa i tasti freccia. Nessun dato inviato.</p>
+</div>
+<div id="controls"></div>
+<div class="box" id="memory">
+<div class="row spread"><h3>Memorie locali</h3><span class="kicker">8 slot · valori CC</span></div>
+<div class="row" style="margin-top:12px">
+<select id="slot" aria-label="Memoria"></select><input id="patchName" type="text" maxlength="28" aria-label="Nome suono" placeholder="Nome del suono">
+<button id="save">Salva</button><button id="recall">Richiama</button><button id="send" disabled>Invia al synth</button>
+</div>
+<p id="memmsg" role="status">Le posizioni iniziali sono di esempio. Il richiamo modifica solo il pannello. Invia al synth trasmette tutti i CC visibili.</p>
+</div>
+</section>
+<section id="firmware" hidden>
+<div class="box intro">
+<div class="row spread"><h2>Arpeggiatore UP2 + RIP</h2><span class="tag">REV 3 · 1.03</span></div>
+<p>Genera i file sul computer usando la tua copia di <a href="https://www.korg.com/us/support/download/software/0/933/5196/" target="_blank" rel="noopener noreferrer">Korg System Updater 1.3 per Mac</a>. La pagina elabora i dati in locale. Per installare il firmware occorre l’app su Mac.</p>
+<p class="warning">Firmware sperimentale. Una prima installazione è riuscita. Il ripristino resta da verificare. Una scrittura fallita può rendere inutilizzabile lo strumento.</p>
+</div>
+<div class="steps">
+<div class="box"><h3><span class="step">01</span> Verifica o genera il VSB</h3><p>Seleziona il VSB originale nella cartella Contents/Resources/vsb dell’app per generare la Rev 3. Puoi anche identificare una copia già modificata.</p>
+<button id="pickVsb" class="button">Scegli file .vsb</button><input id="vsb" type="file" accept=".vsb,.VSB" hidden></div>
+<div class="box"><h3><span class="step">02</span> Prepara l’app Mac</h3><p>Monta il DMG originale e seleziona la cartella che contiene l’app Korg. Questo passaggio genera direttamente lo ZIP con il firmware incluso, anche senza il primo passaggio.</p>
+<button id="pickApp" class="button">Scegli cartella dell’updater</button><input type="file" id="app" webkitdirectory multiple hidden></div>
+</div>
+<div id="result" class="box" hidden><h3 id="job" role="status"></h3><p id="detail"></p><div id="actions" class="row"></div></div>
+<div class="box">
+<p class="kicker">SHA-256 · VSB Rev 3</p><code id="digest" class="hash"></code>
+<p>Prima della firma locale, estrai lo ZIP e leggi LEGGIMI.txt. Il numero 1.03 è uguale su più revisioni. Conserva l’updater originale separatamente.</p>
+</div>
+</section>
+<footer><span id="state">NTS-1 DIGITAL KIT mkII · LAB 0.1</span><span id="events">LOCALE · MIDI OFF</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const banks=[
+ ['Oscillatore',[54,'Shape A'],[55,'Shape B'],[24,'LFO rate'],[26,'LFO depth']],
+ ['Filtro',[43,'Cutoff'],[44,'Risonanza'],[45,'Sweep'],[46,'Velocità']],
+ ['Inviluppo e tremolo',[16,'Attack'],[19,'Release'],[20,'Tremolo'],[21,'Velocità']],
+ ['Arpeggiatore · CC grezzi',[117,'Pattern'],[118,'Intervalli'],[119,'Lunghezza']],
+ ['Modulazione e delay',[28,'Mod A'],[29,'Mod B'],[30,'Delay A'],[31,'Delay B'],[33,'Mix']],
+ ['Riverbero',[34,'Reverb A'],[35,'Reverb B'],[36,'Mix']]
+];
+const controls=new Map(),values={},prefix='nts1.mkii.cc.v1.';
+let access=null,listener=null,enabled=false;
+function tab(fw){
+ $('synth').hidden=fw;$('firmware').hidden=!fw;
+ for(const [id,on] of [['synthTab',!fw],['fwTab',fw]]){
+  $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))
+ }
+ if(fw && access)disconnect();
+}
+$('synthTab').onclick=()=>tab(false);$('fwTab').onclick=()=>tab(true);
+for(let i=1;i<=16;i++)$('channel').add(new Option(i,i));
+const channel=()=>Number($('channel').value)-1;
+function currentOutput(){return enabled?access?.outputs.get($('portOut').value):null}
+function emit(cc){
+ const out=currentOutput();if(!out||out.state!=='connected'||$('synth').hidden)return;
+ try{out.send([0xB0+channel(),cc,values[cc]]);$('events').textContent='OUT · CC '+cc+' / '+values[cc]}
+ catch(e){$('msg').textContent='Invio non riuscito. Controlla la porta MIDI.'}
+}
+function set(cc,v,send=false){
+ const {face,number}=controls.get(cc);const next=Math.max(0,Math.min(127,Math.round(v)));
+ const changed=next!==values[cc];values[cc]=next;
+ face.style.setProperty('--r',next*280/127+'deg');face.setAttribute('aria-valuenow',next);number.value=next;
+ if(send&&changed)emit(cc)
+}
+function makeKnob(group,cc,name,bank){
+ const item=document.createElement('div');item.className='knob';
+ item.innerHTML='<div class="dial" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="127"></div><span></span><output></output><small>CC '+cc+'</small>';
+ const face=item.firstChild;face.setAttribute('aria-label',group+' '+name);
+ item.querySelector('span').textContent=name;
+ controls.set(cc,{face,number:item.querySelector('output')});bank.append(item);
+ set(cc,({43:92,44:22,16:12,19:58,20:0,26:0,33:26,36:22,117:0,118:0,119:42})[cc]??48);
+ face.onpointerdown=e=>{
+  if(e.button!==0)return;
+  face.focus();face.setPointerCapture(e.pointerId);const y=e.clientY,v=values[cc];
+  face.onpointermove=p=>{if(p.pointerId===e.pointerId)set(cc,v+(y-p.clientY)*(p.shiftKey ? 0.18 : 0.85),true)}
+ };
+ face.onlostpointercapture=()=>face.onpointermove=null;
+ face.onkeydown=e=>{
+  const v=values[cc],delta=e.shiftKey?10:1;
+  const opts={ArrowUp:v+delta,ArrowDown:v-delta,ArrowRight:v+delta,ArrowLeft:v-delta,Home:0,End:127};
+  if(Object.hasOwn(opts,e.key)){e.preventDefault();set(cc,opts[e.key],true)}
+ }
+}
+for(const [title,...params] of banks){
+ const card=document.createElement('article');card.innerHTML='<h3></h3><div class="bank"></div>';
+ card.firstChild.textContent=title;$('controls').append(card);
+ for(const [cc,name] of params)makeKnob(title,cc,name,card.lastChild)
+}
+function syncPorts(){
+ if(listener)listener.onmidimessage=null;
+ listener=enabled?access?.inputs.get($('portIn').value):null;
+ if(listener)listener.onmidimessage=({data})=>{
+  if(data.length===3&&data[0]===0xb0+channel()&&controls.has(data[1])){
+   set(data[1],data[2]);$('events').textContent='IN · CC '+data[1]+' / '+data[2]
+  }
+ };
+ const out=currentOutput();$('send').disabled=!out;
+ $('events').textContent=out?'MIDI OUT · CH '+(channel()+1):listener?'MIDI IN':'LOCALE · MIDI OFF';
+ $('msg').textContent=out?'Ogni manopola invia il suo CC. Verifica porta e canale. Sul synth attiva MIDI RX Short Message.':enabled?'Scegli le porte del mkII. Senza uscita selezionata i controlli restano locali.':'Modalità locale. Nessun dato inviato.';
+}
+function refresh(){
+ for(const [id,key] of [['portIn','inputs'],['portOut','outputs']]){
+  const el=$(id),old=el.value;el.replaceChildren(new Option('Nessuna',''));el.disabled=!enabled;
+  if(enabled)for(const p of access[key].values())if(p.state==='connected')el.add(new Option(p.name||p.id,p.id));
+  if(enabled&&access[key].get(old)?.state==='connected')el.value=old;
+ }
+ syncPorts()
+}
+function disconnect(){
+ enabled=false;if(access)access.onstatechange=null;
+ if(listener){listener.onmidimessage=null;listener.close().catch(()=>{});listener=null}
+ const out=access?.outputs.get($('portOut').value);if(out)out.close().catch(()=>{});
+ access=null;refresh();$('connect').textContent='Connetti MIDI'
+}
+$('connect').onclick=async()=>{
+ if(enabled){disconnect();return}
+ if(!navigator.requestMIDIAccess){$('msg').textContent='Web MIDI non disponibile. Prova Chrome su localhost o HTTPS.';return}
+ $('connect').disabled=true;
+ try{
+  const a=await navigator.requestMIDIAccess({sysex:false});if($('synth').hidden)return;
+  access=a;enabled=true;access.onstatechange=refresh;$('connect').textContent='Disconnetti';refresh()
+ }catch(e){$('msg').textContent='MIDI non disponibile. Controlla i permessi del browser.'}
+ finally{$('connect').disabled=false}
+};
+for(const id of ['portIn','portOut','channel'])$(id).onchange=syncPorts;
+function readSlot(n){return JSON.parse(localStorage.getItem(prefix+n)||'null')}
+function listSlots(){
+ const old=$('slot').value;$('slot').replaceChildren();
+ for(let i=1;i<=8;i++){
+  let label='Vuota';try{label=readSlot(i)?.name||label}catch{}
+  $('slot').add(new Option(String(i).padStart(2,'0')+'  '+label,i))
+ }
+ if(old)$('slot').value=old;
+}
+listSlots();
+$('save').onclick=()=>{
+ const n=$('slot').value,name=$('patchName').value.trim()||'Suono '+n;
+ try{
+  if(readSlot(n)&&!confirm('Sostituire la memoria locale '+n+'?'))return;
+  localStorage.setItem(prefix+n,JSON.stringify({name,values}));listSlots();$('memmsg').textContent='Salvato su questo browser. Nessun invio MIDI.'
+ }catch{$('memmsg').textContent='Salvataggio locale non disponibile in questa finestra.'}
+};
+$('recall').onclick=()=>{
+ try{
+  const entry=readSlot($('slot').value);
+  if(!entry){$('memmsg').textContent='La memoria è vuota.';return}
+  for(const cc of controls.keys())if(!Number.isInteger(entry.values[cc])||entry.values[cc]<0||entry.values[cc]>127)throw Error();
+  for(const cc of controls.keys())set(cc,entry.values[cc]);
+  $('patchName').value=entry.name;$('memmsg').textContent='Richiamo locale. Per trasmettere i valori scegli Invia al synth.'
+ }catch{$('memmsg').textContent='Memoria non disponibile o non valida.'}
+};
+$('send').onclick=()=>{if(currentOutput()&&confirm('Inviare i '+controls.size+' valori visibili a '+currentOutput().name+' sul canale '+(channel()+1)+'?'))for(const cc of controls.keys())emit(cc)};
+</script>
+<script>
+'use strict';
+const assets = {"patch":"QlBTMQABnwABn4AsVp+NN/BEvJSNN/CdvWyBjTfwPb50go038Bq/PICNOPDCuRyAjTjwwLo8ZIKJNfAScI6NNPAa/mxknok9qQUQC4+JhXgFcIGJdZ4FsImRfwVwg4kdfwVgNIEFgt/oAfAGCAoMDhASFBYYGhwD8AC8A/BOvAPw6bsD8Oe7A/DUuwPwkbsD8OG7A/DfuwPwKLwD8Pu7APACuADwCLgL6wsLu/v58An7ELsD8OK7IHsBIUhAIHMBKAi/2EYD8Nm7tA2AannacgsqAdEAIhpzA/CvvKNxK3ACmwsrT/AAAwi/I3MD8AK7LIIlghtGBAgEAAAAIEYECAQBAAAlRgQIBAIAACpGBAgEAwAAL0YECAQEAAA0RgQIBAUAADlGBAgEBgAAPkYECAQHAABDRgQIBAgAAEhGBAgECQAAYHEFCAQKAABlcQUIBAsAAFVQMiAAUklQIABEg4VEYYTuKAmJgbyCgoXy+YaEgbyCgoE9ioKBAYKChbj/VoCEgbyCgoXP+YaEgbyCgoEasoKBAYKChZD/PoCEgbyCgoEqkoKBvIKCgSaSgoG8goKBIoqCgbyCgoXt+Y6EgbyCgoXp+ZaEgQGCgoVi/76E/kiHgbyCgoWO+YaEgbyCgoU1+oaEgQGCgoVC/2aAhIG8goKFafmGhIG8goKFEPquhIEBgoKFGP9OgISBvIKChdD4joSBvIKChcz4joSBvIKChcj4hoSBvIKCgeGSgoG8goKB3ZqCgQGCgoXo/r6E/kiHgbyCgoUo+YaEgbyCgoU1+oaEgQGCgoXI/maAhIG8goKFA/mGhIG8goKFEPquhIEBgoKFnv5OgISBvIKChXb4joSBvIKChXL4joSBvIKChW74hoSBvIKCheH5joSBvIKChd35loSBAYKChW7+voT+cI2BvIKChcL4hoSBvIKChTX6hoSBAYKCgU5qgIKBvIKChZ34hoSBvIKChRD6roSBAYKCgSRSgIKBvIKChRz4joSBvIKChRj4joSBvIKChRT4hoSBvIKCheH5joSBvIKChd35loSBAYKCgfRagIKBvIKChTP6boKEgbqCgoXR/paEgbyCgoX8+V6EhIG7goKFyPy2hIG7goKFrf+OhIEBgoKBJwqBgoG7goKFmPy2hIG7goKF6/9+gISBu4KChW38toSBvIKChTr4foCEgbuCgoVC/LaEgbyCgoWJ+EaAhA6BcLmNvvfs/xaCiJ3C9xn8wfcd/p6Qgf+CgoE/koKdwvc5/MH3Ef6mkIG+goKFpPrWhIG9goKFSfiehIG+goKFkfougoSNxff/+oaIncf3xv/k94b5ppCBAYKChY/+9oSBvoKChTz61oSNwvfn/PaIncL3fvvB94L9rpCB/4KChaL9joSdwvec+8H3dP0GjJCdwveb+sH3n/ymkIH/goKF3vqmhJ3C97f6wfeP/I6Qgb6CgoUl+ZaEncL3gPrB94T8ppCB/4KChTf7loSdwvdy+sH3dvymkIH/goKFo/uWhJ3C92T6wfdo/J6Qgf+CgoEQ6oKdwvdN+sH3UfyGkIH/goKFsvqWhJ3C90P6wfdH/IaQgf+CgoUe+5aEncL3OfrB9z38hpCB/4KChY77loSdwvcv+sH3M/yGkIH/goKF/vv2hJ3C9xn6wfcd/K6Qgf+CgoWj+paEncL3CvrB9w78rpCB/4KChQz7loSdwvf7+cH3//uukIH/goKFd/uWhJ3C9+z5wffw+66Qgf+CgoXi+3aBhIG+goKFUfgeg4SBvoKChQv4RoGEgb2CgoXg/06AhAaAcNKN4/ex/a6IjeP3xf2uiI3j9w3/9oiBAYKChfy7loSN4/fn/oaIfoI4go3B98T6BoCIjcH3sfoGgIiNwfee+uaIjeP3//2+iI3B94X65oiN4/eW/r6IjcH3bPo2gIiNwvd9+MaIgb+CgoUW/YaEjcL3V/hegIiNxPcf/16BiI3j99X8poiN3fey+56Ijd33VP6GiIGxgoKFL/3WhI3j98T9poiN3feV+56Ijd33N/6GiIGxgoKFEv3GhIG/goKFj/y+hI3B953/joiNxPer/taIjcH3pvkegIjOyI3B97D/boCIgb+CgoU0/J6Egb+CgoUa/LaEgb+CgoUR/N6EjcP3B/+GiI3D9yb/hoiNxPeJ+J6Igb+CgoUL/I6EjcH3S//miIEBgoKFlv0GgISBv4KChdH7loSNwfck/46IjcH39P6OiIG/goKFxPuehI3B9xb/noiBv4KChbj7noSNwfcK/56Igb+CgoWs+5aEjcH3//6eiIG/goKFofuehI3B9/P+noiBv4KChZX7noSNwffn/p6Igb+CgoWJ+7aEjcH3xviGiJ3B9+3+wfed/Y6Qgb+CgoV3+7aEjcH3tPi2iJ3H98n6xPd5/WaAkI3B95z+hoidwfex/sH3lfqukI3H93P6noidxPdZ/cf3L/qOkI3H9zn6/oiNxPdB/YaIjcH3UPi2iK3H90n6x/dv+sT3H/0ugZiNwfdR/i6BiIG/goKFzfpegISNwPfh/xaAiI3D99b9zoiNxvcE/oaIjcP3A/+OiIG/goKFh/qGhI3B98j9DoCIgQGCgoUO/LaEjcT3q/zGiI3E96z8zoiNwPeC/56IjcD3cP+GiI3B94n5poiNxPeQ/B6AiI3B94b99oiBAYKChTv4FoCEgQGCgoUm+O6EiaWHBYKGidmHBYKGifWHBYKGiQuIBYKGiTmIBYKGiWeIBYKGiROHBYKGiROHBYKGiROHBYKGiROHBYKGiROHBYKGiROHBYKGiROHBYKGiROHBYKGiROHBYKGiROHBYKGiZWIBYKGiauIBYKGicGIBYKGideIBYKGiROHBYKGie2IBcqGjcP3d/yeiI3B99H8toiBAIKChdK/BoGEjcP3TfymiI3B95787oiNw/c+/KaIjcH3h/zuiI3D9y/8poiNwfdw/DaCiI3D90u9NoCIjcH3Yvw2g4iBAYKChVu6LoCEjcT3zbsWgYiNwffc+36HiI3D98a7ZoaIjeP3kfhegYiN4vcT/16BiI3i98n+XoGIjeL39/9OgYiNw/dNug6GiI3B96H5HoCIjcT3i7imiI3E94K4JoCIjcf3nfyWiI3i917+toiN4vc5/oaIjeL3yv6WiI3i97X9hoiN4vee/oaIjeL3t/0OgIiN4vcv/qaIjeL3yP3GiI3i913+loiN4veg/r6IjeL3Av6WiI3i99H+loiBAYKChdr8loSNxPc9+KaIjeL3zP42gYiBsIKChfn9toSN3Pdq/O6IjcL3Zv4ugoiNwfeM+G6BiIEAgoKFnr4ugYSNwffS+I6IjcH3WLmuiI4g643i94D99oiN4vfX/KaIjeL3NP2WiI3i9+f8loiN4vfe/ZaIneL36f3i9xP9rpCN4vc3/RaAiI3i9wr9voiN4vfc/JaIjeL3a/yWiI3i9zb9loiN4vdF/JaIjeL3pPyWiI3i94v9loiN4vfG/JaIjeL38fyWiI3i97j8loiN4vd3/I6IjeL3F/2miI3i92j8loid4vdf/OL3Yf2ukI3i9zX8FoCIjeL35Pu2iI3i91v8poiN4vcU/JaIjeL30/uWiJ3i9+r84vek/K6QjeL3+PsWgIiN4vfX/LaIjeL3jvymiI3i97P7loiN4vei/JaIneL3dfvi9xv9rpCN4veD/A6AiI3i97/7voiNxvc3+5aIjcb3VPuWiI3G94H7joiNxvfJ+5aIgQGCgoXa+paEjcP3Pf6miI3D92i+poiBu4KChaX6roSN4veX/NaIgbqCgoXY/a6EjeL3MvvWiIG6goKFRf+uhI3i9wH7zoiBu4KChb34poSN4vdK/D6BiI3D9zr5roiNw/cW+aaIjcP3D/mmiIGygoKVcvnD9yL5/oyBt4KChU76loSBt4KChVP65oSBwYKChd74joSBwYKChYb5noSBt4KChZz+loSNyvdZ/56IgcGCgoVr+MaEgbCCgoUg+baEjcP3t/h2hoiBwIKChdb/foCElhiGjcr3mf6uiI3c9z34poiBsIKChWL4hoSFIv2+hIG9goKJXvjAgoaFCPrmhI3i94v6NoOIjeL3bvmeiI3i9/j5JoCIgbuCgoWX+KaEgcCCgonC/8CChoU+/76EjeL3ivqWiIG8goKFz7+WhI3i9/D5HoCIjeL3XvqmiIGwgoKFrfnuhI3c9xf4loiBr4KChZD/PoGEgb+CgoUo/uaEjeL3yfmeiI3i91P5FoCIgbqCgoX0/66EjeL3mviuiI3i9075noiN4vdg+ZaIjeL31/kmgIiBuoKChQr7roSBwIKChQT/noSN4veO+F6AiI3i90D4roiBsIKChd747oSN2/dI/5aIga+CgoXB/j6BhIG/goKFWf3WhI3i92j5poiN4vc5+f6IgbqCgoVx+r6EjeL3cfieiI3i95P4LoCIgbqCgoXL+66EgcCCgoVb/p6EjeH3yf8egIiN4fdr/66IgbCCgoUl+O6Ejdv3j/6WiIGvgoKFCP4+gYSBv4KChaD81oSN4vef+KaIjeH3/P/+iIG6goKFOvu+hI3h9+T+noiN4veK+C6AiIG6goKFnvyuhIHAgoKFuv2ehI3h99T/HoCIjeL3DviuiIGvgoKFbP/uhI3b99b9loiBr4KChU/9PoGEgb+CgoXn+9aEjeH3gv+miI3h9/P/XoCIgbqCgoUB/C6AhI3F9//9noiBAIKCgcnSgo3h9w//BoOIjeH3cP/2iI3h93f+poiBwIKCiVj8wIKGhdT7LoCEjeH3Ev+WiIG8goKFV7yOhIG6goKFA/3GhI3h91L+poiN4fcD/qaIjeH3+P6miI3h9wH/3oiN4fcf/gaAiI3h9yD+zoiBuoKChbb8toSN4ffn/d6IjeH3bf2miI3h9zb+poiN4fdD/aaIjeH3oP2OiI3h94j+3oiN4fe6/aaIjeH34/2miI3h96j9poiN4fdl/Y6IjeH36fz2iI3h90z+poiBwIKChZH7loSBuYKChYr/1oSN4fcz/aaIjeH3KP1WgIiN4fcP/gaAiI3h95z8noiBuYKChUD/voSN4ffk/f6IjeH3Vv2miIHAgoKFN/uWhIG6goKFmvjWhI3h96H8poiN4fde/KaIjeH3c/3uiI3h9x/9BoCIjeH3XP2eiIG6goKFVvi+hI3h91T8/oiN4fea/aaIgcCCgoXj+paEgbqCgoW6+daEjeH3DfymiI3h9/r8poiN4ffL++6IjeH3Y/0GgIiN4fcQ/J6IgbqCgoV2+daEjcX3f/umiI3F95r7poiNxffF+6aIgQCCgoUg+6aEjcL3gf6miI3C96z+xoiNwvfR/Y6IncL34/3C97n9jpCNwvfd/ZaIjcL31v6+iI3G94L6DoCIRoAAm4G/goKBqRqAgoG/goKBlJqCgb+CgoElkoKBv4KCgSGSgoGxgoKBz7qCgb+CgoEuooKBv4KCgXiSgoG/goKFCvmOhIGxgoKBuIqCgcCCgoUL+o6Egf2CgoUj+I6EgbGCgoGtioKBuoKCgeqSgoH8goKBrpKCgfyCgoEgioKBv4KChQf/joSBsYKCgZuCgoHAgoKB75KCgbGCgoGVioKB/YKChQT4joSBsYKCgY6KgoG6goKBy5KCgbGCgoGHioKB/IKCgYySgoGxgoKBgIqCgfyCgoX7/o6EgbGCgoF5ioKB/IKChW7/loSBv4KCgb+agoGxgoKBbDKAglaCMIqNxPdD/WaBiI3h98b7boCIvfz39Lzh94j74fd++uH3jPs+g6CBC4qCjfz3YrwegoiN4fey+V6AiI3h9wD7DoSIgbeCgoVc/E6AhI3h95D61oiBt4KChTP8doGExmCGjcX3qfm2iI3h96D5loiFtPmehIG7goKFhLqehJZgjoELCoCCga6CgoU1/7aEjdr3rv+eiIkAcQWChoELsoKN/PdJu76Igb6CgoXVvZaEiQBxBcqGgQuKgoELSoCChZz9joSNxPcg/GaDiI3F97H+loiFRf2OhI3E98n7noiN4PfV/36CiI3h98v4foKIjeH3SfjmiI3g97L/roiBv4KCha75ToOElliRjeD34/8OjoiN4Pdn/g6LiI3g9yv+ZoKIgcGCgpWU/8T3wPyejIHCgoKVPPvg94r+PpCMgbeCgoUi+yaJhI3g95n7ZoeIgf+CgoVS+laJhIH/goKFpfnehIG+goKFU/yehIH/goKFkfkeg4SB/4KChUv5LoOEgf+CgoUD+WaBhBw7o3cq5G8DgciHVBGbpA==","bpsSha":"dab29cba82daaa2cc8dd061068aae312a4f28e32f34c82b252405ad160d009ef","hashes":{"Contents/Info.plist":"968bc0ea8e317dca515558a88168968665f0d2ed438f24bc4c8a12f8e91327dd","Contents/MacOS/KORG System Updater":"19be3005c723a63b019ec861ae7747993597902c584081717c37bd25087b0526","Contents/PkgInfo":"82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0","Contents/Resources/Base.lproj/MIDISetup.nib":"5daff86197787680cb5173b0f877c93de28ea27a2a72d4c389de1f6c1a26a634","Contents/Resources/Base.lproj/MainMenu.nib":"3bc8a98abe01f7002de70c715c8601a6b13d176e8556f0e7430524a348e07e7d","Contents/Resources/en.lproj/InfoPlist.strings":"4bb01e31c227c9610385ce839091b08740d9cae79cc8649a2050f5aa89a09fe8","Contents/Resources/en.lproj/Localizable.strings":"eca42179051652074878c3f94eade4e648df1170b983b4e4c3cd635c922e9392","Contents/Resources/kmupdate.icns":"ddd1efd95207dd6d04c7667d46c31222b0a19fd4456ad574e10addb5085d80c8","Contents/Resources/vsb/.gitkeep":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","Contents/Resources/vsb/NTS-1_digital_kit_mkII_v1_3.vsb":"31f34b3256f78819a916c5ba447c336c2ae52bfaaec185f08e94768b03ad5102"},"mac":{"prepara.zsh":"IyEvYmluL3pzaApzZXQgLWV1CmNkIC0tICIkezA6QTpofSIKYXBwPSJOVFMxIEV4cGVyaW1lbnRhbCBSZXYzLmFwcCIKY2QgLS0gIiRhcHAiCltbICEgLUwgQ29udGVudHMgJiYgLXggIkNvbnRlbnRzL01hY09TL0tPUkcgU3lzdGVtIFVwZGF0ZXIiIF1dIHx8IGV4aXQgMQovdXNyL2Jpbi9zaGFzdW0gLWEgMjU2IC1jIDw8J0hBU0hFUycKOTY4YmMwZWE4ZTMxN2RjYTUxNTU1OGE4ODE2ODk2ODY2NWYwZDJlZDQzOGYyNGJjNGM4YTEyZjhlOTEzMjdkZCAgQ29udGVudHMvSW5mby5wbGlzdAoxOWJlMzAwNWM3MjNhNjNiMDE5ZWM4NjFhZTc3NDc5OTM1OTc5MDJjNTg0MDgxNzE3YzM3YmQyNTA4N2IwNTI2ICBDb250ZW50cy9NYWNPUy9LT1JHIFN5c3RlbSBVcGRhdGVyCjgyNTAyMTkxYzk0ODRiMDRkNjg1Mzc0Zjk4NzlhMDA2NjA2OWM0OWI4YWNhZTdhMDRiMDFkMzhkMDdlOGVjYTAgIENvbnRlbnRzL1BrZ0luZm8KNWRhZmY4NjE5Nzc4NzY4MGNiNTE3M2IwZjg3N2M5M2RlMjhlYTI3YTJhNzJkNGMzODlkZTFmNmMxYTI2YTYzNCAgQ29udGVudHMvUmVzb3VyY2VzL0Jhc2UubHByb2ovTUlESVNldHVwLm5pYgozYmM4YTk4YWJlMDFmNzAwMmRlNzBjNzE1Yzg2MDFhNmIxM2QxNzZlODU1NmYwZTc0MzA1MjRhMzQ4ZTA3ZTdkICBDb250ZW50cy9SZXNvdXJjZXMvQmFzZS5scHJvai9NYWluTWVudS5uaWIKNGJiMDFlMzFjMjI3Yzk2MTAzODVjZTgzOTA5MWIwODc0MGQ5Y2FlNzljYzg2NDlhMjA1MGY1YWE4OWEwOWZlOCAgQ29udGVudHMvUmVzb3VyY2VzL2VuLmxwcm9qL0luZm9QbGlzdC5zdHJpbmdzCmVjYTQyMTc5MDUxNjUyMDc0ODc4YzNmOTRlYWRlNGU2NDhkZjExNzBiOTgzYjRlNGMzY2Q2MzVjOTIyZTkzOTIgIENvbnRlbnRzL1Jlc291cmNlcy9lbi5scHJvai9Mb2NhbGl6YWJsZS5zdHJpbmdzCmRkZDFlZmQ5NTIwN2RkNmQwNGM3NjY3ZDQ2YzMxMjIyYjBhMTlmZDQ0NTZhZDU3NGUxMGFkZGI1MDg1ZDgwYzggIENvbnRlbnRzL1Jlc291cmNlcy9rbXVwZGF0ZS5pY25zCmUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUgIENvbnRlbnRzL1Jlc291cmNlcy92c2IvLmdpdGtlZXAKMzFmMzRiMzI1NmY3ODgxOWE5MTZjNWJhNDQ3YzMzNmMyYWU1MmJmYWFlYzE4NWYwOGU5NDc2OGIwM2FkNTEwMiAgQ29udGVudHMvUmVzb3VyY2VzL3ZzYi9OVFMtMV9kaWdpdGFsX2tpdF9ta0lJX3YxXzMudnNiCkhBU0hFUwpjZCAuLgppZiBbWyAiJHsxOi19IiA9PSAiLS1jaGVjayIgXV07IHRoZW4gZXhpdCAwOyBmaQppZiBbWyAiJHsxOi19IiAhPSAiLS1maXJtYSIgXV07IHRoZW4gZWNobyAiUGVyIGxhIGZpcm1hIGxvY2FsZSBzcGVjaWZpY2EgLS1maXJtYSI7IGV4aXQgMTsgZmkKL3Vzci9iaW4vY29kZXNpZ24gLS1mb3JjZSAtLXNpZ24gLSAiJGFwcCIKL3Vzci9iaW4vY29kZXNpZ24gLS12ZXJpZnkgLS1zdHJpY3QgLS12ZXJib3NlPTIgIiRhcHAiCmVjaG8gIjMxZjM0YjMyNTZmNzg4MTlhOTE2YzViYTQ0N2MzMzZjMmFlNTJiZmFhZWMxODVmMDhlOTQ3NjhiMDNhZDUxMDIgICRhcHAvQ29udGVudHMvUmVzb3VyY2VzL3ZzYi9OVFMtMV9kaWdpdGFsX2tpdF9ta0lJX3YxXzMudnNiIiB8IC91c3IvYmluL3NoYXN1bSAtYSAyNTYgLWMKZWNobyAiRmlybWEgbG9jYWxlIHZlcmlmaWNhdGEuIEzigJlhcHAgw6ggY2hpdXNhLiBOZXNzdW4gYWdnaW9ybmFtZW50byBhdnZpYXRvLiIK","LEGGIMI.txt":"TlRTLTEgZGlnaXRhbCBraXQgbWtJSSAg4oCiICBFeHBlcmltZW50YWwgUmV2MyBwZXIgTWFjCkNvcGlhIHNwZXJpbWVudGFsZSBwZXIgdXNvIHBlcnNvbmFsZS4gRmlybXdhcmUgVVAyICsgUklQLCB2ZXJzaW9uZSAxLjAzLgoKRXN0cmFpIGxvIFpJUCBzdWwgTWFjLiBMYXNjaWEgY2hpdXNlIGxlIGFsdHJlIGNvcGllIGRlbGzigJl1cGRhdGVyLgpBcHJpIFRlcm1pbmFsZSBuZWxsYSBjYXJ0ZWxsYSBlc3RyYXR0YSBlIGRpZ2l0YQoKICAgIC9iaW4venNoIHByZXBhcmEuenNoIC0tZmlybWEKCklsIGNvbWFuZG8gdmVyaWZpY2EgaSBmaWxlLCBmaXJtYSBsb2NhbG1lbnRlIGxhIGNvcGlhIFJldjMgY29uIGNvZGVzaWduCmUgY29udHJvbGxhIG51b3ZhbWVudGUgaWwgVlNCLiBQZXIgaWwgc29sbyBjb250cm9sbG8gcHJpbWEgZGVsbGEgZmlybWEKdXNhIC9iaW4venNoIHByZXBhcmEuenNoIC0tY2hlY2suIERvcG8gbGEgZmlybWEgbOKAmWVzZWd1aWJpbGUgY2FtYmlhLgpQZXIgcmlwZXRlcmUgZGEgemVybyByaXBhcnRpIGRhIHVuYSBudW92YSBlc3RyYXppb25lLgoKTGEgY29waWEgY29udGllbmUgbOKAmWVzZWd1aWJpbGUgdW5pdmVyc2FsZSBkZWwgRE1HIEtvcmcgZSBpbCBWU0IgUmV2My4KSSBkYXRpIGRlbGxhIGZpcm1hIGUgZGVsbGEgbm90YXJpenphemlvbmUgb3JpZ2luYWxpIG5vbiBzb25vIGluY2x1c2kKcGVyY2jDqSBsYSBzb3N0aXR1emlvbmUgZGVsIGZpcm13YXJlIGludmFsaWRhIGxhIGZpcm1hIGRlbCBwYWNjaGV0dG8uCkxhIGZpcm1hIGxvY2FsZSBub24gY29uZmVyaXNjZSBsYSBub3Rhcml6emF6aW9uZSBBcHBsZS4gbWFjT1MgcG90cmViYmUKYmxvY2NhcmUgbOKAmWFwZXJ0dXJhLiBTZSBjb21wYXJlIHVuIGVycm9yZSwgZmVybWF0aSBlIGNvbnNlcnZhIGlsIG1lc3NhZ2dpby4KCk5lc3N1bm8gc2NyaXB0IGFwcmUgbOKAmWFwcCwgY29tdW5pY2EgY29uIGxvIHN0cnVtZW50byBvIG1vZGlmaWNhIGxhIGNvcGlhCktvcmcgb3JpZ2luYWxlLiBJbCBub21lIGludGVybm8gS09SRyBTeXN0ZW0gVXBkYXRlciBlIGxhIHZlcnNpb25lIDEuMDMKc29ubyBjb211bmkgYW5jaGUgYWxsZSBhbHRyZSBjb3BpZS4gSWRlbnRpZmljYSBsYSBSZXYzIGRhbCBub21lIG5lbCBGaW5kZXIKZSBkYWxs4oCZaW1wcm9udGEgZGVsIFZTQi4gTm9uIHByZW1lcmUgVXBkYXRlIGR1cmFudGUgbGEgdmVyaWZpY2EuCklsIHNldHRvcmUgMCBkZWwgZmlsZSDDqCBpZGVudGljbyBhbGzigJlvcmlnaW5hbGUgS29yZyAxLjMuIFJlc3Rhbm8gZGEgdmVyaWZpY2FyZQpsYSBtZW1vcmlhIHJlYWxlIGRlbGzigJl1bml0w6AsIGzigJlhdnZpbyBlIGlsIHJpdG9ybm8gYWwgZmlybXdhcmUgb3JpZ2luYWxlLgoKU0hBLTI1NiBkZWwgVlNCIFJldjMKMzFmMzRiMzI1NmY3ODgxOWE5MTZjNWJhNDQ3YzMzNmMyYWU1MmJmYWFlYzE4NWYwOGU5NDc2OGIwM2FkNTEwMgo="},"zipSha":"fd4b121a713486eaf3f15eed0157888be075d45b12f4ceb316141a4cb7db98e8"}; // EMBED
+const original='f49601e5addacbeab2ef9741dff6640d4914fefb5fd200115ddee761d276c1fd';
+const expected='31f34b3256f78819a916c5ba447c336c2ae52bfaaec185f08e94768b03ad5102';
+const legacy='197dbf5128cfdad43bb870072a927f5784ab45082bb77d2b96edaf14e88f39f2';
+const vsbName='NTS-1_mkII_v1_3_UP2_RIP_Rev3.vsb';
+$('digest').textContent=expected;
+const from64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const sha=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+function check(ok,msg='Controllo di integrità fallito. Nessun file generato.'){if(!ok)throw new Error(msg)}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+ for(let j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0);
+ return i>>>0
+});
+function crc(b){let v=0xffffffff;for(const x of b)v=crcTable[(v^x)&255]^(v>>>8);return (v^0xffffffff)>>>0}
+async function patch(source){
+ check(await sha(source)===original,'Il file di partenza deve essere il VSB Korg 1.3 originale.');
+ const d=from64(assets.patch),end=d.length-12,view=new DataView(d.buffer);
+ check(await sha(d)===assets.bpsSha && view.getUint32(0)===0x42505331);
+ check(crc(d.subarray(0,end+8))===view.getUint32(end+8,true) && crc(source)===view.getUint32(end,true));
+ let i=4,w=0,s=0;
+ function number(){
+  let value=0,m=1;
+  for(let k=0;k<6;k++){
+   check(i<end);const b=d[i++];value+=(b&127)*m;
+   if(b&128)return value;
+   m*=128;value+=m
+  }
+  throw Error('Numero BPS fuori limite')
+ }
+ check(number()===source.length&&number()===source.length&&number()===0);
+ const target=new Uint8Array(source.length);
+ while(i<end){
+  const cmd=number(),action=cmd%4,n=Math.floor(cmd/4)+1;check(w+n<=source.length);
+  if(action===0)target.set(source.subarray(w,w+n),w);
+  else if(action===1){check(i+n<=end);target.set(d.subarray(i,i+n),w);i+=n}
+  else if(action===2){
+   const ofs=number();s+=(ofs%2?-1:1)*Math.floor(ofs/2);check(s>=0&&s+n<=source.length);
+   target.set(source.subarray(s,s+n),w);s+=n
+  }else throw Error('Comando BPS non previsto');
+  w+=n
+ }
+ check(w===target.length&&crc(target)===view.getUint32(end+4,true)&&await sha(target)===expected);
+ return target
+}
+// Store entries uncompressed. Unix file modes preserve the Mac executable bit.
+function zip(files){
+ const u16=n=>[n&255,(n>>>8)&255],u32=n=>[...u16(n),...u16(n>>>16)];
+ const bytes=(...arr)=>new Uint8Array(arr.flat());
+ const blocks=[],catalog=[];let off=0,cs=0;
+ for(const [path,data] of files){
+  const name=[...new TextEncoder().encode('NTS1-Rev3-Mac/'+path)];
+  const fields=[...u16(20),...u16(0),...u16(0),...u16(0),...u16(33),...u32(crc(data)),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+  const local=bytes(u32(0x04034b50),fields,name);
+  const permissions=path.endsWith('/KORG System Updater')?0o100755:0o100644;
+  const dir=bytes(u32(0x02014b50),u16(0x0314),fields,u16(0),u16(0),u16(0),u32(permissions<<16),u32(off),name);
+  blocks.push(local,data);catalog.push(dir);off+=local.length+data.length;cs+=dir.length
+ }
+ const tail=bytes(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0));
+ return new Blob([...blocks,...catalog,tail],{type:'application/zip'})
+}
+let links=[];
+function display(title,detail='',error=false){
+ $('result').hidden=false;$('job').textContent=title;$('detail').textContent=detail;
+ $('job').classList.toggle('warning',error);$('actions').replaceChildren();
+ for(const url of links)URL.revokeObjectURL(url);links=[]
+}
+function download(label,file,blob){
+ const link=document.createElement('a');link.textContent=label;link.className='button primary';
+ link.href=URL.createObjectURL(blob instanceof Blob?blob:new Blob([blob],{type:'application/octet-stream'}));
+ links.push(link.href);link.download=file;$('actions').append(link)
+}
+async function processVsb(file){
+ check(file?.size===524544,'Dimensione inattesa. Seleziona un VSB da 524.544 byte.');
+ const data=new Uint8Array(await file.arrayBuffer()),h=await sha(data);
+ if(h===expected){display('Revision 3 già presente','SHA-256 verificato. Non è necessaria alcuna modifica.');return}
+ if(h===legacy){display('Revision 2 riconosciuta','Per la Rev 3 riparti dal VSB Korg 1.3 originale.',true);return}
+ check(h===original,'SHA-256 sconosciuto. Il file è stato lasciato intatto. '+h);
+ const target=await patch(data);
+ display('VSB Rev 3 verificato','524.544 byte · SHA-256 corrispondente. Nessun trasferimento USB.');
+ download('Scarica VSB',vsbName,target)
+}
+async function processApp(files){
+ const binary='Contents/MacOS/KORG System Updater';
+ const indexes=files.filter(f=>f.webkitRelativePath.endsWith('/'+binary));
+ check(indexes.length===1,'Seleziona la cartella che contiene una sola app originale Korg 1.3 per Mac.');
+ const prefix=indexes[0].webkitRelativePath.slice(0,-binary.length);
+ const byName=new Map(files.map(f=>[f.webkitRelativePath,f]));
+ const bundle=[];let target;
+ for(const [path,h] of Object.entries(assets.hashes)){
+  const file=byName.get(prefix+path);let data;
+  if(path.endsWith('.gitkeep'))data=new Uint8Array();
+  else{
+   check(file&&file.size<1048576,'File assente o inatteso. Controlla la cartella originale. '+path);
+   data=new Uint8Array(await file.arrayBuffer())
+  }
+  if(path.endsWith('.vsb')){target=await patch(data);data=target}
+  check(await sha(data)===h,'File diverso dalla versione attesa. '+path);
+  bundle.push(['NTS1 Experimental Rev3.app/'+path,data])
+ }
+ check(target);
+ for(const [name,base64] of Object.entries(assets.mac))bundle.push([name,from64(base64)]);
+ const archive=zip(bundle);check(await sha(await archive.arrayBuffer())===assets.zipSha);
+ display('Pacchetto Mac pronto','Scarica lo ZIP, estrailo e leggi LEGGIMI.txt. L’app richiede la firma locale. Nessuna comunicazione con il synth.');
+ download('Scarica ZIP per Mac','NTS1-Rev3-Mac.zip',archive);
+ download('Solo VSB',vsbName,target)
+}
+for(const [btn,field] of [['pickVsb','vsb'],['pickApp','app']]){
+ $(btn).onclick=()=>$(field).click();
+ $(field).onchange=async()=>{
+  const files=Array.from($(field).files);if(!files.length)return;
+  $('pickVsb').disabled=$('pickApp').disabled=true;display('Controllo in corso…');
+  try{
+   check(window.crypto?.subtle,'SHA-256 non disponibile. Usa Chrome su localhost o HTTPS.');
+   if(field==='app')await processApp(files);else await processVsb(files[0])
+  }catch(e){display('Generazione interrotta',e.message,true)}
+  finally{$(field).value='';$('pickVsb').disabled=$('pickApp').disabled=false}
+ }
+}
+</script>
+</html>

@@ -1,58 +1,86 @@
 # NTS-1 mkII firmware lab
 
-> **Revision 2 · experimental, untested on hardware.** Discard the first build (SHA-256 starting with `0d6dcb05`). It has a playback branch error and a TYPE selector error. The filename is unchanged. Check the full hash below to identify revision 2.
+**Rev 3 · UP2 and RIP** for the Korg NTS-1 digital kit **mkII**, plus a standalone Web MIDI editor. [Guida in italiano](firmware/rev3/LEGGIMI.md)
 
-Static reverse-engineering notes and an experimental firmware modification for the Korg NTS-1 digital kit mkII firmware 1.3.
+> **Experimental firmware.** One successful installation on a physical mkII using the Mac updater was reported on 16 December 2026. A return to Korg firmware is unverified. A failed transfer can leave the instrument unusable. Keep a separate original updater and back up your data.
 
-The first experiment adds two arpeggiator patterns:
+## Start here
 
-- **UP2** reads positions `0, 2, 4, 6, ...` modulo the configured arpeggio length. For an even length it visits only even positions; for an odd length it eventually visits every position.
-- **RIP** triggers each position twice before advancing.
+**[Download the Rev 3 kit](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/downloads/NTS1-Rev3-Lab.zip)** · [SHA-256 checksums](SHA256SUMS.txt) · [Browse source](firmware/rev3)
 
-UP2 remaps the firmware's internal step index. The [Korg manual](https://www.korg.com/download/global/html_manual/nts_1mk2/us/Topics/3-4_Edit_Arp.htm) describes arpeggio length as playback duration, so the exact relationship between these indices and the held MIDI notes still needs confirmation on hardware.
+1. Extract the ZIP and open **NTS1-Lab.html** locally in a Web MIDI browser. The interface is in Italian. The MIDI editor works independently of the firmware tools. The GitHub file viewer only shows source code.
+2. To build firmware, get the [official Korg 1.3 Mac updater](https://www.korg.com/us/support/download/software/0/933/5196/) and mount its disk image. In **Firmware**, choose the directory containing the original app, or select the original VSB inside it. The page checks the files locally and generates the modified bundle or VSB. No upload is needed.
+3. The web page does **not** flash the device. Read the [Mac preparation notes](firmware/rev3/mac/LEGGIMI.txt) before attempting any device update. The generated app requires local signing and has no Apple notarization for the modification.
 
-## Experimental updater file · revision 2
+The two binary BPS patches below reuse the original code from your local copy. No full Rev 3 system image or Korg application is included in this kit.
 
-This revision corrects two RIP branches, preserves the original TYPE conditional instruction and restores the original 16-bit sum. The package still reports version 1.3. The Windows updater may skip it when 1.3 is already installed. No recovery procedure has been verified.
-
-[`firmware/nts1_mkii_v1_3_arp_up2_rip_experimental.VSB`](firmware/nts1_mkii_v1_3_arp_up2_rip_experimental.VSB) is a reconstructed Korg updater container for testing. Its 256-byte header and trailing 0x400-byte block are copied unchanged from the official 1.3 package; the 0x7FC00-byte firmware payload is replaced with the modified raw image.
-
-SHA-256: `197dbf5128cfdad43bb870072a927f5784ab45082bb77d2b96edaf14e88f39f2`
-
-The file has the expected container length and header structure. It has **not** been run through Korg's updater or accepted by an NTS-1 mkII bootloader. The device may reject it, malfunction, or require recovery with the official updater. Keep the official 1.3 updater and original firmware available before attempting installation.
-
-## Reproducible patch
-
-`patch/nts1_mkii_v1_3_up2_rip.ips` is a compact delta for the raw 1.3 firmware payload. The patcher checks the original image hash before applying it and checks the resulting hash afterward. `scripts/rebuild_vsb.py` replaces the payload in a locally obtained 1.3 `.VSB`, preserving its header and trailing block.
-
-| Image | SHA-256 |
+| File | Required input |
 |---|---|
-| Required original raw image | `b63df176d3dc739e0e24aa66dcbe77a2edceec1d0cc4d02b3e2035dd6e9e3bbd` |
-| Patched raw image | `d08f3995dc24afe62920e2d344809f532a1eb1a374218f29fb1d196f2614304d` |
+| [NTS1-Rev3-vsb.bps](firmware/rev3/NTS1-Rev3-vsb.bps) | Original 524,544-byte Korg 1.3 VSB, including header and trailer |
+| [NTS1-Rev3-raw.bps](firmware/rev3/NTS1-Rev3-raw.bps) | Original 523,264-byte raw firmware payload, for research only |
 
-Apply the patch with:
-
-```text
-python scripts/apply_ips_patch.py original_flash.bin patched_flash.bin patch/nts1_mkii_v1_3_up2_rip.ips
-```
-
-Rebuild a `.VSB` from your own official 1.3 file and the patched raw image with:
+**Identify the generated Rev 3 VSB by its SHA-256.** The version number 1.03 is shared with the original and Rev 2.
 
 ```text
-python scripts/rebuild_vsb.py original.vsb patched_flash.bin experimental.vsb
+31f34b3256f78819a916c5ba447c336c2ae52bfaaec185f08e94768b03ad5102
 ```
 
-## Status
+## Musical changes
 
-This is an offline prototype. Neither the new code nor the reconstructed updater file has been tested on hardware. The added code uses a region that is `0xFF` in the supplied dump; whether that area is safe to use on hardware remains unverified.
+Two new TYPE entries follow STOC. Here are the first ten internal positions for a length of five, numbered from one. The sounding pitches depend on the notes and interval settings.
 
-The experimental `.VSB` includes the original Korg 1.3 firmware with the changes described here. This is an independent research project and is not affiliated with Korg.
+| TYPE | Positions |
+|---|---|
+| UP | 1 2 3 4 5 · 1 2 3 4 5 |
+| UP2 | 1 3 5 2 4 · 1 3 5 2 4 |
+| RIP | 1 1 2 2 3 3 4 4 5 5 |
 
-## Contents
+UP2 advances by two and wraps at the selected length. At even lengths it only visits the odd positions in the table's numbering. RIP advances after the second trigger. See the [original arpeggiator controls](https://www.korg.com/download/global/html_manual/nts_1mk2/us/Topics/3-4_Edit_Arp.htm).
 
-- `docs/analysis-it.md` — Italian notes from the firmware analysis.
-- `docs/patch-notes.md` — patch design and implementation addresses.
-- `ghidra/PatchArpFirmware.java` — Ghidra script used to produce the offline prototype.
-- `patch/` — compact IPS delta only.
-- `scripts/apply_ips_patch.py` — hash-checking patch applicator.
-- `scripts/rebuild_vsb.py` — rebuilds the updater container from a locally obtained original `.VSB` and patched raw image.
+## Editor preview
+
+The standalone page offers 23 MIDI CC controls, channel and port selection, incoming CC updates and eight local memories. Memories hold the visible 7-bit controls. They do not capture the entire state of the synth. Recalling a memory stays local until you explicitly send it. Arpeggiator controls expose raw CC values pending hardware mapping of the extra patterns. Switching to Firmware disconnects the editor. No SysEx permission is requested.
+
+## Evidence and limits
+
+| Check | Result |
+|---|---|
+| Hardware update | One report of success with 1.03 on both sides and Force Update Mode enabled on Mac |
+| Musical behavior | Expected sequences tested offline. Listening tests on hardware pending |
+| Binary comparison to Korg 1.3 | Sectors 0 and 3 unchanged, 31 bytes differ in sector 1 and 18,108 in sector 2 |
+| Recovery | Full-buffer simulation skips sectors 0 and 3 in both directions. No physical erase trace or verified restore |
+| Browser tools | JavaScript tests with mock MIDI ports and a local reference app. Browser-to-device operation still needs testing |
+
+The builder relocates 15 regions of application code to keep the first 128 KiB identical to Korg 1.3. This changes more application code than Rev 2. Equality between the two files cannot guarantee recovery. Windows installation, long sessions and data retention are untested.
+
+## Reproduction
+
+Run from the root of a checkout with Python 3.9 or later and your original VSB. The builder refuses a different source or an existing output. All tests are offline.
+
+```sh
+cd firmware/rev3
+python3 src/build_r3.py original.vsb --output rebuilt.vsb
+python3 src/test_r3.py original.vsb rebuilt.vsb
+python3 src/make_patch.py original.vsb rebuilt-patches
+cmp NTS1-Rev3-vsb.bps rebuilt-patches/NTS1-Rev3-vsb.bps
+cmp NTS1-Rev3-raw.bps rebuilt-patches/NTS1-Rev3-raw.bps
+```
+
+The [technical report](firmware/rev3/Verifica.md) explains the Thumb-2 checks and sector simulation. The [Italian guide](firmware/rev3/LEGGIMI.md) includes Mac packaging and editor tests.
+
+| Raw image | SHA-256 |
+|---|---|
+| Korg 1.3 | `b63df176d3dc739e0e24aa66dcbe77a2edceec1d0cc4d02b3e2035dd6e9e3bbd` |
+| Rev 3 | `0003cd2a886954541638cfb21c295e36deaa8ba1726367dcee062c1eebbdbde0` |
+
+## Earlier work
+
+The [analysis notes](docs/analysis-it.md), [Rev 2 patch notes](docs/patch-notes.md), [Ghidra script](ghidra/PatchArpFirmware.java), IPS file and root scripts document the earlier experiments. The legacy filename ending in `_experimental.VSB` is **Rev 2**, SHA-256 prefix `197dbf51`. It changes 22 bytes in sector 0. Discard the withdrawn first build with prefix `0d6dcb05` because of its playback and selector errors.
+
+Independent research project, unaffiliated with Korg.
+
+## Editor references
+
+- [Korg MIDI implementation chart for the mkII](https://www.korg.com/download/global/html_manual/nts_1mk2/us/Topics/6-2_environment-2.htm) for parameter assignments.
+- [NTS-1 Web Controller](https://github.com/directions4/nts1-web-controller) for its approach to the keyboard and local patch library on the original NTS-1.
+- [Korg KONTROL Editor for the mkII](https://www.korg.com/in/products/synthesizers/nts_1_mk2/editor.php) for state management and custom oscillators and effects.

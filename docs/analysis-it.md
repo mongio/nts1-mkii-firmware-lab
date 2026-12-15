@@ -1,5 +1,7 @@
 # NTS-1 digital kit mkII — localizzazione nel firmware 1.3
 
+> **Analisi iniziale.** La [verifica della Rev 3](../firmware/rev3/Verifica.md) aggiorna lo stato delle prove su hardware e del ripristino.
+
 Analisi statica dell’immagine firmware contenuta nell’updater Windows 1.3. Gli indirizzi sotto sono indirizzi di esecuzione (base flash `0x08000000`); le funzioni Ghidra sono ancora nominate `FUN_...` e non sono state modificate né rinominate nel progetto.
 
 ## Oscillatore
@@ -85,4 +87,3 @@ Conclusione provvisoria: il processore è capace, ma la lettura diretta di una S
 ## Limite attuale
 
 I motori di playback e il formato dei passi sono localizzati. Il SDK chiarisce le interfacce generali di clock e note, ma non rivela il collegamento preciso tra runtime e routine interne. Anche le chiamate di emissione nota passano in parte da indirizzi esterni all’immagine. Il contenitore e il protocollo PC sono ora abbastanza compresi da preparare un pacchetto modificato in modo coerente; non è ancora provato che il bootloader accetti modifiche al firmware. Prima di considerare installabile una patch occorre chiarire il blocco finale da `0x400` byte e verificare la risposta dell’unità, mantenendo disponibile il file originale per il ripristino.
-

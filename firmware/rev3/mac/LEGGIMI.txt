@@ -1,0 +1,28 @@
+NTS-1 digital kit mkII  •  Experimental Rev3 per Mac
+Copia sperimentale per uso personale. Firmware UP2 + RIP, versione 1.03.
+
+Estrai lo ZIP sul Mac. Lascia chiuse le altre copie dell’updater.
+Apri Terminale nella cartella estratta e digita
+
+    /bin/zsh prepara.zsh --firma
+
+Il comando verifica i file, firma localmente la copia Rev3 con codesign
+e controlla nuovamente il VSB. Per il solo controllo prima della firma
+usa /bin/zsh prepara.zsh --check. Dopo la firma l’eseguibile cambia.
+Per ripetere da zero riparti da una nuova estrazione.
+
+La copia contiene l’eseguibile universale del DMG Korg e il VSB Rev3.
+I dati della firma e della notarizzazione originali non sono inclusi
+perché la sostituzione del firmware invalida la firma del pacchetto.
+La firma locale non conferisce la notarizzazione Apple. macOS potrebbe
+bloccare l’apertura. Se compare un errore, fermati e conserva il messaggio.
+
+Nessuno script apre l’app, comunica con lo strumento o modifica la copia
+Korg originale. Il nome interno KORG System Updater e la versione 1.03
+sono comuni anche alle altre copie. Identifica la Rev3 dal nome nel Finder
+e dall’impronta del VSB. Non premere Update durante la verifica.
+Il settore 0 del file è identico all’originale Korg 1.3. Restano da verificare
+la memoria reale dell’unità, l’avvio e il ritorno al firmware originale.
+
+SHA-256 del VSB Rev3
+31f34b3256f78819a916c5ba447c336c2ae52bfaaec185f08e94768b03ad5102
