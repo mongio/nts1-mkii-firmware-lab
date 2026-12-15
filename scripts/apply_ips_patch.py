@@ -10,7 +10,7 @@ import sys
 
 
 BASE_SHA256 = "b63df176d3dc739e0e24aa66dcbe77a2edceec1d0cc4d02b3e2035dd6e9e3bbd"
-PATCHED_SHA256 = "6b64aebfd0f7b700e8ec6abf505070220d55a811e18633726ac572c81be43708"
+PATCHED_SHA256 = "d08f3995dc24afe62920e2d344809f532a1eb1a374218f29fb1d196f2614304d"
 
 
 def sha256(data: bytes) -> str:

@@ -40,11 +40,13 @@ Il manuale conferma i dieci pattern, le sei scale, la lunghezza `1–24` e la ga
 
 ### Prototipo offline UP2 e RIP
 
-- Ho preparato una patch offline del dump 1.3. `UP2` usa l’indice `2*n mod lunghezza`: con una lunghezza pari percorre solo le posizioni pari, mentre con una lunghezza dispari percorre tutte le posizioni. `RIP` ripete ciascuna posizione per due eventi prima di avanzare.
+**Revisione 2. Scartare il primo file con hash che inizia per `0d6dcb05`.** Due salti puntavano alla seconda metà di un’istruzione. Adesso arrivano a `0x08056e3a`. Il selettore TYPE conserva i byte originali `A8 BF` della condizione che limita la scelta. Una parola dati a `0x08056e3e` mantiene a zero la somma a 16 bit del corpo del VSB, come nell’originale. Questa proprietà non dimostra che lo strumento accetti il file. La versione dichiarata resta 1.3 e l’updater Windows potrebbe saltare il trasferimento se la stessa versione è già installata.
+
+- Ho preparato una patch offline del dump 1.3. `UP2` usa l’indice `2*n mod lunghezza`: con una lunghezza pari percorre solo le posizioni pari, mentre con una lunghezza dispari percorre tutte le posizioni. Questa trasformazione agisce sull’indice interno dei passi; la corrispondenza esatta con i tasti MIDI tenuti non è stata verificata sul dispositivo. `RIP` ripete ciascuna posizione per due eventi prima di avanzare.
 - I due record menu vengono aggiunti a una tabella descriptor spostata nella zona `0x08056f00`; le etichette sono `UP2 ` e `RIP `. Sono aggiornati i limiti dei due costruttori UI, del selettore e del dispatch di playback. Il selettore azzera inoltre il byte di fase usato da RIP.
 - Il percorso di cambio pattern salva l’indice come valore a 16 bit nella configurazione runtime; il ripristino passa dallo stesso selettore. La patch amplia entrambi i punti che limitavano la scelta a `0–9`, così gli indici `10–11` passano anche dal richiamo dei preset.
 - Il codice aggiunto è nella zona inizializzata a `0xFF` che inizia a `0x08056ce0`. È un code cave plausibile nell’immagine analizzata, ma l’uso di quest’area non è stato verificato sul dispositivo.
-- Il file raw patchato ha SHA-256 `6b64aebfd0f7b700e8ec6abf505070220d55a811e18633726ac572c81be43708`; l’originale è rimasto invariato. Ho ricostruito un candidato `.VSB` sostituendo il payload raw e mantenendo invariati header e blocco finale di 0x400 byte. Il candidato non è stato provato con l’updater Korg né sul dispositivo; il code cave e i controlli del bootloader restano non verificati.
+- Il file raw patchato ha SHA-256 `d08f3995dc24afe62920e2d344809f532a1eb1a374218f29fb1d196f2614304d`; l’originale è rimasto invariato. Ho ricostruito un candidato `.VSB` sostituendo il payload raw e mantenendo invariati header e blocco finale di 0x400 byte. Il candidato non è stato provato con l’updater Korg né sul dispositivo; il code cave e i controlli del bootloader restano non verificati.
 
 ### Sequencer
 

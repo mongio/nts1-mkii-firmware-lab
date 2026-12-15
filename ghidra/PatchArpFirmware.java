@@ -20,7 +20,7 @@ public class PatchArpFirmware extends GhidraScript {
  private static final long STR_UP2 = 0x08056f60L;
  private static final long STR_RIP = 0x08056f65L;
  private static final String BASE_SHA256 = "b63df176d3dc739e0e24aa66dcbe77a2edceec1d0cc4d02b3e2035dd6e9e3bbd";
- private static final String PATCHED_SHA256 = "6b64aebfd0f7b700e8ec6abf505070220d55a811e18633726ac572c81be43708";
+ private static final String PATCHED_SHA256 = "d08f3995dc24afe62920e2d344809f532a1eb1a374218f29fb1d196f2614304d";
 
  private Address a(long x) { return toAddr(x); }
 
@@ -83,8 +83,12 @@ public class PatchArpFirmware extends GhidraScript {
 
    // Extend the two UI bounds and the runtime selector range.
    asm.assemble(a(0x0801d25eL), "cmp r0,#11");
-   asm.assemble(a(0x0801d2e6L), "cmp r4,#11");
-   asm.assemble(a(0x0801d2e8L), "it ge", "mov.ge r4,#11");
+   // Preserve the original IT GE mask exactly. Only the immediates change.
+   assertBytes(0x0801d2e6L, 0x09,0x2c,0xa8,0xbf,0x09,0x24);
+   clearListing(a(0x0801d2e6L), a(0x0801d2ebL));
+   writeBytes(0x0801d2e6L, new byte[] {11});
+   writeBytes(0x0801d2eaL, new byte[] {11});
+   disassemble(a(0x0801d2e6L));
    asm.assemble(a(0x0801ca2cL), "cmp r1,#11");
 
    // Route the existing selector, main pattern dispatch, and common arp-step update
@@ -148,17 +152,21 @@ public class PatchArpFirmware extends GhidraScript {
     "strb.w r8,[r4,#0]",
     "ldr r0,[sp,#8]",
     "cmp r0,#11",
-    "bne 0x08056e3c",
+    "bne 0x08056e3a",
     "ldrb r0,[r4,#0xc]",
     "movs r1,#1",
     "eors r0,r1",
     "strb r0,[r4,#0xc]",
     "cmp r0,#1",
-    "bne 0x08056e3c",
+    "bne 0x08056e3a",
     "mov r0,r11",
     "strb r0,[r4,#0]",
     "b.w 0x0801cabe"
    );
+   // Both short branches must land at the first halfword of the return.
+   assertBytes(0x08056e28L, 0x07,0xd1);
+   assertBytes(0x08056e34L, 0x01,0xd1);
+   assertBytes(0x08056e3aL, 0xc5,0xf7,0x40,0xbe);
 
    // New twelve-entry descriptor list. The original ten names remain in their
    // original string storage; only UP2/RIP strings are added to the erased region.
@@ -180,6 +188,17 @@ public class PatchArpFirmware extends GhidraScript {
    // Both label builders use this table pointer.
    writeLE32(0x0801d2a0L, TABLE);
    writeLE32(0x0801d2d0L, TABLE);
+
+   // This halfword is data after the unconditional return. Keep the
+   // little-endian 16-bit sum of the payload equal to the original.
+   byte[] modified = new byte[IMAGE_SIZE];
+   if (mem.getBytes(a(IMAGE_BASE), modified) != IMAGE_SIZE)
+    throw new IllegalStateException("Incomplete image");
+   ByteBuffer oldWords = ByteBuffer.wrap(sourceImage).order(ByteOrder.LITTLE_ENDIAN);
+   ByteBuffer newWords = ByteBuffer.wrap(modified).order(ByteOrder.LITTLE_ENDIAN);
+   int balance = newWords.getShort(0x56e3e);
+   while (oldWords.hasRemaining()) balance = (balance + oldWords.getShort() - newWords.getShort()) & 0xffff;
+   writeBytes(0x08056e3eL, new byte[] {(byte)balance, (byte)(balance >>> 8)});
 
    // Export the exact flash image size expected by the VSB payload.
    byte[] image = new byte[IMAGE_SIZE];

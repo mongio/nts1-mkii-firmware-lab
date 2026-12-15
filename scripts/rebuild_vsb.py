@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import struct
 from pathlib import Path
 import sys
 
@@ -13,8 +14,10 @@ HEADER_SIZE = 0x100
 IMAGE_SIZE = 0x7FC00
 BODY_SIZE = 0x80000
 VSB_SIZE = HEADER_SIZE + BODY_SIZE
+ORIGINAL_VSB = "f49601e5addacbeab2ef9741dff6640d4914fefb5fd200115ddee761d276c1fd"
+EXPECTED_VSB = "197dbf5128cfdad43bb870072a927f5784ab45082bb77d2b96edaf14e88f39f2"
 BASE_SHA256 = "b63df176d3dc739e0e24aa66dcbe77a2edceec1d0cc4d02b3e2035dd6e9e3bbd"
-PATCHED_SHA256 = "6b64aebfd0f7b700e8ec6abf505070220d55a811e18633726ac572c81be43708"
+PATCHED_SHA256 = "d08f3995dc24afe62920e2d344809f532a1eb1a374218f29fb1d196f2614304d"
 
 
 def sha256(data: bytes) -> str:
@@ -34,8 +37,8 @@ def main() -> int:
     if len(original) != VSB_SIZE:
         print(f"Unexpected VSB size: {len(original)} (expected {VSB_SIZE})", file=sys.stderr)
         return 2
-    if not original.startswith(b"KORG SYSTEM FILE"):
-        print("Unexpected VSB header", file=sys.stderr)
+    if sha256(original) != ORIGINAL_VSB:
+        print("Unexpected original 1.3 VSB hash", file=sys.stderr)
         return 2
     if sha256(original[HEADER_SIZE : HEADER_SIZE + IMAGE_SIZE]) != BASE_SHA256:
         print("The VSB does not contain the expected NTS-1 mkII 1.3 payload", file=sys.stderr)
@@ -55,6 +58,10 @@ def main() -> int:
         print("Internal error: header or trailing block changed", file=sys.stderr)
         return 5
 
+    total = sum(word for (word,) in struct.iter_unpack("<H", rebuilt[HEADER_SIZE:]))
+    if total % 65536 or sha256(rebuilt) != EXPECTED_VSB:
+        print("Unexpected revision 2 container", file=sys.stderr)
+        return 6
     output_path.write_bytes(rebuilt)
     print(f"Wrote {len(rebuilt)} bytes to {output_path}")
     print(f"SHA-256: {sha256(rebuilt)}")
