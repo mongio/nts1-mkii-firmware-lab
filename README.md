@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # NTS-1 mkII firmware lab
 
 Static reverse-engineering notes and an experimental firmware modification for the Korg NTS-1 digital kit mkII firmware 1.3.
@@ -45,4 +44,3 @@ The experimental `.VSB` includes the original Korg 1.3 firmware with the changes
 - `patch/` — compact IPS delta only.
 - `scripts/apply_ips_patch.py` — hash-checking patch applicator.
 - `scripts/rebuild_vsb.py` — rebuilds the updater container from a locally obtained original `.VSB` and patched raw image.
-
