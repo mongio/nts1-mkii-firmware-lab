@@ -16,6 +16,8 @@ Save the HTML file locally and open it in Chrome. Supply a compatible external V
 - Open the downloaded VSB directly in the USB installer. No earlier lab firmware file is required. For a read-only check, use the verification page.
 - In update mode select **KNOB** for input and **SOUND** for output. Version 1.03 alone cannot identify the installed revision.
 
+[C sources and build instructions for 4, 4b and 4c](firmware/rev4/README.md) · [Rev 4c C code](firmware/rev4c/src/arp.c)
+
 ## Rev 3 archive
 
 **Rev 3 · UP2 and RIP** for the Korg NTS-1 digital kit **mkII**, plus a standalone Web MIDI editor. [Guida in italiano](firmware/rev3/LEGGIMI.md)

@@ -1,4 +1,4 @@
-"""Reproducible, offline R4 builder. Requires the exact original VSB and rev3/src."""
+"""Reproducible, offline Rev. 4/4b/4c builder. Requires the exact original VSB and rev3/src."""
 import sys, tempfile, subprocess, argparse, struct
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
@@ -8,7 +8,11 @@ import build_r3 as prev
 from build_r3 import move, branch, decode_branch, check, sha, sum16, BASE, PAGE
 DEFAULT='0,2,3,7,9'
 START=0x5b880
-def compile4(user):
+REVISIONS=('4','4b','4c')
+
+def compile4(user,revision='4'):
+    check(revision in REVISIONS,'Unsupported revision')
+    source=HERE.parents[1]/('rev'+revision)/'src'/'arp.c'
     offsets=[int(n) for n in user.split(',')]
     check(offsets==sorted(set(offsets)) and offsets[0]==0 and offsets[-1]<=11,'USER needs distinct ascending semitones starting on 0, maximum 11')
     data=','.join(map(str,[len(offsets)]+offsets))
@@ -17,7 +21,7 @@ def compile4(user):
         subprocess.run(zig+['cc','-target','thumb-freestanding-eabi','-mcpu=cortex_m7',
             '-mfloat-abi=soft','-Oz','-std=c11','-ffreestanding','-fno-stack-protector',
             '-fno-builtin','-Wall','-Werror',f'-DDISPATCH={move(0x1b794)}','-DUSER_SCALE='+data,
-            '-c',str(HERE/'arp.c'),'-o','arp.o'],cwd=tmp,check=True)
+            '-c',str(source),'-o','arp.o'],cwd=tmp,check=True)
         subprocess.run(zig+['ld.lld','-T',str(HERE/'arp.ld'),'arp.o','-o','arp.elf'],cwd=tmp,check=True)
         with open(Path(tmp)/'arp.elf','rb') as f:
             elf=ELFFile(f)
@@ -27,10 +31,10 @@ def compile4(user):
             syms={s.name:s['st_value']-BASE-1 for s in elf.get_section_by_name('.symtab').iter_symbols() if s['st_info']['type']=='STT_FUNC'}
             return sec.data(),syms
 
-def build(raw,user=DEFAULT):
+def build(raw,user=DEFAULT,revision='4'):
     r3=prev.build(raw)[256:]
     rom=bytearray(r3)
-    blob,sym=compile4(user)
+    blob,sym=compile4(user,revision)
     check(START+len(blob)<=3*PAGE and all(b==255 for b in r3[START:START+len(blob)]),'flash collision')
     writes={}
     def write(p,b):
@@ -69,9 +73,21 @@ def build(raw,user=DEFAULT):
         (0x18c16,0x1d050,'scale_label'),(0x182aa,0x1cfc0,'key_on'),
         (0x182c0,0x1cfd8,'key_off'),(0x182f8,0x1cfd8,'key_off'),
         (0x180ee,0x1cf60,'stop4'),(0x1811e,0x1cf60,'stop4'),
-        (0x17d6a,0x1cf8c,'cycle4'),(0x17e52,0x1cf8c,'cycle4'),
         (0x1603e,0x1cff4,'panic4'),(0x1de4c,0x1cff4,'panic4')]:
         hook(src,old,name)
+    # From 4b on, decide once at release, after checking for edits.
+    for site in (0x17d6a,0x17e52):
+        if revision=='4':
+            hook(site,0x1cf8c,'cycle4')
+        else:
+            check(decode_branch(r3,move(site))==(move(0x1cf8c),True),'latch call')
+            write(move(site),bytes.fromhex('00bf00bf'))
+    if revision!='4':
+        check(r3[move(0x18112):move(0x18112)+4]==bytes.fromhex('13f0d80f'),'release TST')
+        jump(move(0x18112),'release_hook',True)
+    if revision=='4c':
+        ptr(0x5479c,0x19be0,'led_tick')
+        hook(0x180d2,0x199bc,'finish_release')
     # Also suppress short press on release if the timer jumped over 400 ms.
     write(move(0x17e5e),bytes.fromhex('43f06003'))
     write(move(0x17e6c),bytes.fromhex('00bf00bf')) # keep new latch label
@@ -83,7 +99,12 @@ def build(raw,user=DEFAULT):
     for p in (0x1c94c,0x1cad8,0x1cbb8):hook(p,0x3bde4,'gate')
     # Preserve the selected pattern's absolute index in r12. Leave the Korg
     # counters, phase updates, TBB and gate timing in place. RAND uses length.
-    write(move(0x1c9c4),bytes.fromhex('4ff01802')) # mov.w r2,#24
+    if revision=='4c':
+        check(r3[move(0x1c8a2):move(0x1c8a2)+4]==bytes.fromhex('94f80290'),'length load')
+        jump(move(0x1c8a2),'length_hook',True)
+        jump(move(0x1c9c4),'max_hook',True)
+    else:
+        write(move(0x1c9c4),bytes.fromhex('4ff01802')) # mov.w r2,#24
     # DIV used ceil(length/2) as a zero-based center, emitting index length.
     # Start on floor((length-1)/2) instead, keeping the parity flags.
     write(move(0x1ca42),bytes.fromhex('a9f10101'))
@@ -112,9 +133,10 @@ def build(raw,user=DEFAULT):
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument('original',type=Path)
+    a.add_argument('--revision',choices=REVISIONS,default='4')
     a.add_argument('--user',default=DEFAULT)
     a.add_argument('--out',required=True,type=Path)
     args=a.parse_args()
-    image,_=build(args.original.read_bytes(),args.user)
+    image,_=build(args.original.read_bytes(),args.user,args.revision)
     with args.out.open('xb') as f:f.write(image)
     print(sha(image),args.out)

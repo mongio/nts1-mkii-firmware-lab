@@ -15,6 +15,10 @@ Apri il file direttamente in **Installer USB → Apri VSB**. Controlla che la de
 
 **Installazione e ripristino** · La pagina di verifica è in sola lettura. L’installer USB può scrivere il firmware. L’installazione fisica della 4c e il ritorno al firmware originale sono ancora da verificare. Una scrittura interrotta può rendere inutilizzabile il synth. Conserva una copia dei tuoi dati e dell’updater originale.
 
+## Sorgenti
+
+Il [C ricostruito della 4c](src/arp.c) consente di riprodurre questo VSB a partire dal solo firmware Korg 1.03 originale. Vedi [compilazione e test](../rev4/README.md).
+
 ## Come provare KEYS
 
 Tieni premuto **ARP** e premi più volte **OSC**, proseguendo oltre **FCHR** fino a **KEYS**. FREE mantiene il comportamento precedente. In KEYS il controllo **ARP + A** determina quante ottave percorrere sull’intero accordo. Ogni passo suona una nota.

@@ -1,37 +1,45 @@
-# NTS-1 mkII · archivio di sviluppo 4, 4b e 4c
+# NTS-1 mkII · sorgenti delle modifiche al firmware Korg 1.03
 
-La Rev. 4 ha i sorgenti C originali della modifica, il linker script, il builder Python e i test ARM in [src](src). Dipende da [rev3/src](../rev3/src). VERIFICA.txt è il registro storico del laboratorio Rev. 4, inclusi test della vecchia pagina web.
+| Revisione | Codice C | Funzione |
+|---|---|---|
+| 4 | [arp.c originale](src/arp.c) | Scale, FREE, HOLD e ADD |
+| 4b | [arp.c ricostruito](../rev4b/src/arp.c) | Continuità del giro e gestione di ARP al rilascio |
+| 4c | [arp.c ricostruito](../rev4c/src/arp.c) | KEYS, etichette al rilascio e lampeggio ADD |
 
-Per [4b](../rev4b/src/patch.mjs) e [4c](../rev4c/src/patch.mjs) sono disponibili i moduli JavaScript estratti dai rispettivi file NTS1-Rev4b-Genera-VSB.html e NTS1-Rev4c-Genera-VSB.html, con esportazioni ES aggiunte. Contengono le differenze XOR e i controlli SHA-256. Mancano i sorgenti C specifici di queste due revisioni. Le patch funzionano solo sulle immagini esatte di riferimento con scala USER predefinita. Cambiando arp.c occorrerà riportare le modifiche successive nel codice.
+Le versioni 4b e 4c derivano dal C della 4 e dal confronto con il codice Thumb-2 delle due immagini di riferimento. I nomi e i commenti sono ricostruiti. Per ciascuna revisione, con la scala USER predefinita, la compilazione ha prodotto un VSB identico byte per byte al riferimento. Il codice C copre le nostre modifiche. La parte Korg proviene dal VSB originale.
 
-## Recupero offline senza compilazione
+## Compilazione diretta
 
-Usare Node 22 o successivo dalla radice del progetto. Nel pacchetto ZIP dei sorgenti procurarsi separatamente il [VSB 4c](https://github.com/mongio/nts1-mkii-firmware-lab/tree/main/firmware/rev4c) e copiarlo in firmware/rev4c/.
-
-```sh
-node firmware/rev4/recover.mjs firmware/rev4c/NTS-1_mkII_v1_3_Rev4c_KEYS.vsb recuperati
-```
-
-La cartella di destinazione deve essere nuova. Lo script accetta anche la 4 o la 4b di riferimento. Verifica gli hash in entrambe le direzioni e salva v4.vsb, v4b.vsb e v4c.vsb. Nessun accesso MIDI o USB.
-
-## Test sulle immagini recuperate
+Dalla radice del progetto, con Python 3.12 e il VSB Korg 1.03 originale, sostituire originale.vsb con il percorso locale. Il suo SHA-256 è `f49601e5addacbeab2ef9741dff6640d4914fefb5fd200115ddee761d276c1fd`.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r firmware/rev4/requirements-arm.txt
+python firmware/rev4/src/build4.py originale.vsb --revision 4c --out nuova4c.vsb
+```
+
+Per le altre versioni usare `--revision 4b` o `--revision 4` e scegliere un nome di uscita nuovo. Senza opzione viene compilata la 4 per compatibilità con gli script storici.
+
+Il [builder](src/build4.py) richiama [la base Rev. 3](../rev3/src/build_r3.py), compila il file C selezionato con Zig 0.13.0 e usa [arp.ld](src/arp.ld) per il collegamento. I brevi blocchi assembly conservano i registri e i flag necessari al rientro nel firmware. Il processo non richiede altre revisioni del VSB, Node o patch XOR.
+
+## Verifica riproducibile
+
+```sh
+python firmware/rev4/src/test_rebuild.py originale.vsb
+```
+
+Il test ricompila tutte e tre le revisioni in una cartella temporanea e confronta gli SHA-256 completi con i valori fissati in [test_rebuild.py](src/test_rebuild.py). Una modifica intenzionale del firmware cambia l’impronta.
+
+Unicorn esegue il codice ARM con periferiche simulate. I test coprono i CC 85, 117, 118 e 119, la selezione dal pannello, HOLD con ingresso locale e MIDI, ADD e il cambio scala mentre ARP è premuto. Per la 4c verificano anche le richieste al display, il periodo di lampeggio, KEYS su una–quattro ottave e il limite di 96 passi. La 4c attende ancora la prova fisica. VERIFICA.txt è il registro storico della sola Rev. 4.
+
+## Recupero alternativo senza compilazione
+
+Con Node 22 o successivo e il [VSB 4c pubblicato](https://github.com/mongio/nts1-mkii-firmware-lab/tree/main/firmware/rev4c) si possono ottenere anche le due immagini precedenti. Nello ZIP dei sorgenti il VSB va scaricato separatamente per questa sola procedura.
+
+```sh
+node firmware/rev4/recover.mjs firmware/rev4c/NTS-1_mkII_v1_3_Rev4c_KEYS.vsb recuperati
 python firmware/rev4/src/test_recovered.py recuperati
 ```
 
-Unicorn esegue il codice ARM con periferiche simulate. Il test copre i 128 valori di ciascuno dei CC 85, 117, 118 e 119, la selezione dal pannello e, sulla 4c, il messaggio KEYS e il giro di Do–Mi–Sol su una, due, tre e quattro ottave. Lampeggio, display fisico e installazione richiedono prove sullo strumento.
-
-## Compilazione facoltativa della sola Rev. 4
-
-Con lo stesso ambiente e il VSB Korg 1.03 originale, eseguire i seguenti comandi sostituendo originale.vsb con il percorso locale.
-
-```sh
-python firmware/rev4/src/build4.py originale.vsb --out nuova4.vsb
-python firmware/rev4/src/test4.py originale.vsb nuova4.vsb
-```
-
-L’[editor USB](../../web/NTS1-Editor-USB.html) rimane separato da questi strumenti.
+La cartella di destinazione deve essere nuova. Le patch [4b](../rev4b/src/patch.mjs) e [4c](../rev4c/src/patch.mjs) provengono dai generatori storici e richiedono le immagini esatte. L’[editor USB](../../web/NTS1-Editor-USB.html) è separato. Nessuno dei comandi qui indicati comunica con lo strumento.
