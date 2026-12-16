@@ -84,7 +84,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.2</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v5.3</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
 <nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
@@ -185,7 +185,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <div><small>REVISIONE INSTALLATA</small>
 <label><select aria-label="Revisione installata dichiarata" id="current" autocomplete="off"><option value="">Sconosciuta</option>
 <option value="0">000 · Korg originale 1.03</option><option value="30">030 · Rev. 3</option><option value="40">040 · Rev. 4</option>
-<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
+<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="53">053 · MTXT-1 v5.3</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
 <input id="number" hidden type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ID progressivo" aria-label="Altro ID installato"></div>
 <div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
 <p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
@@ -771,9 +771,9 @@ for(const n of [5,6]){
 setInterval(async()=>{
  const n=$('seq').hidden?5:6, toggle=$('live'+n);
  if(!toggle.checked||busy5||run||rec>=0||document.hidden||$('synth').hidden||$('library').open)return;
- if(!listener||!currentOutput()||window.mtxtDetected!==52){toggle.checked=false;return}
+ if(!listener||!currentOutput()||![52,53].includes(window.mtxtDetected)){toggle.checked=false;return}
  await transfer5('live'+n);
- if(window.mtxtDetected!==52)toggle.checked=false;
+ if(![52,53].includes(window.mtxtDetected))toggle.checked=false;
 },900);
 function rx5(data){
  const p=pending5;
@@ -817,7 +817,7 @@ async function transfer5(action){
    if(m===5)$('prob'+k).value=v;else $('rat'+k).selectedIndex=v;return;
   }
   stop();window.mtxtDetected=false;say('Identificazione in corso…');
-  const rev=await get(77);if(![50,51,52].includes(rev))throw Error('Revisione non riconosciuta.');
+  const rev=await get(77);if(![50,51,52,53].includes(rev))throw Error('Revisione non riconosciuta.');
   window.mtxtDetected=rev;
   say('MTXT-1 v5.'+(rev-50)+' · ID 0'+rev);
   if(action==='detect')return;
@@ -1005,7 +1005,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51,52].includes(id)||!still(p))throw Error();
+  if(![50,51,52,53].includes(id)||!still(p))throw Error();
   window.mtxtDetected=id;$('current').value=String(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}

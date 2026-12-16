@@ -1,5 +1,16 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.3 RC1 · ID 053
+
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.3-rc1.vsb) · [Editor](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src53) · [Analisi preset](firmware/rev5/PRESETS.md)
+
+- SEQ breve alterna Play e Stop dopo la finestra del doppio clic (circa 250 ms). Corretto il controllo dello stato di trasporto.
+- Tieni SEQ e ruota TYPE di uno scatto a sinistra per fissare SEQ1. Rilascia SEQ. TYPE cambia direzione di lettura, A regola il gate e B il tempo.
+- Doppio SEQ apre SEQ2. In entrambe le pagine un clic SEQ esce senza fermare. Un ulteriore clic dalla schermata principale controlla la riproduzione.
+- Editor con riconoscimento 053 e Live IN per 052 e 053. Preset ancora in studio.
+
+Versione sperimentale verificata in emulazione ARM e Chromium con USB simulata. Da provare sullo strumento. Fai un backup prima di aggiornare. SHA-256 VSB `efbae2fb698c4e6bc2f782630741b2a957b7e89325aeb134ea5639868029a611`.
+
 ## MTXT-1 v5.2 RC1 · ID 052
 
 [Guide and tests](firmware/rev5/MTXT-1-v5.2.md) · [Firmware](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.2-rc1.vsb) · [Editor with Librarian](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html)
