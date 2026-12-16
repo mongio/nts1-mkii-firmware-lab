@@ -4,7 +4,7 @@
 
 **Experimental · Korg 1.03 · mkII only.** Rev 4b was tested on a physical synth. Rev 4c has been tested in emulation only. KEYS plays the whole held or latched chord over one to four octaves. FREE is unchanged.
 
-- [Guida italiana e prove](firmware/rev4c/README.md) · [Download the Rev 4c generator](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS1-Rev4c-Genera-VSB.html) · [Read-only USB and VSB checks](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS1-Verifica-4c.html)
+- [Guida italiana e prove](firmware/rev4c/README.md) · [Download the Rev 4c generator](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/a7174098bca00691978af8dec6466b70649fe494/firmware/rev4c/NTS1-Rev4c-Genera-VSB.html) · [Read-only USB and VSB checks](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/a7174098bca00691978af8dec6466b70649fe494/firmware/rev4c/NTS1-Verifica-4c.html)
 - Save the HTML files locally before opening them. The generator requires an existing reference Rev 4 or 4b VSB with the default USER scale. Stock Korg and Rev 3 files are not accepted as inputs. Neither page flashes the synth.
 - In update mode select **KNOB** for input and **SOUND** for output. Version 1.03 alone cannot identify the installed revision.
 
