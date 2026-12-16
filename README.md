@@ -1,5 +1,13 @@
 # NTS-1 mkII firmware lab
 
+## USB installer and MIDI editor · experimental
+
+[Download NTS1-Editor-USB.html](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/NTS1-Editor-USB.html) · [Guida italiana e identificativi](firmware/tools/NTS1-Revisioni.md) · [Build tool](firmware/tools/stamp_revision.py)
+
+**This page can write to the synth.** USB installation and recovery have only been tested in emulation. A failed write can leave the instrument unusable. For a read-only check, stop after **Verifica USB**.
+
+Save the HTML file locally and open it in Chrome. Supply a compatible external VSB for the mkII on Korg 1.03. The editor identifies the file automatically. The device reports only 1.03, so the installed lab revision is entered manually. The separate build tool assigns IDs to future releases.
+
 ## [Rev 4c · KEYS, HOLD and ADD](firmware/rev4c/README.md)
 
 **Experimental · Korg 1.03 · mkII only.** Rev 4b was tested on a physical synth. Rev 4c has been tested in emulation only. KEYS plays the whole held or latched chord over one to four octaves. FREE is unchanged.
