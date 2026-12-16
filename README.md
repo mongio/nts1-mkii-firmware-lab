@@ -1,5 +1,11 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.0 RC1 · Mario Texture
+
+[Guide and source](firmware/rev5/README.md) · [Firmware VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.0-rc1.vsb) · [MTXT-1 Editor HTML](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html)
+
+Experimental mkII build, tested in emulation only. Includes hands-free ARP pages, swing, ratcheting and an eight-step RAM editor. Keep a local backup. Power-cycle persistence is unverified. A failed firmware update may leave the synth unusable.
+
 ## USB installer and MIDI editor · experimental
 
 [Download NTS1-Editor-USB.html](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/NTS1-Editor-USB.html) · [Guida italiana e identificativi](firmware/tools/NTS1-Revisioni.md) · [Build tool](firmware/tools/stamp_revision.py)
