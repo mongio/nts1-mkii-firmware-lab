@@ -1,5 +1,13 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.1 RC1 · ID 051
+
+[Scarica il VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.1-rc1.vsb) · [Editor aggiornato](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti](firmware/rev5/src51)
+
+Rimossa la scritta scorrevole NTS-1. Nell’installer, prima del riavvio con OSC, usa **Abilita MIDI e rileva** sul synth acceso normalmente con MIDI RX abilitato. ID 050 e 051 supportati. Il bootloader comunica solo 1.03. Dopo il riavvio conferma che il synth sia lo stesso. Se manca la risposta la revisione resta sconosciuta. Build sperimentale verificata solo in emulazione. Il ripristino non è garantito.
+
+SHA-256 `8b7cfc72d2d944a29c18a8c2387b0bf9d5e86bcf564f6b294e285a75bcf88aa4`. Per compilazione e test della 5.1 segui la guida 5.0 sostituendo `rev5/src/` con `rev5/src51/` e usando il VSB 5.1 come riferimento.
+
 ## MTXT-1 v5.0 RC1 · Mario Texture
 
 [Guide and source](firmware/rev5/README.md) · [Firmware VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.0-rc1.vsb) · [MTXT-1 Editor HTML](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html)
