@@ -6,7 +6,17 @@ Identificazione riuscita, scansione interrotta con 121. In probe.h IPSR, BASEPRI
 
 ## Librarian · requisiti
 
-Leggere dal synth la lista dei logue installati. Quattro pagine OSC, MOD, DELAY e REVERB. Mostrare per ogni slot numero e nome dell’unità oppure stato libero. Distinguere le letture fallite dagli slot vuoti. Consentire la sostituzione con conferma esplicita, rilettura e aggiornamento della lista. I preset seguono lo slot, quindi la sostituzione può cambiarne il suono.
+Leggere dal synth la lista dei logue installati. Quattro pagine per 48 slot complessivi.
+
+| Pagina | Slot | ID banco nell’editor |
+|---|---:|---:|
+| OSC | 16 | 4 |
+| MOD | 16 | 1 |
+| DELAY | 8 | 2 |
+| REVERB | 8 | 3 |
+
+L’ordine degli ID è MOD, DELAY, REVERB, OSC.
+ Mostrare per ogni slot numero e nome dell’unità oppure stato libero. Distinguere le letture fallite dagli slot vuoti. Consentire la sostituzione con conferma esplicita, rilettura e aggiornamento della lista. I preset seguono lo slot, quindi la sostituzione può cambiarne il suono.
 
 ## SEQ · nota persistente dopo Stop
 
