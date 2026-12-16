@@ -84,10 +84,10 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.1</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v5.2</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
-<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
+<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
 </header>
 <section id="synth">
 <div class="box">
@@ -118,16 +118,20 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
  <p>Premi il numero per attivare il passo o inserire una pausa. Gate è la durata in percentuale. Ratchet divide il passo in più attacchi.</p>
  <div class="row"><button id="capture" aria-pressed="false" disabled>Registra note</button><button id="rest" disabled>Inserisci pausa</button><output id="recordStatus"></output></div>
 </div>
-<div class="box"><h3>MTXT-1 · SEQ</h3>
+<div class="box"><h3>MTXT-1 · SEQ2</h3>
+<div class="row"><label>Swing %<select id="sw6"><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option><option>61</option><option>62</option><option>63</option><option>64</option><option>65</option><option>66</option><option>67</option><option>68</option><option>69</option><option>70</option><option>71</option><option>72</option><option>73</option><option>74</option><option>75</option></select></label>
+<label hidden id="hp6">HUMN %<input type="number" id="prob6" min="0" max="100" value="0"></label><label>Ratchet<select id="rat6"><option>×1 OFF</option><option>×2</option><option>×3</option><option>×4</option></select></label>
+<label>TYPE<select id="pat6"><option>ALL</option><option>EVEN</option><option>ODD</option><option>RAND</option><option>LAST</option><option>HUMN</option></select></label>
+<label><input id="live6" type="checkbox"> Live IN</label><button id="pull6">↓ SEQ2</button><button id="rhythm6">Invia a SEQ2</button></div></div><div class="box"><h3>MTXT-1 · SEQ</h3>
 <p>Ferma SEQ sul synth. Scambia la pagina visibile di 8 passi con la RAM interna. Per scrivere apri ARP2 con doppio clic su ARP. BPM, swing e ratchet per passo restano nel browser. Salva una copia locale prima di spegnere.</p>
 <div class="row"><button id="read5">Leggi dal synth</button><button class="primary" id="write5">Scrivi 8 passi</button></div></div>
 <div class="box row"><label><span>Sequenza locale</span><select id="seqSlot"></select></label><button id="seqSave">Salva sequenza</button><button id="seqLoad">Richiama sequenza</button><button id="seqClear">Svuota</button><output id="seqMsg" role="status"></output></div>
 </section>
 <div id="sound"><div class="box"><h3>MTXT-1 · ARP2</h3>
 <div class="row"><label>Swing %<select id="sw5"><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option><option>61</option><option>62</option><option>63</option><option>64</option><option>65</option><option>66</option><option>67</option><option>68</option><option>69</option><option>70</option><option>71</option><option>72</option><option>73</option><option>74</option><option>75</option></select></label>
-<label>Ratchet<select id="rat5"><option>×1 OFF</option><option>×2</option><option>×3</option><option>×4</option></select></label>
-<label>TYPE<select id="pat5"><option>ALL</option><option>EVEN</option><option>ODD</option><option>RAND</option><option>LAST</option></select></label>
-<button id="rhythm5">Invia ad ARP2</button></div></div><div class="box intro" id="arps">
+<label hidden id="hp5">HUMN %<input type="number" id="prob5" min="0" max="100" value="0"></label><label>Ratchet<select id="rat5"><option>×1 OFF</option><option>×2</option><option>×3</option><option>×4</option></select></label>
+<label>TYPE<select id="pat5"><option>ALL</option><option>EVEN</option><option>ODD</option><option>RAND</option><option>LAST</option><option>HUMN</option></select></label>
+<label><input id="live5" type="checkbox"> Live IN</label><button id="pull5">↓ ARP2</button><button id="rhythm5">Invia ad ARP2</button></div></div><div class="box intro" id="arps">
 <div class="row spread"><h3>Arpeggiatore</h3><span class="tag">PROFILO MIDI · REV 4</span></div>
 <div class="arpgrid">
 <label>Modalità<select id="arpMode"></select></label>
@@ -181,7 +185,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <div><small>REVISIONE INSTALLATA</small>
 <label><select aria-label="Revisione installata dichiarata" id="current" autocomplete="off"><option value="">Sconosciuta</option>
 <option value="0">000 · Korg originale 1.03</option><option value="30">030 · Rev. 3</option><option value="40">040 · Rev. 4</option>
-<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
+<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
 <input id="number" hidden type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ID progressivo" aria-label="Altro ID installato"></div>
 <div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
 <p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
@@ -436,6 +440,7 @@ for(const [k,v] of Object.entries({"Identifica firmware": "Identify firmware", "
 dictionary.set('Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.03.', 'Before restarting with OSC, power on normally and enable MIDI here. Automatic detection uses KNOB and SOUND on the selected channel. Update mode only reports Korg 1.03.');
 dictionary.set('Abilita MIDI e rileva','Enable MIDI and detect');
 dictionary.set('ID non rilevato. Verifica accensione normale, canale e MIDI RX.','No ID. Check normal mode, channel and MIDI RX.');
+dictionary.set('Invia a SEQ2','Send to SEQ2');
 const langSelect=$('language');
 let language='it';
 try{if(localStorage.getItem('nts1.language')==='en')language='en'}catch{}
@@ -566,6 +571,7 @@ for(const [title,...params] of banks){
  for(const [cc,name] of params)makeKnob(title,cc,name,card.lastChild)
 }
 function syncPorts(){
+ $('live5').checked=$('live6').checked=false;
  if(listener)listener.onmidimessage=null;
  listener=enabled?access?.inputs.get($('portIn').value):null;
  if(listener)listener.onmidimessage=({data})=>{
@@ -755,6 +761,20 @@ const seq=(()=>{
  function ports(){if((run&&(run.out!==currentOutput()||run.ch!==channel()))||(rec>=0&&!listener))stop();else status()}
 // Normal MIDI mode. Serialize queries so timeouts never imply success.
 let pending5=null,busy5=false;
+for(const n of [5,6]){
+ $('pat'+n).onchange=()=>{
+  const human=$('pat'+n).selectedIndex===5;
+  $('hp'+n).hidden=!human;$('rat'+n).parentElement.hidden=human;
+ };
+}
+// Optional read-only polling, scoped to the visible rhythm page.
+setInterval(async()=>{
+ const n=$('seq').hidden?5:6, toggle=$('live'+n);
+ if(!toggle.checked||busy5||run||rec>=0||document.hidden||$('synth').hidden||$('library').open)return;
+ if(!listener||!currentOutput()||window.mtxtDetected!==52){toggle.checked=false;return}
+ await transfer5('live'+n);
+ if(window.mtxtDetected!==52)toggle.checked=false;
+},900);
 function rx5(data){
  const p=pending5;
  if(!p||data.length!==3||data[0]!==176+p.channel)return;
@@ -783,19 +803,42 @@ async function transfer5(action){
   changed=true;send(104,64+field);send(106,v);
   if(await get(field)!==v)throw Error('Rilettura diversa dal valore inviato.');
  }
+ const auto=action.startsWith('live');
  const target=page*8;
  busy5=true;
- const locked=['connect','portIn','portOut','channel','fwTab','seqTab','synthTab','seq','sound','detect5'];
- locked.forEach(id=>$(id).inert=true);
+ const locked=['libTab','connect','portIn','portOut','channel','fwTab','seqTab','synthTab','seq','sound','detect5'];
+ if(!auto)locked.forEach(id=>$(id).inert=true);
  try{
+  if(auto){
+   const k=action.slice(-1),i=k==='6'?35:32;
+   const m=await get(i+2),v=await get(i+1),s=await get(i);check();
+   if(!$('live'+k).checked||m>5||s>25||v>(m===5?100:3))return;
+   $('pat'+k).selectedIndex=m;$('pat'+k).onchange();$('sw'+k).value=s+50;
+   if(m===5)$('prob'+k).value=v;else $('rat'+k).selectedIndex=v;return;
+  }
   stop();window.mtxtDetected=false;say('Identificazione in corso…');
-  const rev=await get(77);if(![50,51].includes(rev))throw Error('Revisione non riconosciuta.');
+  const rev=await get(77);if(![50,51,52].includes(rev))throw Error('Revisione non riconosciuta.');
   window.mtxtDetected=rev;
   say('MTXT-1 v5.'+(rev-50)+' · ID 0'+rev);
   if(action==='detect')return;
-  if(action==='write'||action==='rhythm'){
+  if(action.startsWith('push')||action.startsWith('pull')){
+   const k=action.slice(-1),isSeq=k==='6',base=isSeq?35:32;
+   const pat=$('pat'+k),sw=$('sw'+k),rat=$('rat'+k),prob=$('prob'+k);
+   if(rev<52&&(isSeq||action.startsWith('push')&&pat.selectedIndex===5))throw Error('MTXT-1 ≥ 5.2');
+   if(action.startsWith('push')){
+    if(await get(78)!==(isSeq?3:2))throw Error(isSeq?'SEQ ×2 → SEQ2':'ARP ×2 → ARP2');
+    if(pat.selectedIndex===5&&(!prob.value||!prob.checkValidity()))throw Error('HUMN 0–100%');
+    await put(base+2,pat.selectedIndex);await put(base,+sw.value-50);
+    await put(base+1,pat.selectedIndex===5?+prob.value:rat.selectedIndex);
+   }
+   const mode=await get(base+2),amount=await get(base+1),swing=await get(base);
+   if(mode>5||swing>25||amount>(mode===5?100:3))throw Error('MIDI · ?');
+   pat.selectedIndex=mode;sw.value=swing+50;
+   if(mode===5)prob.value=amount;else rat.selectedIndex=amount;
+   pat.onchange();say((isSeq?'SEQ2':'ARP2')+' · OK');return;
+  }
+  if(action==='write'){
    if(await get(78)!==2)throw Error('Apri ARP2 con doppio clic su ARP.');
-   if(action==='write'){
     if(!questionUI('Sostituire gli 8 passi sul synth con la pagina visibile?'))return;
     for(let i=0;i<8;i++){
      const s=steps[target+i];
@@ -803,10 +846,6 @@ async function transfer5(action){
      for(const [j,v] of [[1,s.note],[2,s.vel],[3,s.gate],[0,s.on?1:2]])await put(i*4+j,v);
     }
     say('8 passi verificati in RAM. Salva anche una copia locale.');
-   }else{
-    await put(32,Number($('sw5').value)-50);await put(33,$('rat5').selectedIndex);await put(34,$('pat5').selectedIndex);
-    say('Parametri ARP verificati.');
-   }
   }else if(action==='read'){
    if(!questionUI('Sostituire la pagina visibile con gli 8 passi del synth?'))return;
    const bank=[];
@@ -817,10 +856,10 @@ async function transfer5(action){
    }
    steps.splice(target,8,...bank);render();say('8 passi letti dal synth.');
   }
- }catch(e){say(tr(e.message)+(changed?' · '+tr('Trasferimento incompleto. Rileggi prima di riprovare.') :''))}
+ }catch(e){if(auto)$('live'+action.slice(-1)).checked=false;say(tr(e.message)+(changed?' · '+tr('Trasferimento incompleto. Rileggi prima di riprovare.') :''))}
  finally{busy5=false;locked.forEach(id=>$(id).inert=false)}
 }
-for(const [id,action] of Object.entries({detect5:'detect',read5:'read',write5:'write',rhythm5:'rhythm'}))$(id).onclick=()=>transfer5(action);
+for(const [id,action] of Object.entries({detect5:'detect',read5:'read',write5:'write',rhythm5:'push5',rhythm6:'push6',pull5:'pull5',pull6:'pull6'}))$(id).onclick=()=>transfer5(action);
  render();status();return {stop,ports,record,render,rx5};
 })();
 
@@ -966,7 +1005,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51].includes(id)||!still(p))throw Error();
+  if(![50,51,52].includes(id)||!still(p))throw Error();
   window.mtxtDetected=id;$('current').value=String(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}
@@ -991,7 +1030,7 @@ function ui(){
  const trusted=!file||file.reference||$('trust').checked;
  for(const id of ['pick','midi','vsb','normalRead','normalCh'])$(id).disabled=freeze;
  for(const id of ['rx','tx'])$(id).disabled=freeze||!io||!$(id).value;
- $('seqTab').disabled=$('synthTab').disabled=busy||writing;
+ $('libTab').disabled=$('seqTab').disabled=$('synthTab').disabled=busy||writing;
  $('fwTab').disabled=busy;
  $('check').disabled=freeze||!pair();
  $('agree').disabled=!ok||!trusted;
@@ -1210,6 +1249,160 @@ window.usbLab={leave(fw){
 }};
 ui();tab(false);
 
+})();
+</script>
+<dialog id="library" style="width:min(740px,94vw);background:#161b21;color:white;border:1px solid #57636a;border-radius:16px">
+<div class="row spread"><h2>MTXT-1 · Librarian</h2><button id="leaveLib">×</button></div>
+<p id="libHelp"></p>
+<div class="row"><input type="file" id="unitFile" accept=".nts1mkiiunit"><button id="scanUnits">Scan</button></div>
+<p id="unitName"></p>
+<div class="row"><select id="bank"><option value="4">OSC</option><option value="1">MOD</option><option value="2">DELAY</option><option value="3">REVERB</option></select>
+<select id="slot" style="min-width:170px"></select><button id="putUnit" disabled class="primary">Send</button></div>
+<p id="libMsg" role="status"></p></dialog>
+<script>
+(()=>{
+ const L=(it,en)=>document.documentElement.lang==='en'?en:it;
+ const dlg=$('library'),msg=$('libMsg'),bank=$('bank'),slot=$('slot');
+ const fail=()=>{throw Error(L('Dati non validi o risposta inattesa','Invalid data or unexpected response'))};
+ const require=x=>{if(!x)fail()};
+ let unit=null,scan=null,busy=false;
+ dlg.onclose=()=>{if(!enabled&&dlg.ports)for(const p of dlg.ports)p.close().catch(()=>{})};
+ const prefix=[240,66,48,0,1,115], count=[0,16,8,8,16];
+ const text=b=>new TextDecoder().decode(b).split('\0')[0];
+ const u32=(b,i)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(i,true);
+ function meta(b,file=false){
+  if(file&&u32(b,0)===0x464c457f){
+   require(b[4]===1&&b[5]===1&&b[18]===40);
+   const v=new DataView(b.buffer),short=i=>v.getUint16(i,true);
+   const start=u32(b,32),stride=short(46),n=short(48),names=short(50);
+   require(stride>=40&&start+stride*n<=b.length&&names<n);
+   const strings=u32(b,start+names*stride+16);
+   let found;
+   for(let j=0;j<n;j++){
+    const a=start+stride*j,k=strings+u32(b,a);
+    if(text(b.subarray(k,k+20))==='.unit_header'){
+     const off=u32(b,a+16);
+     found=b.subarray(off,off+u32(b,a+20));
+    }
+   }
+   require(found);b=found;
+  }
+  const m=b[4],size=u32(b,0);
+  require(b[5]===5&&count[m]&&size>=56&&size%4===0&&size<=b.length&&56+32*u32(b,52)<=size);
+  const name=text(b.subarray(24,44));
+  require(name.length);
+  return {m,name,id:[12,16,20].map(i=>u32(b,i)).join('/')};
+ }
+ function unpack(bytes){
+  const a=[];
+  for(let i=0;i<bytes.length;i+=8){
+   require(i+1<bytes.length);
+   for(let j=0;j<7&&i+j+1<bytes.length;j++)a.push(bytes[i+j+1]|((bytes[i]>>j&1)<<7));
+  }
+  return Uint8Array.from(a);
+ }
+ function packet(bytes){
+  let out=[];
+  for(let i=0;i<bytes.length;i+=7){
+   const p=out.length;out.push(0);
+   bytes.subarray(i,i+7).forEach((v,j)=>{out[p]|=(v>>7)<<j;out.push(v&127)});
+  }
+  return out;
+ }
+ function wrap(b){
+  let c=-1;
+  for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}
+  const data=new Uint8Array(b.length+8),dv=new DataView(data.buffer);
+  dv.setUint32(0,b.length,true);dv.setUint32(4,~c,true);data.set(b,8);return data;
+ }
+ function update(){
+  $('putUnit').disabled=busy||!unit||!scan||unit.m!==+bank.value||slot.value===''||scan.rows[+slot.value]!==null;
+ }
+ function reset(){scan=null;slot.replaceChildren();update()}
+ function lock(on){
+  busy=on;for(const el of dlg.querySelectorAll('button,select,input'))el.disabled=on;update();
+ }
+ $('libTab').onclick=()=>{
+  seq.stop();reset();msg.textContent='';
+  $('libHelp').textContent=L('Accendi normalmente il mkII. Apri una unità attendibile, scansiona il banco e scegli uno slot libero. Non scollegare durante l’invio.','Power on the mkII normally. Open a trusted unit, scan its bank and choose a free slot. Keep connected while sending.');
+  dlg.showModal()
+ };
+ dlg.oncancel=e=>{if(busy)e.preventDefault()};
+ $('leaveLib').onclick=()=>dlg.close();
+ bank.onchange=reset;slot.onchange=update;
+ $('unitFile').onchange=async e=>{
+  unit=null;reset();$('unitName').textContent='';msg.textContent='';
+  const f=e.target.files[0];if(!f)return;
+  lock(true);
+  try{
+   require(/\.nts1mkiiunit$/i.test(f.name)&&f.size<=131072);
+   const bytes=new Uint8Array(await f.arrayBuffer()),h=meta(bytes,true);
+   require(bytes.length>u32(bytes,0)||u32(bytes,0)===0x464c457f);
+   bank.value=h.m;unit={...h,bytes};
+   $('unitName').textContent=h.name+' · '+h.id+' · '+bytes.length+' B';
+  }catch{msg.textContent=L('File mkII non valido','Invalid mkII file')}finally{lock(false)}
+ };
+ async function work(write){
+  if(busy)return;
+  lock(true);
+  const m=+bank.value,s=+slot.value,prior=scan;
+  let sent=false;
+  try{
+   const io=await navigator.requestMIDIAccess({sysex:true});
+   const port=(ports,role)=>{
+    const a=Array.from(ports.values()).filter(p=>p.state==='connected'&&/nts.?1.*mk.?ii/i.test(p.name)&&role.test(p.name));
+    if(a.length!==1)throw Error(L('Serve una sola coppia KNOB / SOUND','One KNOB / SOUND pair required'));
+    return a[0]
+   };
+   const rx=port(io.inputs,/KNOB/i),tx=port(io.outputs,/SOUND/i);
+   dlg.ports=[rx,tx];await Promise.all([rx.open(),tx.open()]);
+   function ask(payload,expected){
+    return new Promise((ok,no)=>{
+     const done=(value,err)=>{clearTimeout(timer);rx.removeEventListener('midimessage',read);err?no(Error(err)):ok(value)};
+     const read=({data:d})=>{
+      if(!prefix.every((v,i)=>d[i]===v)||d[d.length-1]!==247)return;
+      if(d[6]>=36&&d[6]<=47)return done(null,'Korg · 0x'+d[6].toString(16));
+      if(d[6]===expected)done(d.slice(7,-1));
+     };
+     const timer=setTimeout(()=>done(null,'Timeout SDK2'),6000);
+     rx.addEventListener('midimessage',read);
+     try{tx.send([...prefix,...payload,247])}catch(e){done(null,e.message)}
+    })
+   }
+   async function readSlot(i){
+    const d=await ask([25,m,i],73);
+    require(d[0]===m&&d[1]===i);
+    if(d.length===2)return null;
+    try{return meta(unpack(d.slice(3)))}catch{return {name:'•',id:null}}
+   }
+   if(write){
+    require(prior&&prior.rx===rx.id&&prior.tx===tx.id&&unit?.m===m&&prior.rows[s]===null);
+    if(!confirm(L('Installare','Install')+' '+unit.name+' → '+bank.selectedOptions[0].text+' '+(s+1)+'?'))return;
+    reset();require(await readSlot(s)===null);
+    const raw=wrap(unit.bytes),last=Math.floor(raw.length/3573);
+    for(let i=0;i<=last;i++){
+     msg.textContent='SDK2 · '+(i+1)+' / '+(last+1);sent=true;
+     await ask([74,m,s,i,last,...packet(raw.subarray(i*3573,(i+1)*3573))],35);
+    }
+    const check=await readSlot(s);
+    require(check?.id===unit.id&&check.m===m&&check.name===unit.name);
+    msg.textContent=L('Installazione verificata','Installation verified')+' · '+unit.name;
+   }else{
+    reset();const info=await ask([24,m],72),host=unpack(info.slice(1));
+    require(info[0]===m&&host.length>=4&&u32(host,host.length-4)===count[m]);
+    const rows=[];
+    for(let i=0;i<count[m];i++){
+     msg.textContent='Scan · '+(i+1)+' / '+count[m];
+     const h=await readSlot(i);rows.push(h);
+     const o=new Option((i+1)+' · '+(h?h.name:L('Libero','Free')),i);slot.add(o);
+    }
+    scan={rx:rx.id,tx:tx.id,rows};slot.selectedIndex=rows.indexOf(null);
+    msg.textContent=rows.filter(x=>!x).length+' / '+count[m]+L(' liberi',' free');
+   }
+  }catch(e){reset();msg.textContent=(sent?L('Esito non confermato. Scansiona di nuovo. ','Unconfirmed. Scan again. '):'')+e.message}
+  finally{lock(false)}
+ }
+ $('scanUnits').onclick=()=>work(false);$('putUnit').onclick=()=>work(true);
 })();
 </script>
 </html>

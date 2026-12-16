@@ -1,5 +1,11 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.2 RC1 · ID 052
+
+[Guide and tests](firmware/rev5/MTXT-1-v5.2.md) · [Firmware](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.2-rc1.vsb) · [Editor with Librarian](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html)
+
+Experimental, simulated devices only. Independent ARP2 and SEQ2 rhythm settings, HUMN probability, Live IN and empty-slot SDK2 uploads. Back up your work before testing.
+
 ## MTXT-1 v5.1 RC1 · ID 051
 
 [Scarica il VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.1-rc1.vsb) · [Editor aggiornato](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti](firmware/rev5/src51)
