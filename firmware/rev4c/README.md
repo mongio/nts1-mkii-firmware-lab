@@ -9,7 +9,7 @@ Base Korg 1.03 · 16 dicembre 2026 · Sperimentale
 
 ## Generare il VSB
 
-1. Scarica [NTS1-Rev4c-Genera-VSB.html](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS1-Rev4c-Genera-VSB.html) e apri il file salvato in Chrome o Edge. Il generatore funziona in locale, anche con lo strumento scollegato.
+1. Scarica [NTS1-Rev4c-Genera-VSB.html](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/a7174098bca00691978af8dec6466b70649fe494/firmware/rev4c/NTS1-Rev4c-Genera-VSB.html) e apri il file salvato in Chrome o Edge. Il generatore funziona in locale, anche con lo strumento scollegato.
 2. Scegli un VSB di laboratorio della **Rev. 4 o 4b con scala USER predefinita**. Il generatore accetta soltanto le due impronte riportate sotto. Il VSB Korg originale, la Rev. 3 e i file con scala personalizzata sono esclusi. Le basi VSB non sono incluse.
 3. Premi **Genera e scarica il VSB**. Controlla che l’impronta finale coincida con quella della 4c. Il file prodotto si chiama `NTS-1_mkII_v1_3_Rev4c_KEYS.vsb` e misura 524.544 byte.
 
@@ -36,7 +36,7 @@ Con pattern UP e le note Do, Mi, Sol in un registro centrale, il risultato attes
 
 ## Verificare il collegamento USB
 
-Scarica [NTS1-Verifica-4c.html](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS1-Verifica-4c.html) e aprilo in Chrome. Il controllo del file è facoltativo e indipendente da quello USB.
+Scarica [NTS1-Verifica-4c.html](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/a7174098bca00691978af8dec6466b70649fe494/firmware/rev4c/NTS1-Verifica-4c.html) e aprilo in Chrome. Il controllo del file è facoltativo e indipendente da quello USB.
 
 1. Assicurati che non sia in corso alcun aggiornamento. Chiudi le altre applicazioni MIDI. Con USB collegata e strumento spento, tieni premuto OSC e accendi il mkII in modalità update.
 2. Premi **Abilita MIDI** e consenti SysEx. Scegli **KNOB** come ingresso dal synth e **SOUND** come uscita verso il synth. Evita le porte denominate MIDI.
