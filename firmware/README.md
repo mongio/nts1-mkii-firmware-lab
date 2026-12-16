@@ -1,3 +1,7 @@
 # NTS-1 digital kit mkII · firmware
 
-See the [Rev 3 kit and instructions](../README.md) for the current binary patches, editor, firmware builder and limitations. The older file ending in `_experimental.VSB` is Rev 2. The current [Rev 3 project](rev3/LEGGIMI.md) generates a VSB with a distinct filename and SHA-256 beginning with `31f34b32`.
+**[Download Rev 4c · KEYS](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS-1_mkII_v1_3_Rev4c_KEYS.vsb)** · [Guida e verifiche](rev4c/README.md)
+
+Experimental build for Korg 1.03, tested in emulation only. The VSB is ready to open in the [USB installer](../web/NTS1-Editor-USB.html).
+
+Earlier versions include the [Rev 3 kit](rev3/LEGGIMI.md) and the file ending in `_experimental.VSB` (Rev 2).

@@ -7,15 +7,13 @@ Base Korg 1.03 · 16 dicembre 2026 · Sperimentale
 | 4b | Installata su un mkII. In HOLD, il giro sembra proseguire quando si aggiunge una nota. Il display non mostrava HOLD e ADD. |
 | 4c | Verificata in emulazione. Restano da provare sullo strumento il display, il lampeggio, la tastiera e la continuità del giro. |
 
-## Generare il VSB
+## Scarica il firmware
 
-1. Scarica [NTS1-Rev4c-Genera-VSB.html](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/a7174098bca00691978af8dec6466b70649fe494/firmware/rev4c/NTS1-Rev4c-Genera-VSB.html) e apri il file salvato in Chrome o Edge. Il generatore funziona in locale, anche con lo strumento scollegato.
-2. Scegli un VSB di laboratorio della **Rev. 4 o 4b con scala USER predefinita**. Il generatore accetta soltanto le due impronte riportate sotto. Il VSB Korg originale, la Rev. 3 e i file con scala personalizzata sono esclusi. Le basi VSB non sono incluse.
-3. Premi **Genera e scarica il VSB**. Controlla che l’impronta finale coincida con quella della 4c. Il file prodotto si chiama `NTS-1_mkII_v1_3_Rev4c_KEYS.vsb` e misura 524.544 byte.
+**[NTS-1_mkII_v1_3_Rev4c_KEYS.vsb](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS-1_mkII_v1_3_Rev4c_KEYS.vsb)** · 524.544 byte · ID 043
 
-Il generatore applica una differenza locale tra revisioni e controlla l’impronta prima del download. Entrambe le basi hanno prodotto lo stesso file in Chromium. L’intestazione e i settori 0 e 3 sono rimasti identici alla base Korg 1.03. La somma a 16 bit del contenuto successivo all’intestazione è zero.
+Apri il file direttamente in **Installer USB → Apri VSB**. Controlla che la destinazione sia **Rev. 4c · KEYS**. Non servono i file della 4 o della 4b. Per una prova senza scrittura fermati a **Verifica USB**.
 
-**Installazione e ripristino** · Le pagine qui disponibili non scrivono la memoria dello strumento. L’installazione fisica della 4c e il ritorno al firmware originale sono ancora da verificare. Una scrittura interrotta può rendere inutilizzabile il synth. Conserva una copia dei tuoi dati e dell’updater originale.
+**Installazione e ripristino** · La pagina di verifica è in sola lettura. L’installer USB può scrivere il firmware. L’installazione fisica della 4c e il ritorno al firmware originale sono ancora da verificare. Una scrittura interrotta può rendere inutilizzabile il synth. Conserva una copia dei tuoi dati e dell’updater originale.
 
 ## Come provare KEYS
 
@@ -51,9 +49,6 @@ In una prova separata, il codice di ricezione della 4b eseguito in emulazione ha
 ## Impronte SHA-256
 
 ```text
-92acbc710c2fc5b67f1f46004f87fc5f3d480c3d5303bff6bfef6b93727aea25  Rev. 4 VSB
-9595e79102a9dd3a7fee48e5f9da99d577f9e6e862c478d33784527a931a0735  Rev. 4b VSB
-8a2ec6058cd55d897af98133690434804cc2d68b4f8145c55ba9fe5078077699  Rev. 4c VSB
-dc2f72b64c5c6a432707825689ce689b527c388214d56b27f74bd3c1b9f3910e  NTS1-Rev4c-Genera-VSB.html
+8a2ec6058cd55d897af98133690434804cc2d68b4f8145c55ba9fe5078077699  NTS-1_mkII_v1_3_Rev4c_KEYS.vsb
 6868e16574c953ce3c697ab3b8cf02c27265d91fe9057a6c677c4f2574fd20f4  NTS1-Verifica-4c.html
 ```

@@ -1,6 +1,6 @@
 # NTS-1 mkII · Editor USB e revisioni Firmware Lab
 
-L’editor USB apre un singolo VSB esterno. Il generatore delle revisioni resta separato. Per ottenere la 4c da una 4 o 4b di riferimento usa il [generatore 4c su GitHub](https://github.com/mongio/nts1-mkii-firmware-lab/tree/main/firmware/rev4c). L’editor non produce o modifica VSB.
+[Scarica NTS-1_mkII_v1_3_Rev4c_KEYS.vsb](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS-1_mkII_v1_3_Rev4c_KEYS.vsb) e aprilo direttamente nell’editor USB. Non servono le revisioni precedenti.
 
 ## Prima prova in sola lettura
 
