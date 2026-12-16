@@ -84,7 +84,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.4</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v5.5</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
 <nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
@@ -185,7 +185,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <div><small>REVISIONE INSTALLATA</small>
 <label><select aria-label="Revisione installata dichiarata" id="current" autocomplete="off"><option value="">Sconosciuta</option>
 <option value="0">000 · Korg originale 1.03</option><option value="30">030 · Rev. 3</option><option value="40">040 · Rev. 4</option>
-<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="54">054 · MTXT-1 DIAG</option><option value="53">053 · MTXT-1 v5.3</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
+<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="55">055 · MTXT-1 DIAG</option><option value="54">054 · MTXT-1 DIAG</option><option value="53">053 · MTXT-1 v5.3</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
 <input id="number" hidden type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ID progressivo" aria-label="Altro ID installato"></div>
 <div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
 <p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
@@ -771,9 +771,9 @@ for(const n of [5,6]){
 setInterval(async()=>{
  const n=$('seq').hidden?5:6, toggle=$('live'+n);
  if(!toggle.checked||busy5||run||rec>=0||document.hidden||$('synth').hidden||$('library').open)return;
- if(!listener||!currentOutput()||![52,53,54].includes(window.mtxtDetected)){toggle.checked=false;return}
+ if(!listener||!currentOutput()||![52,53,54,55].includes(window.mtxtDetected)){toggle.checked=false;return}
  await transfer5('live'+n);
- if(![52,53,54].includes(window.mtxtDetected))toggle.checked=false;
+ if(![52,53,54,55].includes(window.mtxtDetected))toggle.checked=false;
 },900);
 function rx5(data){
  const p=pending5;
@@ -817,27 +817,38 @@ async function transfer5(action){
    if(m===5)$('prob'+k).value=v;else $('rat'+k).selectedIndex=v;return;
   }
   stop();window.mtxtDetected=false;say('Identificazione in corso…');
-  const rev=await get(77);if(![50,51,52,53,54].includes(rev))throw Error('Revisione non riconosciuta.');
+  const rev=await get(77);if(![50,51,52,53,54,55].includes(rev))throw Error('Revisione non riconosciuta.');
   window.mtxtDetected=rev;
   say('MTXT-1 v5.'+(rev-50)+' · ID 0'+rev);
-  if(rev===54)say('MTXT-1 DIAG · ID 054');
+  if(rev===55)say('MTXT-1 DIAG · ID 055');
   if(action==='detect')return;
   if(action==='probe'){
    const it=language==='it';
-   if(rev!==54)throw Error(it?'Serve il firmware diagnostico 054.':'Requires diagnostic firmware 054.');
+   if(rev!==55)throw Error(it?'Serve il firmware diagnostico 055.':'Requires diagnostic firmware 055.');
    if(!window.confirm(it?'Ferma ARP e SEQ sul synth. Non usare Librarian durante la lettura. Avviare?':'Stop ARP and SEQ on the synth. Do not use Librarian during the scan. Start?'))return;
    const used=[];
-   const fail=v=>{throw Error((it?'Verifica interrotta · codice ':'Scan stopped · code ')+v)};
-   const control=async()=>{const v=await get(104);if(v!==8)fail(v)};
+   let phase='PROG 1';
+   const fail=v=>{throw Error(phase+' · '+(it?'Verifica interrotta · codice ':'Scan stopped · code ')+v)};
+   const scan=async id=>{
+    const ack=await get(id);
+    if(ack!==7)fail(ack);
+    for(let n=0;n<50;n++){
+     await new Promise(resolve=>setTimeout(resolve,30));
+     const v=await get(105);
+     if(v!==7)return v;
+    }
+    fail(116);
+   };
+   const control=async()=>{const v=await scan(104);if(v!==8)fail(v)};
    await control();
    for(let i=0;i<64;i++){
-    say('DIAG · '+(i+1)+'/64');
-    const v=await get(i+38+(i>=39?2:0));
+    phase='DIAG · '+(i+1)+'/64';say(phase);
+    const v=await scan(i+38+(i>=39?2:0));
     if(v===10)used.push(i+1);else if(v!==9)fail(v);
     await new Promise(resolve=>setTimeout(resolve,25));
    }
-   await control();check();
-   say('DIAG 054 · FF '+(64-used.length)+'/64 · '+(used.length?(it?'Dati nei settori ':'Data in sectors ')+used.join(', '):(it?'Nessun dato rilevato':'No data detected')));
+   phase='PROG 2';await control();check();
+   say('DIAG 055 · FF '+(64-used.length)+'/64 · '+(used.length?(it?'Dati nei settori ':'Data in sectors ')+used.join(', '):(it?'Nessun dato rilevato':'No data detected')));
    return;
   }
   if(action.startsWith('push')||action.startsWith('pull')){
@@ -999,7 +1010,7 @@ function available(input){
  const list=input?io?.inputs:io?.outputs;
  return list?[...list.values()].filter(p=>p.state==='connected'&&role(p)===(input?'KNOB':'SOUND')):[];
 }
-const title5=id=>id===54?"MTXT-1 DIAG · ID 054":'MTXT-1 v5.'+(id-50)+' · ID 0'+id;
+const title5=id=>id===55?"MTXT-1 DIAG · ID 055":id===54?"MTXT-1 DIAG · ID 054":'MTXT-1 v5.'+(id-50)+' · ID 0'+id;
 for(let n=1;n<=16;n++)$('normalCh').add(new Option(n,n));
 $('normalRead').onclick=async()=>{
  if(busy||locked)return;
@@ -1024,7 +1035,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51,52,53,54].includes(id)||!still(p))throw Error();
+  if(![50,51,52,53,54,55].includes(id)||!still(p))throw Error();
   window.mtxtDetected=id;$('current').value=String(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}

@@ -1,6 +1,20 @@
 # NTS-1 mkII firmware lab
 
-## MTXT-1 054 DIAG · prova memoria preset
+## MTXT-1 055 DIAG · verifica differita della memoria preset
+
+[VSB 055](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.5-DIAG.vsb) · [Editor 5.5](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src55)
+
+La 054 ha restituito 121 sullo strumento. La 055 passa la richiesta MIDI al ciclo di gestione dei salvataggi Korg e l’editor interroga il risultato. Serve la coppia aggiornata. La scansione è in sola lettura. Restano attivi i salvataggi automatici. Nessun preset utente viene scritto. Build sperimentale verificata solo in emulazione. Fare un backup prima di aggiornare.
+
+1. Installare il VSB con l’editor in modalità update. SHA-256 `6e044ecaaa7c319894975addb1189c0dedd4642d75492f81fab409db2498db29`.
+2. Riaccendere normalmente, scegliere KNOB in ingresso e SOUND in uscita, verificare ID 055. Fermare ARP, SEQ e altre attività MIDI.
+3. Premere **Verifica memoria preset** e riportare la riga completa. FF 64/64 significa che i settori contengono solo FF. Occorre comunque escludere altri usi prima di scrivere.
+
+PROG 1 e PROG 2 controllano le firme prima e dopo la scansione. Codici 116 attesa scaduta, 117 richiesta in corso, 118 nessuna richiesta, 119 interrupt, 120 BASEPRI, 121 PRIMASK, 122 driver, 123 memoria occupata o non pronta, 124 lettura fallita, 125 firme mancanti, 126 indice invalido.
+
+Il test offline test_recall.py controlla l’inoltro della richiesta di autosalvataggio e richiama due programmi sintetici in ordine A/B/A tramite la routine Korg. Verifica gli otto passi attivi e il cursore. DSP, periferiche e salvataggio fisico simulati. La funzione LOAD sul pannello resta da implementare.
+
+## Archivio · 054 DIAG · usare la 055 per nuove verifiche
 
 [Diagnostica VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.4-DIAG.vsb) · [Editor aggiornato](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Codice e test](firmware/rev5/src54diag)
 
