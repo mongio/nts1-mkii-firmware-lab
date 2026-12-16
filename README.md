@@ -1,10 +1,20 @@
 # NTS-1 mkII firmware lab
 
+## [Rev 4c · KEYS, HOLD and ADD](firmware/rev4c/README.md)
+
+**Experimental · Korg 1.03 · mkII only.** Rev 4b was tested on a physical synth. Rev 4c has been tested in emulation only. KEYS plays the whole held or latched chord over one to four octaves. FREE is unchanged.
+
+- [Guida italiana e prove](firmware/rev4c/README.md) · [Download the Rev 4c generator](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS1-Rev4c-Genera-VSB.html) · [Read-only USB and VSB checks](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev4c/NTS1-Verifica-4c.html)
+- Save the HTML files locally before opening them. The generator requires an existing reference Rev 4 or 4b VSB with the default USER scale. Stock Korg and Rev 3 files are not accepted as inputs. Neither page flashes the synth.
+- In update mode select **KNOB** for input and **SOUND** for output. Version 1.03 alone cannot identify the installed revision.
+
+## Rev 3 archive
+
 **Rev 3 · UP2 and RIP** for the Korg NTS-1 digital kit **mkII**, plus a standalone Web MIDI editor. [Guida in italiano](firmware/rev3/LEGGIMI.md)
 
 > **Experimental firmware.** One successful installation on a physical mkII using the Mac updater was reported on 16 December 2026. A return to Korg firmware is unverified. A failed transfer can leave the instrument unusable. Keep a separate original updater and back up your data.
 
-## Start here
+## Rev 3 downloads and setup
 
 **[Download the Rev 3 kit](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/downloads/NTS1-Rev3-Lab.zip)** · [SHA-256 checksums](SHA256SUMS.txt) · [Browse source](firmware/rev3)
 
