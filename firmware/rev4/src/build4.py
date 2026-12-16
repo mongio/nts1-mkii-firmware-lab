@@ -1,0 +1,120 @@
+"""Reproducible, offline R4 builder. Requires the exact original VSB and rev3/src."""
+import sys, tempfile, subprocess, argparse, struct
+from pathlib import Path
+from elftools.elf.elffile import ELFFile
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parents[1]/'rev3/src'))
+import build_r3 as prev
+from build_r3 import move, branch, decode_branch, check, sha, sum16, BASE, PAGE
+DEFAULT='0,2,3,7,9'
+START=0x5b880
+def compile4(user):
+    offsets=[int(n) for n in user.split(',')]
+    check(offsets==sorted(set(offsets)) and offsets[0]==0 and offsets[-1]<=11,'USER needs distinct ascending semitones starting on 0, maximum 11')
+    data=','.join(map(str,[len(offsets)]+offsets))
+    with tempfile.TemporaryDirectory() as tmp:
+        zig=[sys.executable,'-m','ziglang']
+        subprocess.run(zig+['cc','-target','thumb-freestanding-eabi','-mcpu=cortex_m7',
+            '-mfloat-abi=soft','-Oz','-std=c11','-ffreestanding','-fno-stack-protector',
+            '-fno-builtin','-Wall','-Werror',f'-DDISPATCH={move(0x1b794)}','-DUSER_SCALE='+data,
+            '-c',str(HERE/'arp.c'),'-o','arp.o'],cwd=tmp,check=True)
+        subprocess.run(zig+['ld.lld','-T',str(HERE/'arp.ld'),'arp.o','-o','arp.elf'],cwd=tmp,check=True)
+        with open(Path(tmp)/'arp.elf','rb') as f:
+            elf=ELFFile(f)
+            sec=elf.get_section_by_name('.patch')
+            check(sec['sh_addr']==BASE+START and elf['e_machine']=='EM_ARM','ELF')
+            check(all(s.name=='.patch' or not (s['sh_flags']&2 and s['sh_size']) for s in elf.iter_sections()),'Unexpected allocated section')
+            syms={s.name:s['st_value']-BASE-1 for s in elf.get_section_by_name('.symtab').iter_symbols() if s['st_info']['type']=='STT_FUNC'}
+            return sec.data(),syms
+
+def build(raw,user=DEFAULT):
+    r3=prev.build(raw)[256:]
+    rom=bytearray(r3)
+    blob,sym=compile4(user)
+    check(START+len(blob)<=3*PAGE and all(b==255 for b in r3[START:START+len(blob)]),'flash collision')
+    writes={}
+    def write(p,b):
+        check(PAGE<=p and p+len(b)<=3*PAGE and not any(i in writes for i in range(p,p+len(b))),'write '+hex(p))
+        writes.update(enumerate(b,p))
+        rom[p:p+len(b)]=b
+    def jump(p,dst,link=False):
+        if isinstance(dst,str):dst=sym[dst]
+        write(p,branch(p,dst,link))
+        check(decode_branch(rom,p)==(dst,link),'branch')
+    def hook(src,old,name,link=True):
+        p=move(src)
+        check(decode_branch(r3,p)==(move(old),link),'call '+hex(p))
+        jump(p,name,link)
+    def ptr(at,old,name):
+        check(prev.u32(rom,at)==BASE+old+1,'pointer')
+        write(at,struct.pack('<I',BASE+sym[name]+1))
+    write(START,blob)
+    # Copy the key-release loop including both literal addresses. Every
+    # incoming call is already located in the Rev 3 mirror.
+    copy=0x5ef00
+    check(START+len(blob)<=copy and r3[copy:copy+104]==b'\xff'*104,'release space')
+    loop=bytearray(r3[0x17b38:0x17ba0])
+    for site,old,new in [(0x17b3e,0x1a1f0,0x1a1f0),(0x17b7e,0x1cfd8,sym['key_off'])]:
+        check(decode_branch(r3,site)==(old,True),'release call')
+        i=site-0x17b38
+        loop[i:i+4]=branch(copy+i,new,True)
+    write(copy,loop)
+    for p in (0x17d28,0x17e36,0x17f10,0x17f62,0x181de,0x1826a):
+        hook(p,0x17b38,copy)
+    for p in (0x1808a,0x1813e):
+        hook(p,0x1cf3c,'start4')
+    for src,old,name in [
+        (0x24954,0x1ce68,'init4'),(0x17f88,0x1b794,'panel'),
+        (0x1ab72,0x1d09c,'scale4'),(0x1bcb6,0x1d09c,'scale4'),
+        (0x18c16,0x1d050,'scale_label'),(0x182aa,0x1cfc0,'key_on'),
+        (0x182c0,0x1cfd8,'key_off'),(0x182f8,0x1cfd8,'key_off'),
+        (0x180ee,0x1cf60,'stop4'),(0x1811e,0x1cf60,'stop4'),
+        (0x17d6a,0x1cf8c,'cycle4'),(0x17e52,0x1cf8c,'cycle4'),
+        (0x1603e,0x1cff4,'panic4'),(0x1de4c,0x1cff4,'panic4')]:
+        hook(src,old,name)
+    # Also suppress short press on release if the timer jumped over 400 ms.
+    write(move(0x17e5e),bytes.fromhex('43f06003'))
+    write(move(0x17e6c),bytes.fromhex('00bf00bf')) # keep new latch label
+    hook(0x18b28,0x1cfec,'midi_on',False)
+    hook(0x18b1a,0x1cff0,'midi_off',False)
+    ptr(0x54874,0x1cfec,'midi_on')
+    ptr(0x54774,0x1cff0,'midi_off')
+    ptr(0x54a8c,0x1cff4,'panic4')
+    for p in (0x1c94c,0x1cad8,0x1cbb8):hook(p,0x3bde4,'gate')
+    # Preserve the selected pattern's absolute index in r12. Leave the Korg
+    # counters, phase updates, TBB and gate timing in place. RAND uses length.
+    write(move(0x1c9c4),bytes.fromhex('4ff01802')) # mov.w r2,#24
+    # DIV used ceil(length/2) as a zero-based center, emitting index length.
+    # Start on floor((length-1)/2) instead, keeping the parity flags.
+    write(move(0x1ca42),bytes.fromhex('a9f10101'))
+    write(move(0x1ca4a),bytes.fromhex('4fea5101'))
+    write(move(0x1cb98),bytes.fromhex('84460020')) # mov r12,r0; movs r0,#0
+    jump(move(0x1cb9c),move(0x1cba6))
+    jump(move(0x1cbc0),move(0x1ca7c))
+    write(move(0x1ca86),bytes.fromhex('60460399049a')+bytes.fromhex('00bf')*8)
+    hook(0x1ca9c,0x3bb0c,'play4')
+    # CC117 patterns, CC118 mode/scale, CC85 off/on/hold/add
+    for p,old,new in [(0x4411e,9,11),(0x487d0,9,11),(0x44124,5,23),
+                      (0x487e4,5,23),(0x4412e,0x3fff,85),(0x44130,2,3),
+                      (0x4880c,2,3),(0x441e6,65535,0x2700)]:
+        check(struct.unpack_from('<H',r3,p)[0]==old,'descriptor '+hex(p))
+        write(p,struct.pack('<H',new))
+    write(move(0x1bcca),bytes.fromhex('e0b2')) # uxtb r0,r4
+    jump(move(0x1bccc),'control4',True)
+    jump(move(0x1bcd0),move(0x1b8b8))
+    p=prev.BALANCE
+    write(p,struct.pack('<H',(struct.unpack_from('<H',rom,p)[0]-sum16(rom))&65535))
+    check(sum16(rom)==0 and len(rom)==4*PAGE,'checksum')
+    result=raw[:256]+rom
+    check(result[:256+PAGE]==raw[:256+PAGE] and result[256+3*PAGE:]==raw[256+3*PAGE:],'protected sectors')
+    return result,sym
+
+if __name__=='__main__':
+    a=argparse.ArgumentParser(description=__doc__)
+    a.add_argument('original',type=Path)
+    a.add_argument('--user',default=DEFAULT)
+    a.add_argument('--out',required=True,type=Path)
+    args=a.parse_args()
+    image,_=build(args.original.read_bytes(),args.user)
+    with args.out.open('xb') as f:f.write(image)
+    print(sha(image),args.out)

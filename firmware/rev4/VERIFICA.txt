@@ -1,0 +1,23 @@
+18 [60, 63, 69, 72, 75, 81]
+13 [60, 64, 67, 72, 76, 79]
+6 [60, 61, 62, 63, 64, 65]
+2379 bytes 826c53b1d5c39db2df5e2cfb1d6feed5a0f1a7d78bca4da90113e05c53b8e22a
+OK 384 incoming CC values through Korg ITCM and dispatch
+OK 24 panel choices
+OK CC119, button events and sustained ARP with two timer cadences
+OK touch, MIDI, collision, tonic, HOLD, ADD, capacity, panic
+OK real tick loop, 12 patterns x 12 events, matching MIDI on/off
+OK 40 reverse MIDI conversions before transmission
+OK 288 ONE positions and 4608 FREE quantizations including edges and ties
+OK 7200 step boundaries across all 12 patterns and 24 lengths
+OK release, stop and raw MIDI with arpeggiator disabled
+92acbc710c2fc5b67f1f46004f87fc5f3d480c3d5303bff6bfef6b93727aea25
+Korg -> Rev 4 full buffer, sectors 0..3: [('0x6428', 65536), ('0x6466', 1271), ('0x6466', 8336), ('0x6428', 65536)]
+Rev 4 -> Korg full buffer, sectors 0..3: [('0x6428', 65536), ('0x6466', 1271), ('0x6466', 8336), ('0x6428', 65536)]
+Rev 3 -> Rev 4 full buffer, sectors 0..3: [('0x6428', 65536), ('0x6466', 9387), ('0x6466', 8336), ('0x6428', 65536)]
+Rev 4 -> Rev 3 full buffer, sectors 0..3: [('0x6428', 65536), ('0x6466', 9387), ('0x6466', 8336), ('0x6428', 65536)]
+OK: a short buffer does not take the equal-sector path
+OK: 24 CC, mocked I/O and channel filtering, local recall, disconnection
+OK: VSB and Mac ZIP, no additional MIDI traffic
+OK: changed input and incomplete bundle rejected
+OK USER VSB matches independent ARM build, invalid scales rejected
