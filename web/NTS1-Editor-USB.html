@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NTS-1 mkII • Editor e installer USB</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#101317;--line:#393f45;--panel:#1b2025;--ink:#f2f3ef;--soft:#aab7bf;--accent:#78efd2;--orange:#ffab69;--font:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:26px auto}header,.row,nav,footer,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.spread{justify-content:space-between}header{margin-bottom:26px}.brand{gap:9px}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1.6px}h1 em{font-size:19px;font-style:normal;color:var(--soft);letter-spacing:-.7px}
+.tag,small,output,code,.kicker,footer{font:12px/1.45 var(--font);letter-spacing:.04em}
+.tag{color:var(--accent);border:1px solid #47726b;padding:3px 7px;border-radius:4px}small,.kicker,footer{color:var(--soft)}.kicker{letter-spacing:.13em;text-transform:uppercase}
+h2{font-size:24px;letter-spacing:-.7px}h3{font-size:17px}
+p{color:#bdc7cd;max-width:70ch}strong{color:var(--ink)}
+button,select,.button,input[type=text]{min-height:39px;border:1px solid #4b535b;border-radius:7px;background:#282f36;color:var(--ink);font:600 14px system-ui;padding:9px 14px;cursor:pointer;max-width:100%}
+button:disabled,select:disabled{opacity:.52;cursor:default}
+button:hover:enabled,.button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid #faf9e9;outline-offset:3px}
+nav{gap:3px;background:#242a30;border-radius:9px;padding:4px}nav button{background:transparent;color:var(--soft);border:none;min-height:34px;padding:7px 17px}
+nav .on,.primary{background:var(--accent);color:#08211c;border-color:transparent}
+.box,article{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:19px}
+#ports{display:flex;gap:12px;flex-wrap:wrap;align-items:end}#ports label{flex:1 1 175px;min-width:0}#ports label:last-child{flex:0 0 99px}select{display:block;width:100%;margin-top:5px;text-overflow:ellipsis}
+#msg,#memmsg{color:var(--soft);margin-top:10px;font-size:13px}
+#controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}
+article{--tone:var(--accent);padding:17px 18px 20px}
+article:nth-child(3n),article:nth-child(3n - 1){--tone:var(--orange)}
+article h3{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+article h3:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--tone)}
+.bank{display:flex;align-items:flex-start;justify-content:space-around;gap:8px}
+.knob{text-align:center;flex:1;min-width:0;display:grid;justify-items:center;gap:4px;position:relative;font-size:14px}
+.dial{--r:0deg;position:relative;width:min(78px,90%);aspect-ratio:1;display:grid;place-items:center;margin-bottom:4px;touch-action:none;cursor:ns-resize;
+background:conic-gradient(from 220deg,var(--tone) 0deg var(--r),#434b51 var(--r) 280deg,transparent 280deg);border-radius:50%}
+.dial:before{content:"";position:absolute;inset:4px;border-radius:50%;background:linear-gradient(145deg,#404750,#171a1e);border:5px solid var(--panel);box-shadow:inset 0 1px 3px #73787f,inset 0 -3px 7px #090a0d}
+.dial:after{content:"";position:absolute;top:17%;width:3px;height:33%;transform-origin:50% 100%;transform:rotate(calc(var(--r) - 140deg));background:linear-gradient(#fff 0 45%,transparent 45%)}
+.dial:focus-visible{outline:2px solid white}.knob output{font-size:15px;color:var(--tone)}.knob small{font-size:11px}
+#memory select{width:auto;margin:0}#memory input{cursor:text;width:160px}
+footer{border-top:1px solid var(--line);margin-top:23px;padding:16px 0;letter-spacing:0}
+a{color:var(--accent)}[hidden]{display:none!important}.warning{color:var(--orange)}.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.steps .box{display:grid;gap:12px;align-content:space-between}.steps .button{justify-self:start}
+#firmware>.box{display:grid;gap:12px}.hash{font:13px/1.55 var(--font);overflow-wrap:anywhere;color:var(--accent);letter-spacing:0}.step{color:var(--accent);font:16px var(--font);margin-right:6px}
+#result{margin:14px 0;overflow-wrap:anywhere}.intro{background:linear-gradient(106deg,#1d3232,#1a2328);border-color:#37524f}
+#state{max-width:100%;overflow-wrap:anywhere}#events{color:var(--accent)}
+@media(max-width:780px){#controls,.steps{grid-template-columns:1fr}#ports label{flex:1 1 45%}article{padding:15px 9px}.bank{gap:3px}.knob{font-size:12px}main{margin:15px auto}nav{width:100%}nav button{flex:1}header{margin-bottom:13px}.box{padding:14px}#memory input{flex:1;min-width:100px}}
+#arps{display:grid;gap:12px;margin:16px 0}.arpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.arpgrid label{font-size:13px;color:var(--soft)}.arpgrid select{display:block;width:100%;margin-top:5px}
+#monitor{color:var(--accent);overflow-wrap:anywhere}#userScale{width:min(100%,290px)}.knob output{font-size:13px;letter-spacing:0}
+#firmware{display:grid;gap:15px}.pairfw,.portsfw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.pairfw>.box{display:flex;flex-direction:column;gap:13px}.portsfw{gap:9px}.portsfw label{min-width:0;font:12px var(--font);color:var(--soft)}
+#firmware .box{min-width:0}#firmware p{max-width:92ch;font-size:14px}#firmware .intro p{max-width:108ch}
+#firmware output,#firmware code,#trace,#target,#outcome{overflow-wrap:anywhere;letter-spacing:0}
+#firmware output{font-size:13px;color:var(--soft)}#firmware .ok{color:var(--accent)}#firmware .warn{color:var(--orange);border-color:#9c6546}
+#firmware summary{color:#c1ced4;cursor:pointer;font-size:14px}#firmware details[open] summary{margin-bottom:10px}
+#panel,#firmware .intro{gap:13px}#consent{display:flex;align-items:flex-start;gap:9px;font-size:14px}#agree{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent);margin:2px 0}
+#install{background:#ffbb83;color:#241304;border:0}#install:disabled{background:#444c52;color:#e4e6ea}#safety{flex:1 1 270px}
+#trace{white-space:pre-wrap;max-height:250px;overflow:auto;background:#11171c;padding:12px;color:#cbd6d9;font:12px/1.6 var(--font)}
+.meter{font-size:13px}progress{display:block;width:100%;height:10px;margin-top:6px;appearance:none;border:0;background:#333c42;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-value{background:var(--accent)}#flash::-webkit-progress-value{background:#ffbd83}
+#outcome{background:#10181b;padding:15px;border-radius:8px}#digest{display:block;margin-top:9px}
+@media(max-width:750px){.pairfw,.portsfw{grid-template-columns:minmax(0,1fr)}#firmware .box{padding:15px}#firmware h2{font-size:21px}#firmware select{font-size:13px}#install{width:100%}}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.compare>div{background:#12191d;border-radius:8px;padding:13px;overflow-wrap:anywhere}
+#number{cursor:text;margin-top:8px;width:100%}#dest{margin:8px 0;font-weight:650;color:var(--ink)}#trustRow{color:var(--orange);font-size:14px}
+@media(max-width:750px){.compare{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+<div class="brand">
+<svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
+<h1>NTS-1 <em>mkII</em></h1><span class="tag">USB · LAB</span>
+</div>
+<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
+</header>
+<section id="synth">
+<div class="box">
+<div id="ports">
+<button id="connect" class="primary">Connetti MIDI</button>
+<label><span class="kicker">Ingresso</span><select id="portIn" disabled><option value="">Nessuno</option></select></label>
+<label><span class="kicker">Uscita</span><select id="portOut" disabled><option value="">Nessuna</option></select></label>
+<label><span class="kicker">Canale</span><select id="channel"></select></label>
+</div>
+<p id="msg" role="status">Modalità locale. Trascina le manopole in verticale o usa i tasti freccia. Nessun dato inviato.</p>
+</div>
+<div class="box intro" id="arps">
+<div class="row spread"><h3>Arpeggiatore</h3><span class="tag">PROFILO MIDI · REV 4</span></div>
+<div class="arpgrid">
+<label>Modalità<select id="arpMode"></select></label>
+<label>Scala<select id="arpScale"></select></label>
+<label>Pattern<select id="arpPattern"></select></label>
+<label>Stato<select id="arpLatch"></select></label>
+</div>
+<p>I controlli ONE / FREE usano la mappa CC della Rev. 4. Controlla il profilo prima di inviare parametri a una revisione diversa. Per KEYS usa il pannello del synth, se supportato.</p><p id="arpHelp"></p><output id="monitor">Note MIDI in ingresso · in attesa</output>
+</div>
+<div id="controls"></div>
+<div class="box" id="memory">
+<div class="row spread"><h3>Memorie locali</h3><span class="kicker">8 slot · valori CC</span></div>
+<div class="row" style="margin-top:12px">
+<select id="slot" aria-label="Memoria"></select><input id="patchName" type="text" maxlength="28" aria-label="Nome suono" placeholder="Nome del suono">
+<button id="save">Salva</button><button id="recall">Richiama</button><button id="send" disabled>Invia parametri</button>
+</div>
+<p id="memmsg" role="status">Le posizioni iniziali sono di esempio. Il richiamo modifica solo il pannello. Invia parametri trasmette tutti i CC visibili.</p>
+</div>
+</section>
+<section id="firmware" hidden>
+<div class="box intro">
+ <div class="row spread"><h2>Installa via USB</h2><span class="tag warn">SPERIMENTALE · 1.03</span></div>
+ <p>Procedura locale per il solo <strong>NTS-1 digital kit mkII</strong>. L’installer è stato provato in emulazione. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.</p>
+</div>
+<div class="pairfw">
+ <div class="box">
+  <h3><span class="step">01</span> Scegli il firmware</h3>
+  <p>Apri il VSB da installare. La verifica locale controlla modello, contenuto, impronta e tutti i 512 blocchi MIDI. Puoi farla a synth spento.</p>
+  <input id="vsb" type="file" accept=".vsb,.VSB" hidden>
+  <div class="row"><button id="pick" class="primary">Apri VSB…</button></div>
+  <output id="fileStatus">Nessun file selezionato</output>
+  <details><summary>File accettati e impronta SHA-256</summary>
+   <p>Accetta i VSB di riferimento Korg 1.03, Rev. 3, 4, 4b e 4c e le nuove build 1.03 con identificativo NTS1REV1. Il nome del file non viene usato per stabilire la revisione.</p>
+   <code id="digest" class="hash"></code>
+  </details>
+ </div>
+ <div class="box">
+  <h3><span class="step">02</span> Accendi in modalità update</h3>
+  <p>Chiudi l’updater Korg e le altre app MIDI. Collega il synth spento con un cavo USB dati diretto. Tieni premuto <strong>OSC</strong> e accendi lo strumento. In Chrome consenti i messaggi SysEx.</p>
+  <div class="row"><button id="midi">Abilita MIDI</button><button id="check" disabled>Verifica USB</button></div>
+  <div class="portsfw"><label>Ingresso · KNOB<select id="rx" disabled><option>—</option></select></label><label>Uscita · SOUND<select id="tx" disabled><option>—</option></select></label></div>
+  <output id="usb" role="status">Usa la coppia KNOB e SOUND dello stesso mkII. Evita le porte MIDI.</output>
+ </div>
+</div>
+<div class="box" id="panel">
+ <div class="row spread"><h3><span class="step">03</span> Conferma e installa</h3><span class="tag" id="phase">IN ATTESA</span></div>
+ <div class="compare">
+<div><small>REVISIONE INSTALLATA · MANUALE</small>
+<label><select aria-label="Revisione installata dichiarata" id="current" autocomplete="off"><option value="">Sconosciuta</option>
+<option value="0">000 · Korg originale 1.03</option><option value="30">030 · Rev. 3</option><option value="40">040 · Rev. 4</option>
+<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
+<input id="number" hidden type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ID progressivo" aria-label="Altro ID installato"></div>
+<div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
+<p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
+ <label id="trustRow" hidden><input type="checkbox" id="trust" autocomplete="off"> Questa build ha un identificativo interno, senza firma d’origine. Ho confrontato la sua impronta SHA-256 con quella pubblicata da una fonte attendibile.</label>
+<label id="consent"><input type="checkbox" id="agree" autocomplete="off" disabled> Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura sperimentale.</label>
+ <div class="row"><button id="install" disabled>Installa firmware…</button><p class="warning" id="safety">Durante l’installazione lascia la scheda aperta e attiva. Mantieni alimentazione e USB collegate, evita lo stop del computer.</p></div>
+ <div class="meter"><div class="row spread"><span>Invio alla RAM</span><output id="sent">0 / 512</output></div><progress id="transfer" max="512" value="0"></progress></div>
+ <div class="meter"><div class="row spread"><span>Memoria flash</span><output id="flashText">In attesa</output></div><progress id="flash" max="128" value="0"></progress></div>
+ <div id="outcome" role="status" hidden></div>
+ <details id="history"><summary>Registro della sessione</summary><pre id="trace"></pre></details>
+</div>
+</section>
+<footer><span id="state">NTS-1 DIGITAL KIT mkII · USB · LAB</span><span id="events">LOCALE · MIDI OFF</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const banks=[
+ ['Oscillatore',[54,'Shape A'],[55,'Shape B'],[24,'LFO rate'],[26,'LFO depth']],
+ ['Filtro',[43,'Cutoff'],[44,'Risonanza'],[45,'Sweep'],[46,'Velocità']],
+ ['Inviluppo e tremolo',[16,'Attack'],[19,'Release'],[20,'Tremolo'],[21,'Velocità']],
+ ['Arpeggiatore · Rev 4',[117,'Pattern'],[118,'Scala'],[119,'Lunghezza'],[85,'Stato']],
+ ['Modulazione e delay',[28,'Mod A'],[29,'Mod B'],[30,'Delay A'],[31,'Delay B'],[33,'Mix']],
+ ['Riverbero',[34,'Reverb A'],[35,'Reverb B'],[36,'Mix']]
+];
+const controls=new Map(),values={},prefix='nts1.mkii.cc.rev4.';
+let access=null,listener=null,enabled=false;
+function tab(fw){
+ if(window.usbLab && !window.usbLab.leave(fw))return;
+ $('synth').hidden=fw;$('firmware').hidden=!fw;
+ for(const [id,on] of [['synthTab',!fw],['fwTab',fw]]){
+  $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))
+ }
+ if(fw && access)disconnect();
+ $('events').textContent=fw?'USB · INSTALLER':'LOCALE · MIDI OFF';
+}
+$('synthTab').onclick=()=>tab(false);$('fwTab').onclick=()=>tab(true);
+for(let i=1;i<=16;i++)$('channel').add(new Option(i,i));
+const channel=()=>Number($('channel').value)-1;
+function currentOutput(){return enabled?access?.outputs.get($('portOut').value):null}
+function emit(cc){
+ const out=currentOutput();if(!out||out.state!=='connected'||$('synth').hidden)return;
+ try{out.send([0xB0+channel(),cc,values[cc]]);$('events').textContent='OUT · CC '+cc+' / '+values[cc]}
+ catch(e){$('msg').textContent='Invio non riuscito. Controlla la porta MIDI.'}
+}
+const scaleNames='OCT MAJ SUS AUG MIN DIM CHRO PENT DORI WHOL PMIN USER'.split(' ');
+const patNames='UP DOWN U-D D-U CONV DIV C-D D-C RAND STOC UP2 RIP'.split(' ');
+const latchNames=['OFF','ON','HOLD','ADD'];
+const portNames=['ONE','FREE'];
+for(const [id,names] of [['arpMode',portNames],['arpScale',scaleNames],['arpPattern',patNames],['arpLatch',latchNames]]){
+ names.forEach((s,i)=>$(id).add(new Option(s,i)));
+ $(id).onchange=()=>{
+  const idx=Number($(id).value);
+  if(id==='arpPattern')set(117,idx===11?127:idx*10,true);
+  else if(id==='arpLatch')set(85,idx===3?127:idx*32,true);
+  else {const v=Number($('arpMode').value)*12+Number($('arpScale').value);set(118,v===23?127:v*5,true)}
+ }
+}
+function arpValue(cc,v){
+ if(cc===117){const i=Math.min(11,Math.floor(v/10));$('arpPattern').value=String(i);return patNames[i]}
+ if(cc===85){const i=Math.floor(v/32);$('arpLatch').value=String(i);return latchNames[i]}
+ if(cc===118){
+  const i=Math.min(23,Math.floor(v/5)),f=i>=12;
+  $('arpScale').value=String(i%12);$('arpMode').value=f?'1':'0';
+  $('arpHelp').textContent=f?(i===18?'FREE · CHRO segue esattamente i tasti premuti.':'FREE · La prima nota fissa la tonica. A pari distanza si sale.'):'ONE · Un solo tasto traspone la figura. Per arpeggiare un accordo scegli FREE e CHRO.';
+  return (f?'F·':'')+scaleNames[i%12]
+ }
+ if(cc===119)return [0,6,11,16,22,27,32,38,43,48,54,59,64,70,76,81,86,92,97,102,108,113,118,124].filter(n=>n<=v).length;
+ return v
+}
+let seen=[];
+function set(cc,v,send=false){
+ const {face,number}=controls.get(cc);const next=Math.max(0,Math.min(127,Math.round(v)));
+ const changed=next!==values[cc];values[cc]=next;
+ face.style.setProperty('--r',next*280/127+'deg');face.setAttribute('aria-valuenow',next);number.value=arpValue(cc,next);face.setAttribute('aria-valuetext',String(number.value));
+ if(send&&changed)emit(cc)
+}
+function makeKnob(group,cc,name,bank){
+ const item=document.createElement('div');item.className='knob';
+ item.innerHTML='<div class="dial" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="127"></div><span></span><output></output><small>CC '+cc+'</small>';
+ const face=item.firstChild;face.setAttribute('aria-label',group+' '+name);
+ item.querySelector('span').textContent=name;
+ controls.set(cc,{face,number:item.querySelector('output')});bank.append(item);
+ set(cc,({43:92,44:22,16:12,19:58,20:0,26:0,33:26,36:22,117:0,118:0,119:42,85:0})[cc]??48);
+ face.onpointerdown=e=>{
+  if(e.button!==0)return;
+  face.focus();face.setPointerCapture(e.pointerId);const y=e.clientY,v=values[cc];
+  face.onpointermove=p=>{if(p.pointerId===e.pointerId)set(cc,v+(y-p.clientY)*(p.shiftKey ? 0.18 : 0.85),true)}
+ };
+ face.onlostpointercapture=()=>face.onpointermove=null;
+ face.onkeydown=e=>{
+  const v=values[cc],delta=e.shiftKey?10:1;
+  const opts={ArrowUp:v+delta,ArrowDown:v-delta,ArrowRight:v+delta,ArrowLeft:v-delta,Home:0,End:127};
+  if(Object.hasOwn(opts,e.key)){e.preventDefault();set(cc,opts[e.key],true)}
+ }
+}
+for(const [title,...params] of banks){
+ const card=document.createElement('article');card.innerHTML='<h3></h3><div class="bank"></div>';
+ card.firstChild.textContent=title;$('controls').append(card);
+ for(const [cc,name] of params)makeKnob(title,cc,name,card.lastChild)
+}
+function syncPorts(){
+ if(listener)listener.onmidimessage=null;
+ listener=enabled?access?.inputs.get($('portIn').value):null;
+ if(listener)listener.onmidimessage=({data})=>{
+  if(data.length===3&&(data[0]&15)===channel()&&[128,144].includes(data[0]&240)){
+    const on=(data[0]&240)===144&&data[2]>0;
+    seen.push((on?'+':'−')+data[1]);seen=seen.slice(-14);
+    $('monitor').textContent='IN · '+seen.join('  ');
+   }
+  if(data.length===3&&data[0]===0xb0+channel()&&controls.has(data[1])){
+   set(data[1],data[2]);$('events').textContent='IN · CC '+data[1]+' / '+data[2]
+  }
+ };
+ const out=currentOutput();$('send').disabled=!out;
+ $('events').textContent=out?'MIDI OUT · CH '+(channel()+1):listener?'MIDI IN':'LOCALE · MIDI OFF';
+ $('msg').textContent=out?'Ogni manopola invia il suo CC. Verifica porta e canale. Sul synth attiva MIDI RX Short Message.':enabled?'Scegli le porte del mkII. Senza uscita selezionata i controlli restano locali.':'Modalità locale. Nessun dato inviato.';
+}
+function refresh(){
+ for(const [id,key] of [['portIn','inputs'],['portOut','outputs']]){
+  const el=$(id),old=el.value;el.replaceChildren(new Option('Nessuna',''));el.disabled=!enabled;
+  if(enabled)for(const p of access[key].values())if(p.state==='connected')el.add(new Option(p.name||p.id,p.id));
+  if(enabled&&access[key].get(old)?.state==='connected')el.value=old;
+ }
+ syncPorts()
+}
+function disconnect(){
+ enabled=false;if(access)access.onstatechange=null;
+ if(listener){listener.onmidimessage=null;listener.close().catch(()=>{});listener=null}
+ const out=access?.outputs.get($('portOut').value);if(out)out.close().catch(()=>{});
+ access=null;refresh();$('connect').textContent='Connetti MIDI'
+}
+$('connect').onclick=async()=>{
+ if(enabled){disconnect();return}
+ if(!navigator.requestMIDIAccess){$('msg').textContent='Web MIDI non disponibile. Prova Chrome su localhost o HTTPS.';return}
+ $('connect').disabled=true;
+ try{
+  const a=await navigator.requestMIDIAccess({sysex:false});if($('synth').hidden)return;
+  access=a;enabled=true;access.onstatechange=refresh;$('connect').textContent='Disconnetti';refresh()
+ }catch(e){$('msg').textContent='MIDI non disponibile. Controlla i permessi del browser.'}
+ finally{$('connect').disabled=false}
+};
+for(const id of ['portIn','portOut','channel'])$(id).onchange=syncPorts;
+function readSlot(n){return JSON.parse(localStorage.getItem(prefix+n)||'null')}
+function listSlots(){
+ const old=$('slot').value;$('slot').replaceChildren();
+ for(let i=1;i<=8;i++){
+  let label='Vuota';try{label=readSlot(i)?.name||label}catch{}
+  $('slot').add(new Option(String(i).padStart(2,'0')+'  '+label,i))
+ }
+ if(old)$('slot').value=old;
+}
+listSlots();
+$('save').onclick=()=>{
+ const n=$('slot').value,name=$('patchName').value.trim()||'Suono '+n;
+ try{
+  if(readSlot(n)&&!confirm('Sostituire la memoria locale '+n+'?'))return;
+  localStorage.setItem(prefix+n,JSON.stringify({name,values}));listSlots();$('memmsg').textContent='Salvato su questo browser. Nessun invio MIDI.'
+ }catch{$('memmsg').textContent='Salvataggio locale non disponibile in questa finestra.'}
+};
+$('recall').onclick=()=>{
+ try{
+  const entry=readSlot($('slot').value);
+  if(!entry){$('memmsg').textContent='La memoria è vuota.';return}
+  for(const cc of controls.keys())if(!Number.isInteger(entry.values[cc])||entry.values[cc]<0||entry.values[cc]>127)throw Error();
+  for(const cc of controls.keys())set(cc,entry.values[cc]);
+  $('patchName').value=entry.name;$('memmsg').textContent='Richiamo locale. Per trasmettere i valori scegli Invia parametri.'
+ }catch{$('memmsg').textContent='Memoria non disponibile o non valida.'}
+};
+$('send').onclick=()=>{if(currentOutput()&&confirm('Inviare i '+controls.size+' valori visibili a '+currentOutput().name+' sul canale '+(channel()+1)+'?'))for(const cc of controls.keys())emit(cc)};
+</script>
+<script>
+(()=>{
+'use strict';
+const known=new Map([
+ ['f49601e5addacbeab2ef9741dff6640d4914fefb5fd200115ddee761d276c1fd','Korg originale 1.03'],
+ ['31f34b3256f78819a916c5ba447c336c2ae52bfaaec185f08e94768b03ad5102','Rev. 3 · UP2 / RIP'],
+ ['92acbc710c2fc5b67f1f46004f87fc5f3d480c3d5303bff6bfef6b93727aea25','Rev. 4 · ONE / FREE'],
+ ['9595e79102a9dd3a7fee48e5f9da99d577f9e6e862c478d33784527a931a0735','Rev. 4b · HOLD'],
+ ['8a2ec6058cd55d897af98133690434804cc2d68b4f8145c55ba9fe5078077699','Rev. 4c · KEYS']
+]);
+const SIZE=524544;
+const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+const ids=[0,30,40,42,43];
+const legacy=new Map([...known].map(([hash,label],i)=>[hash,{id:ids[i],title:label}]));
+const fmt=id=>String(id).padStart(3,'0');
+async function revision(bytes,hash){
+ const old=legacy.get(hash);
+ if(old)return {...old,label:old.title+' · ID '+fmt(old.id),reference:true};
+ const start=0x60100-64;
+ ensure(new TextDecoder().decode(bytes.slice(start,start+8))==='NTS1REV1','VSB senza identificativo riconosciuto. Le vecchie revisioni richiedono un’impronta di riferimento. SHA-256 '+hash);
+ const id=new DataView(bytes.buffer,bytes.byteOffset).getUint32(start+8,true);
+ ensure(id>=44&&id<=999999&&bytes.slice(start+12,start+30).every(v=>v===0),'Identificativo di revisione non valido.');
+ const parts=[[0,256,'d6af74eb23acca9b59531c40804bce3e10d68ffdb3000bf5f3855725c541d02c'],
+ [256,0x20100,'01e69da3b73da6d528e9c5fcc11ec75d827d81f3924829bdbf35f53b0692454c'],
+ [0x60100,SIZE,'f7ba466e90ddd0898a7ce3e21a95db5b28fc3834e071dfda94a60823e5cc9a01']];
+ for(const [a,b,ref] of parts)ensure(await digest(bytes.slice(a,b))===ref,'Intestazione o settori protetti diversi dalla base Korg 1.03.');
+ const normalized=bytes.slice();normalized.fill(255,start+30,start+64);
+ ensure(await digest(normalized)===hex(bytes.slice(start+30,start+62)).replaceAll(' ',''),'Impronta interna non valida.');
+ return {id,label:'Firmware Lab · ID '+fmt(id),reference:false};
+}
+function current(){
+ const v=$('current').value;
+ if(v==='')return null;
+ if(v==='custom'){
+  const n=$('number').value;
+  return /^[0-9]{1,6}$/.test(n)&&Number(n)>=44?Number(n):NaN;
+ }
+ return Number(v);
+}
+function plan(){
+ const from=current();
+ if(!file)return ['Apri un VSB','Installa firmware…',false];
+ const to=file.id;
+ if(Number.isNaN(from))return ['Indica un ID da 044 a 999999 oppure scegli Sconosciuta.','ID non valido',true];
+ const route=(from===null?'Sconosciuta':fmt(from))+' → '+fmt(to);
+ if(to===0&&from!==0)return ['Ripristino Korg · '+route+' · Rischio di perdita delle funzioni aggiunte.','Forza ripristino Korg…',true];
+ if(from===null)return ['Revisione non determinata · '+route+'. Potrebbe essere una versione precedente o identica.','Forza installazione…',true];
+ if(to<from)return ['Versione precedente · '+route+'. Verranno sostituite anche le funzioni più recenti.','Forza installazione…',true];
+ if(to===from)return ['Stesso ID · '+route+'. Confermando riscriverai il firmware.','Reinstalla…',true];
+ return ['Aggiornamento · '+route,'Installa…',false];
+}
+
+const hdr=[240,66,35,0,1,115], packet=(...v)=>new Uint8Array([...hdr,...v,247]);
+const u28=x=>[21,14,7,0].map(n=>(x>>>n)&127);
+const hex=data=>Array.from(data,x=>x.toString(16).padStart(2,'0')).join(' ');
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+function ensure(ok,why){if(!ok)throw Error(why)}
+const pause=n=>new Promise(r=>setTimeout(r,n));
+function encode(data,index){
+ const p=u28(index);
+ if(data.every(v=>v===data[0]))return packet(8,...p,data[0]>>>4,data[0]&15);
+ const body=[];
+ for(let pos=0;pos<data.length;pos+=7){
+  const seg=data.subarray(pos,pos+7);
+  body.push(seg.reduce((a,x,i)=>a|((x>>>7)<<i),0),...seg.map(x=>x&127));
+ }
+ return packet(6,...p,...body,body.reduce((sum,x)=>(sum+x)&127,0));
+}
+function verifyFrame(f,index,data){
+ const bad='Errore di codifica del blocco '+index;
+ ensure(same(f.slice(0,6),hdr)&&f.at(-1)===247&&f.slice(1,-1).every(x=>x<128),bad);
+ ensure(f.slice(7,11).reduce((a,v)=>128*a+v,0)===index,bad);
+ if(f[6]===8){
+  ensure(f.length===14&&data.every(x=>x===16*f[11]+f[12]),bad);return;
+ }
+ ensure(f[6]===6&&f.length===1184,bad);
+ let sum=0,mask=0,n=0;
+ for(let j=11;j<f.length-2;j++){
+  const x=f[j];sum+=x;
+  if((j-11)%8===0){mask=x;continue}
+  ensure((x+128*(mask&1))===data[n++],bad);mask>>>=1;
+ }
+ ensure(n===1024&&(sum&127)===f.at(-2),bad);
+}
+async function inspect(bytes,name){
+ ensure(bytes.length===SIZE,'Dimensione errata. Servono 524.544 byte.');
+ const hash=await digest(bytes);
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ ensure(new TextDecoder().decode(bytes.slice(0,38))==='KORG SYSTEM FILENTS-1 digital mkSYSTEM'&&view.getUint16(42)===259&&view.getUint32(52,true)===524288&&view.getUint32(60,true)===524288,'Intestazione diversa da NTS-1 mkII 1.03.');
+ let sum=0;
+ for(let i=256;i<bytes.length;i+=2)sum=(sum+view.getUint16(i,true))&65535;
+ ensure(!sum,'Checksum VSB non valido.');
+ const record=await revision(bytes,hash);
+ const frames=[];
+ for(let i=0;i<512;i++){
+  const start=256+1024*i,data=bytes.subarray(start,start+1024);
+  const frame=encode(data,i);verifyFrame(frame,i,data);frames.push(frame);
+ }
+ return {hash,name,bytes,frames,...record};
+}
+let file=null,io=null,verified=null,busy=false,locked=false,writing=false,active=null,fatal='',rejectNow=null;
+const show=(id,msg,state='')=>{const el=$(id);el.textContent=msg;el.classList.toggle('warn',state==='warn');el.classList.toggle('ok',state==='ok')};
+const log=msg=>{const t=$('trace');t.textContent+=new Date().toLocaleTimeString('it-IT')+'  '+msg+'\n';t.scrollTop=t.scrollHeight};
+const phase=(msg,cls)=>show('phase',msg,cls);
+function outcome(msg,cls='warn'){$('outcome').hidden=false;show('outcome',msg,cls)}
+function role(port){
+ const n=(port?.name||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const m=n.match(/(?:^| )(KNOB|SOUND)(?: (?:IN|OUT|PORT|[0-9]+))*$/);
+ if(!m||!(/NTS ?1(?!\d)/.test(n)||/^(KNOB|SOUND)$/.test(n)))return '';
+ return m[1];
+}
+function available(input){
+ const list=input?io?.inputs:io?.outputs;
+ return list?[...list.values()].filter(p=>p.state==='connected'&&role(p)===(input?'KNOB':'SOUND')):[];
+}
+function pair(){
+ const rx=available(true),tx=available(false);
+ if(rx.length!==1||tx.length!==1||rx[0].id!==$('rx').value||tx[0].id!==$('tx').value)return null;
+ return {rx:rx[0],tx:tx[0]};
+}
+function still(p){
+ const now=pair();return !!p&&now?.rx===p.rx&&now?.tx===p.tx;
+}
+function clearApproval(){$('agree').checked=false;$('trust').checked=false}
+function reset(){verified=null;clearApproval();$('current').value='';$('number').value=''}
+$('current').onchange=$('number').oninput=()=>{clearApproval();ui()};
+$('trust').onchange=()=>{$('agree').checked=false;ui()};
+function ui(){
+ const freeze=busy||locked,ok=!!file&&still(verified)&&!freeze&&!Number.isNaN(current());
+ $('number').hidden=$('current').value!=='custom';
+ $('current').disabled=$('number').disabled=freeze||!still(verified);
+ $('trustRow').hidden=!file||file.reference;$('trust').disabled=!ok;
+ const trusted=!file||file.reference||$('trust').checked;
+ for(const id of ['pick','midi','vsb'])$(id).disabled=freeze;
+ for(const id of ['rx','tx'])$(id).disabled=freeze||!io||!$(id).value;
+ $('synthTab').disabled=busy||writing;
+ $('fwTab').disabled=busy;
+ $('check').disabled=freeze||!pair();
+ $('agree').disabled=!ok||!trusted;
+ $('install').disabled=!ok||!trusted||!$('agree').checked;
+ if(!freeze){
+  phase(ok&&trusted?'PRONTO PER LA CONFERMA':ok?'VERIFICA IMPRONTA':'IN ATTESA',ok&&trusted?'ok':'');
+  const [route,action,warn]=plan();
+  show('dest',file?file.label:'Nessun file');
+  show('route',file?route:'',warn?'warn':'ok');
+  show('target',still(verified)?'Il synth comunica solo 1.03. Se conosci la revisione installata, selezionala qui sopra. Il confronto usa la tua dichiarazione.':'Verifica USB per indicare la revisione installata. Il synth comunica solo 1.03.');
+  $('install').textContent=action;
+ }
+}
+function refreshPorts(){
+ if(busy||locked)return;
+ reset();
+ for(const id of ['rx','tx']){
+  const list=available(id==='rx'),sel=$(id);
+  sel.replaceChildren(new Option(list.length>1?'Più dispositivi':list.length?'Seleziona…':'Porta assente',''));
+  for(const port of list)sel.add(new Option(role(port)+' · '+port.name,port.id));
+  if(list.length===1)sel.value=list[0].id;
+ }
+ show('usb',pair()?'Controlla KNOB e SOUND, poi premi Verifica USB.':'Serve una sola coppia KNOB / SOUND. Controlla modalità update, cavo e numero di synth collegati.',pair()?'':'warn');
+ ui();
+}
+function cancel(reason){fatal=reason;rejectNow?.(Error(reason))}
+function guard(p){
+ ensure(!fatal,fatal);ensure(still(p),'Coppia USB cambiata o scollegata.');
+}
+function changed(e){
+ if(!role(e.port))return;
+ if(active&&(!still(active)||e.port.state==='disconnected'))cancel('Connessione USB cambiata.');
+ if(!busy&&!locked&&(e.port.state==='disconnected'||e.port.connection==='closed'))refreshPorts();
+}
+$('midi').onclick=async()=>{
+ if(busy||locked)return;
+ if(io){refreshPorts();return}
+ busy=true;ui();
+ try{
+  ensure(window.isSecureContext&&navigator.requestMIDIAccess,'Usa Chrome o Edge su computer in un contesto sicuro.');
+  const result=await navigator.requestMIDIAccess({sysex:true});
+  ensure(result.sysexEnabled,'Accesso SysEx negato.');
+  io=result;io.onstatechange=changed;$('midi').textContent='Aggiorna porte';
+ }catch(e){show('usb','MIDI non disponibile. Consenti SysEx in Chrome. '+e.message,'warn')}
+ finally{busy=false;if(io)refreshPorts();else ui()}
+};
+for(const id of ['rx','tx'])$(id).onchange=()=>{reset();ui()};
+$('agree').onchange=ui;
+$('pick').onclick=()=>$('vsb').click();
+async function selectFile(load,name){
+ if(busy||locked)return;
+ busy=true;file=null;reset();ui();
+ $('outcome').hidden=true;$('digest').parentElement.open=false;
+ show('fileStatus','Verifica del file e dei blocchi…');show('digest','');
+ try{
+  ensure(globalThis.crypto?.subtle,'Apri il file localmente in Chrome o Edge con SHA-256 disponibile.');
+  file=await inspect(await load(),name);
+
+  show('fileStatus',file.label+' · 512 blocchi verificati · '+file.name,'ok');
+  $('digest').parentElement.open=!file.reference;show('digest',file.hash);log(file.label+' · SHA-256 '+file.hash);
+ }catch(e){file=null;show('fileStatus',e.message,'warn')}
+ finally{busy=false;if(io)refreshPorts();else ui()}
+}
+$('vsb').onchange=e=>{
+ const src=e.target.files[0];e.target.value='';if(!src)return;
+ selectFile(async()=>{ensure(src.size===SIZE,'Dimensione errata. Servono 524.544 byte.');return new Uint8Array(await src.arrayBuffer())},src.name);
+};
+const errors={1:'modello rifiutato',3:'messaggio non valido',4:'blocco non riconosciuto',5:'sequenza errata',6:'checksum del blocco errato',9:'errore di programmazione',11:'versione rifiutata'};
+let pending=null;
+function receive(e){
+ const b=e.data;
+ if(!hdr.every((v,i)=>b[i]===v))return;
+ if(!pending){cancel('Risposta inattesa fuori sequenza.');return}
+ if(b.length>16||b.at(-1)!==247||!b.slice(6,-1).every(v=>v<128)){cancel('Risposta SysEx malformata.');return}
+ if(b[6]!==5||b[7]!==0||pending.verbose)log('IN   '+hex(b));
+ if(b[6]===5&&b[7]!==0){cancel('Errore '+b[7]+' dal synth · '+(errors[b[7]]||'richiesta rifiutata'));return}
+ try{if(pending.accept(b))pending.finish(b)}catch(err){cancel(err.message)}
+}
+function exchange(p,msg,title,expected,timeout=4000,verbose=true){
+ guard(p);
+ return new Promise((resolve,reject)=>{
+  function finish(data,err){
+   clearTimeout(timer);pending=null;rejectNow=null;
+   if(err)reject(err);else resolve(data);
+  }
+  const timer=setTimeout(()=>finish(null,Error('Tempo scaduto · '+title)),timeout);
+  pending={accept:typeof expected==='function'?expected:b=>{
+   ensure(same(b,expected),'Risposta inattesa · '+title+' · '+hex(b));return true;
+  },finish,verbose};
+  rejectNow=err=>finish(null,err);
+  try{
+   if(verbose)log('OUT  '+hex(msg));
+   p.tx.send(msg);
+  }catch(e){finish(null,Error('Invio USB fallito · '+title))}
+ });
+}
+async function connectPair(p){
+ active=p;fatal='';
+ let timer;
+ try{
+  await Promise.race([Promise.all([p.rx.open(),p.tx.open()]),new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error('Apertura porte scaduta.')),4500)})]);
+ }finally{clearTimeout(timer)}
+ guard(p);p.rx.addEventListener('midimessage',receive);
+ log('IN · '+p.rx.name+' / OUT · '+p.tx.name);
+}
+function release(){
+ if(active)active.rx.removeEventListener('midimessage',receive);
+ active=null;rejectNow=null;pending=null;
+}
+async function identify(p){
+ await exchange(p,packet(16,0),'identificazione',packet(17,0));
+ await exchange(p,packet(2,0),'versione',b=>{
+  ensure(b.length===10&&b[6]===3,'Risposta di versione inattesa.');
+  ensure(b[7]===1&&b[8]===3,'Versione diversa dalla 1.03. Installazione bloccata.');return true;
+ });
+ await exchange(p,packet(0),'parametri',b=>{
+  ensure(same(b,packet(1,1,0,1,0,0,2)),'Parametri diversi dal profilo USB di laboratorio. Installazione bloccata. Salva il registro.');return true;
+ });
+ guard(p);
+}
+$('check').onclick=async()=>{
+ const p=pair();if(!p||busy||locked)return;
+ reset();busy=true;ui();phase('VERIFICA USB');show('usb','Lettura del modello, della versione e dei parametri…');
+ try{
+  await connectPair(p);await identify(p);verified=p;
+  show('usb','NTS-1 mkII · 1.03 · 16.384 byte max · flag 0x02. Verifica USB riuscita.','ok');
+ }catch(e){log(e.message);show('usb',e.message,'warn');$('history').open=true}
+ finally{release();busy=false;ui()}
+};
+function updateFlash(value){
+ $('flash').value=value;show('flashText',value===128?'Conferma ricevuta':(value*100/128)+'%');
+}
+async function upload(p,job){
+ phase('PREPARAZIONE');log('Avvio · '+job.label+' · 512 blocchi da 1.024 byte');
+ // L'indicatore di reinstallazione segue la transazione 1.03 dell'updater Mac.
+ // Sia la versione del file sia quella rilevata devono essere 1.03.
+ const start=packet(4,0,0,...u28(0),...u28(524288),0x41,3,...u28(1024));
+ await exchange(p,start,'inizializzazione',packet(5,0,0),8000);
+ await pause(20);phase('INVIO RAM');
+ const ack=packet(5,0);
+ for(let i=0;i<511;i++){
+  await exchange(p,job.frames[i],'blocco '+(i+1),ack,6000,false);
+  $('transfer').value=i+1;show('sent',(i+1)+' / 512');
+  if((i+1)%64===0||i===510)log('Confermati '+(i+1)+' blocchi');
+  await pause(5);
+ }
+ guard(p);phase('ATTESA SCRITTURA','warn');
+ log('Ultimo blocco · attesa avanzamento e conferma finale');
+ let last=0;
+ await exchange(p,job.frames[511],'conferma della scrittura',b=>{
+  if(b[6]===19&&b.length===12){
+   const done=b[7]*128+b[8],total=b[9]*128+b[10];
+   ensure(total===128&&done===last+32&&done<=96,'Avanzamento flash inatteso. Esito da verificare.');
+   last=done;phase('SCRITTURA FLASH','warn');$('transfer').value=512;show('sent','512 / 512');updateFlash(done);
+   return false;
+  }
+  ensure(same(b,ack)&&last===96,'Manca la sequenza di conferma della scrittura.');
+  return true;
+ },120000,false);
+ updateFlash(128);phase('SCRITTURA CONFERMATA','ok');
+ log('IN   '+hex(ack)+' · conferma finale del bootloader');
+}
+const unload=e=>{if(writing){e.preventDefault();e.returnValue=''}};
+window.addEventListener('beforeunload',unload);
+$('install').onclick=async()=>{
+ if(busy||locked||!file||!still(verified)||Number.isNaN(current())||(!file.reference&&!$('trust').checked)||!$('agree').checked||$('firmware').hidden)return;
+ const p=verified,job=file;
+ const question=plan()[1]+' '+plan()[0]+(current()===null?'\nLa revisione installata è sconosciuta.':'\nRevisione installata indicata manualmente.')+'\n\nInstallare '+job.label+' su NTS-1 mkII?\n\n'+job.name+'\nSHA-256 '+job.hash+'\n\nKNOB · '+p.rx.name+'\nSOUND · '+p.tx.name+'\n\nQuesta operazione riscrive il firmware anche se la versione è già 1.03. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino non è garantito. Confermi?';
+ if(!confirm(question)){ $('agree').checked=false;ui();return }
+ log('Confronto manuale · '+plan()[0]);busy=true;clearApproval();ui();phase('RICONTROLLO');$('outcome').hidden=true;
+ let wake=null;
+ async function transaction(){
+
+  try{
+   if(navigator.wakeLock)try{wake=await navigator.wakeLock.request('screen')}catch{log('Blocco schermo non disponibile. Mantieni attivo il computer.')}
+   const clean=await inspect(job.bytes,job.name);
+   ensure(clean.hash===job.hash,'Il file è cambiato.');
+   await connectPair(p);await identify(p);
+   ensure(!document.hidden,'Riporta la scheda in primo piano e ripeti la verifica.');
+   locked=writing=true;
+   outcome('Operazione in corso. Non scollegare né spegnere il synth.');
+   await upload(p,clean);
+   writing=false;
+   outcome('Il bootloader ha confermato la scrittura di '+job.label+'. Attendi che il display abbia terminato, poi spegni e riaccendi normalmente. '+'La conferma non equivale a una rilettura completa della flash.','ok');
+   show('safety','Dopo il riavvio passa a Editor MIDI. Per una nuova installazione ricarica la pagina.');
+  }finally{release();if(wake)wake.release().catch(()=>{})}
+ }
+ try{
+  if(navigator.locks)await navigator.locks.request('nts1-mkii-updater',{ifAvailable:true},async lock=>{
+   ensure(lock,'Un’altra scheda sta usando l’installer.');await transaction();
+  });
+  else await transaction();
+ }catch(e){
+  log(e.message);$('history').open=true;
+  if(locked){
+   phase('ESITO NON CONFERMATO','warn');show('flashText','Esito non confermato','warn');
+   outcome(e.message+' Non spegnere, non scollegare e non ritentare automaticamente. Attendi che lo strumento termini ogni attività. Conserva il registro e verifica lo stato del display prima di intervenire.');
+   show('safety','Invio interrotto. Nessun altro comando verrà trasmesso in questa sessione.');
+  }else{
+   reset();show('usb','Ripeti la verifica USB.','warn');
+   outcome(e.message+' Nessun blocco firmware inviato.');
+  }
+ }finally{busy=false;ui()}
+};
+window.usbLab={leave(fw){
+ if(busy||writing)return false;
+ if(!fw&&io){
+  io.onstatechange=null;
+  const p=pair();if(p){p.rx.close().catch(()=>{});p.tx.close().catch(()=>{})}
+  io=null;reset();
+  if(!locked){refreshPorts();$('midi').textContent='Abilita MIDI';show('usb','Abilita MIDI e verifica le porte.')}
+ }
+ return true;
+}};
+ui();tab(true);
+
+})();
+</script>
+</html>
