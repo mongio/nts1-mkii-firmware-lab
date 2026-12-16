@@ -1,5 +1,17 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 054 DIAG · prova memoria preset
+
+[Diagnostica VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.4-DIAG.vsb) · [Editor aggiornato](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Codice e test](firmware/rev5/src54diag)
+
+Build temporanea per NTS-1 mkII, verificata solo in emulazione. L’installazione sostituisce il firmware e comporta i rischi di un aggiornamento sperimentale. Fare un backup prima di procedere. La scansione aggiunta legge soltanto. Il normale autosalvataggio Korg rimane attivo. Nessuna funzione di salvataggio preset in questa versione.
+
+1. Verificare il VSB con SHA-256 `132e45e4400841069def02e961287479f5618db54558e4531cdd26c94123eb82`. Installare con l’editor in modalità update e alimentazione stabile.
+2. Riaccendere normalmente, selezionare KNOB in ingresso e SOUND in uscita. Identificare ID 054. Fermare ARP e SEQ, evitare altre operazioni MIDI e Librarian.
+3. Premere **Verifica memoria preset** vicino a Identifica firmware. Copiare l’intera riga finale. FF 64/64 indica solo byte FF nell’area candidata, senza dimostrare che sia riservabile. In caso di dati presenti non cancellare nulla.
+
+CC105 campo 104 controlla le firme PROG e PRED prima e dopo la lettura. Campi 38–76 e 79–103 per 64 settori da 4096 byte da 0x30000 a 0x6FFFF. Risposte 9 per FF e 10 per dati presenti. Nessun contenuto grezzo trasmesso. Codici di arresto 121 contesto inadatto, 122 driver diverso, 123 memoria occupata o non pronta, 124 lettura fallita, 125 firme mancanti, 126 indice invalido. In caso di errore l'esito è inconcludente.
+
 ## MTXT-1 v5.3 RC1 · ID 053
 
 [VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.3-rc1.vsb) · [Editor](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src53) · [Analisi preset](firmware/rev5/PRESETS.md)
