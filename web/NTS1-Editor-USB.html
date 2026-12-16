@@ -60,6 +60,25 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.compare>div{background:#12191d;border-radius:8px;padding:13px;overflow-wrap:anywhere}
 #number{cursor:text;margin-top:8px;width:100%}#dest{margin:8px 0;font-weight:650;color:var(--ink)}#trustRow{color:var(--orange);font-size:14px}
 @media(max-width:750px){.compare{grid-template-columns:1fr}}
+#language{padding:7px 10px;width:auto;margin:0;font:600 14px system-ui;min-height:36px}
+#seq,#seq>.box:not(.row){display:grid;gap:14px}#seq{margin:14px 0}
+#seq .row{gap:10px}#seq .seqTop{align-items:flex-end}
+#seq label{color:#c6d3db;font-size:13px;min-width:0}
+#seq input[type=number]{background:#222a2e;color:var(--ink);border:1px solid #49545d;display:block;border-radius:6px;min-height:39px;margin-top:5px;width:100%;font:15px var(--font);padding:6px}
+#seq input[type=range]{display:block;accent-color:var(--accent);height:34px;width:114px}
+#seq #bpm{width:85px}#seq #counter{font-size:17px;color:var(--accent);margin:auto 0 7px auto}#sqstatus{font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.cell{display:grid;gap:9px;padding:9px 7px;background:#11171b;border-radius:9px;border:1px solid transparent;min-width:0}
+.cell select{padding:5px;font:14px var(--font)}.cell button{width:100%;font:600 15px var(--font);padding:6px}
+.cell button[aria-pressed=true],#pages button[aria-pressed=true]{color:var(--accent);background:#143932;border-color:#45796c}
+.cell.hit{border-color:var(--orange);box-shadow:inset 0 3px var(--orange)}.cell.hit button{color:var(--orange)}
+#capture[aria-pressed=true]{color:#ffb997;border-color:var(--orange)}#seq output{color:var(--accent)}
+@media(max-width:930px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){header{gap:9px}.brand{gap:6px}nav button{padding:7px 3px;font-size:12px;flex:1}nav{width:100%;order:3}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tag{font-size:10px}#language{padding:6px}#seq .box{padding:13px}#seq .row{gap:6px}}
+#seq .intro p{max-width:100ch}#seq>.box{padding:14px 16px}#seq .intro{gap:9px}#seq .intro h2{font-size:20px}#seq p{font-size:14px;max-width:100ch}.cell{gap:6px}.cell select,.cell input[type=number]{margin-top:2px!important}
+#seq .cell select,#seq .cell input[type=number]{min-height:32px}#seq .cell button{min-height:32px}
+#language{margin-left:auto}nav{margin-left:4px}#seqTab{min-width:80px}
+@media(max-width:780px){nav{margin-left:0;order:3}#language{font-size:13px}#seq>.box{padding:12px}}
 </style>
 <main>
 <header>
@@ -67,7 +86,8 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
 <h1>NTS-1 <em>mkII</em></h1><span class="tag">USB · LAB</span>
 </div>
-<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
+<select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
+<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
 </header>
 <section id="synth">
 <div class="box">
@@ -79,7 +99,27 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 </div>
 <p id="msg" role="status">Modalità locale. Trascina le manopole in verticale o usa i tasti freccia. Nessun dato inviato.</p>
 </div>
-<div class="box intro" id="arps">
+<section id="seq" hidden>
+<div class="box intro">
+ <div class="row spread"><h2>Sequencer MIDI</h2><span class="tag">CLOCK LOCALE</span></div>
+ <p>Il browser suona il synth via MIDI. La sequenza interna resta invariata. In modalità normale usa SOUND in uscita e disattiva ARP e SEQ sul synth per sentire le singole note.</p>
+ <div class="row seqTop"><button id="play" class="primary" disabled>▶︎ Suona</button><button id="stop" disabled>■ Ferma</button>
+ <label>BPM<input id="bpm" type="number" min="40" max="240" value="112"></label>
+ <label><span>Divisione</span><select id="division"><option>1/4</option><option>1/8</option><option selected>1/16</option><option>1/32</option></select></label>
+ <label><span>Passi</span><select id="length"><option>8</option><option>16</option><option>32</option></select></label>
+ <label>Swing <output id="swingval">50%</output><input type="range" min="50" max="75" value="50" id="swing"></label>
+ <output id="counter">— / 8</output></div>
+ <p id="sqstatus" role="status">Scegli un’uscita MIDI per suonare. Puoi già modificare i passi.</p>
+</div>
+<div class="box">
+ <div class="row spread"><div class="row" id="pages"></div><small>C4 = MIDI 60</small></div>
+ <div id="grid"></div>
+ <p>Premi il numero per attivare il passo o inserire una pausa. Gate è la durata in percentuale. Ratchet divide il passo in più attacchi.</p>
+ <div class="row"><button id="capture" aria-pressed="false" disabled>Registra note</button><button id="rest" disabled>Inserisci pausa</button><output id="recordStatus"></output></div>
+</div>
+<div class="box row"><label><span>Sequenza locale</span><select id="seqSlot"></select></label><button id="seqSave">Salva sequenza</button><button id="seqLoad">Richiama sequenza</button><button id="seqClear">Svuota</button><output id="seqMsg" role="status"></output></div>
+</section>
+<div id="sound"><div class="box intro" id="arps">
 <div class="row spread"><h3>Arpeggiatore</h3><span class="tag">PROFILO MIDI · REV 4</span></div>
 <div class="arpgrid">
 <label>Modalità<select id="arpMode"></select></label>
@@ -98,7 +138,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 </div>
 <p id="memmsg" role="status">Le posizioni iniziali sono di esempio. Il richiamo modifica solo il pannello. Invia parametri trasmette tutti i CC visibili.</p>
 </div>
-</section>
+</div></section>
 <section id="firmware" hidden>
 <div class="box intro">
  <div class="row spread"><h2>Installa via USB</h2><span class="tag warn">SPERIMENTALE · 1.03</span></div>
@@ -148,6 +188,281 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const dictionary=new Map(Object.entries({
+ "Sezioni": "Sections",
+ "Editor MIDI": "MIDI editor",
+ "Installer USB": "USB installer",
+ "Connetti MIDI": "Connect MIDI",
+ "Ingresso": "Input",
+ "Nessuno": "None",
+ "Uscita": "Output",
+ "Nessuna": "None",
+ "Canale": "Channel",
+ "Modalità locale. Trascina le manopole in verticale o usa i tasti freccia. Nessun dato inviato.": "Local mode. Drag the knobs vertically or use the arrow keys. No data sent.",
+ "Arpeggiatore": "Arpeggiator",
+ "PROFILO MIDI · REV 4": "MIDI PROFILE · REV 4",
+ "Modalità": "Mode",
+ "Scala": "Scale",
+ "Stato": "State",
+ "I controlli ONE / FREE usano la mappa CC della Rev. 4. Controlla il profilo prima di inviare parametri a una revisione diversa. Per KEYS usa il pannello del synth, se supportato.": "ONE and FREE use the Rev. 4 CC map. Check the profile before sending parameters to a different revision. Select KEYS on the synth panel if supported.",
+ "Note MIDI in ingresso · in attesa": "MIDI notes in · waiting",
+ "Memorie locali": "Local presets",
+ "8 slot · valori CC": "8 slots · CC values",
+ "Memoria": "Preset",
+ "Nome suono": "Patch name",
+ "Nome del suono": "Patch name",
+ "Salva": "Save",
+ "Richiama": "Recall",
+ "Invia parametri": "Send parameters",
+ "Le posizioni iniziali sono di esempio. Il richiamo modifica solo il pannello. Invia parametri trasmette tutti i CC visibili.": "Knob values are examples. Recall changes the editor only. Send parameters transmits all visible CC values.",
+ "Installa via USB": "Install over USB",
+ "SPERIMENTALE · 1.03": "EXPERIMENTAL · 1.03",
+ "Procedura locale per il solo": "Run locally with the",
+ ". L’installer è stato provato in emulazione. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.": " only. The installer has been tested in emulation. A failed write may leave the synth unusable. Hardware recovery is unverified.",
+ "Scegli il firmware": "Select firmware",
+ "Apri il VSB da installare. La verifica locale controlla modello, contenuto, impronta e tutti i 512 blocchi MIDI. Puoi farla a synth spento.": "Open the target VSB. Local checks cover the model, contents, hash and all 512 MIDI blocks. The synth can stay off.",
+ "Apri VSB…": "Open VSB…",
+ "Nessun file selezionato": "No file selected",
+ "File accettati e impronta SHA-256": "Supported files and SHA-256 hash",
+ "Accetta i VSB di riferimento Korg 1.03, Rev. 3, 4, 4b e 4c e le nuove build 1.03 con identificativo NTS1REV1. Il nome del file non viene usato per stabilire la revisione.": "Accepts reference VSBs for Korg 1.03, Rev. 3, 4, 4b and 4c and new 1.03 builds with an NTS1REV1 identifier. The filename does not determine the revision.",
+ "Accendi in modalità update": "Start in update mode",
+ "Chiudi l’updater Korg e le altre app MIDI. Collega il synth spento con un cavo USB dati diretto. Tieni premuto": "Close the Korg updater and other MIDI apps. Connect the powered-off synth directly with a USB data cable. Hold",
+ "e accendi lo strumento. In Chrome consenti i messaggi SysEx.": "while powering on. Allow SysEx messages in Chrome.",
+ "Abilita MIDI": "Enable MIDI",
+ "Verifica USB": "Check USB",
+ "Ingresso · KNOB": "Input · KNOB",
+ "Uscita · SOUND": "Output · SOUND",
+ "Usa la coppia KNOB e SOUND dello stesso mkII. Evita le porte MIDI.": "Use KNOB and SOUND on the same mkII. Avoid ports named MIDI.",
+ "Conferma e installa": "Confirm and install",
+ "IN ATTESA": "WAITING",
+ "REVISIONE INSTALLATA · MANUALE": "INSTALLED REVISION · MANUAL",
+ "Revisione installata dichiarata": "User-reported installed revision",
+ "Sconosciuta": "Unknown",
+ "000 · Korg originale 1.03": "000 · Original Korg 1.03",
+ "Altro ID da 044 in poi…": "Other ID, 044 or higher…",
+ "ID progressivo": "Revision ID",
+ "Altro ID installato": "Other installed ID",
+ "DESTINAZIONE · LETTA DAL VSB": "TARGET · READ FROM VSB",
+ "Nessun file": "No file",
+ "Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.": "Choose a VSB and check the connection first. Version 1.03 is shared by several revisions and cannot identify the installed build.",
+ "Questa build ha un identificativo interno, senza firma d’origine. Ho confrontato la sua impronta SHA-256 con quella pubblicata da una fonte attendibile.": "This build has an internal ID but no signature authenticating its origin. I have compared its SHA-256 hash with one published by a trusted source.",
+ "Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura sperimentale.": "I have backed up my data, connected only one mkII in update mode and accept the risks of experimental flashing.",
+ "Installa firmware…": "Install firmware…",
+ "Durante l’installazione lascia la scheda aperta e attiva. Mantieni alimentazione e USB collegate, evita lo stop del computer.": "Keep this tab open and active during installation. Keep power and USB connected and prevent the computer from sleeping.",
+ "Invio alla RAM": "RAM transfer",
+ "Memoria flash": "Flash memory",
+ "In attesa": "Waiting",
+ "Registro della sessione": "Session log",
+ "LOCALE · MIDI OFF": "LOCAL · MIDI OFF",
+ "Oscillatore": "Oscillator",
+ "Filtro": "Filter",
+ "Risonanza": "Resonance",
+ "Velocità": "Rate",
+ "Inviluppo e tremolo": "Envelope and tremolo",
+ "Arpeggiatore · Rev 4": "Arpeggiator · Rev 4",
+ "Lunghezza": "Length",
+ "Modulazione e delay": "Modulation and delay",
+ "Riverbero": "Reverb",
+ "Invio non riuscito. Controlla la porta MIDI.": "Send failed. Check the MIDI port.",
+ "FREE · CHRO segue esattamente i tasti premuti.": "FREE · CHRO plays the exact notes you press.",
+ "FREE · La prima nota fissa la tonica. A pari distanza si sale.": "FREE · The first note sets the root. Ties resolve upwards.",
+ "ONE · Un solo tasto traspone la figura. Per arpeggiare un accordo scegli FREE e CHRO.": "ONE · One key transposes the pattern. For a chord, select FREE and CHRO.",
+ "Ogni manopola invia il suo CC. Verifica porta e canale. Sul synth attiva MIDI RX Short Message.": "Each knob sends its CC. Check the port and channel. Enable MIDI RX Short Message on the synth.",
+ "Scegli le porte del mkII. Senza uscita selezionata i controlli restano locali.": "Select the mkII ports. Controls stay local until you choose an output.",
+ "Modalità locale. Nessun dato inviato.": "Local mode. No data sent.",
+ "Web MIDI non disponibile. Prova Chrome su localhost o HTTPS.": "Web MIDI unavailable. Try Chrome on localhost or HTTPS.",
+ "Disconnetti": "Disconnect",
+ "MIDI non disponibile. Controlla i permessi del browser.": "MIDI unavailable. Check your browser permissions.",
+ "Vuota": "Empty",
+ "Suono": "Patch",
+ "Sostituire la memoria locale": "Overwrite local preset",
+ "Salvato su questo browser. Nessun invio MIDI.": "Saved in this browser. No MIDI sent.",
+ "Salvataggio locale non disponibile in questa finestra.": "Local storage is unavailable in this window.",
+ "La memoria è vuota.": "This slot is empty.",
+ "Richiamo locale. Per trasmettere i valori scegli Invia parametri.": "Preset recalled locally. Choose Send parameters to transmit the values.",
+ "Memoria non disponibile o non valida.": "Preset unavailable or invalid.",
+ "Inviare i": "Send all",
+ "valori visibili a": "visible values to",
+ "sul canale": "on channel",
+ "Korg originale 1.03": "Original Korg 1.03",
+ "VSB senza identificativo riconosciuto. Le vecchie revisioni richiedono un’impronta di riferimento. SHA-256": "Unrecognized VSB. Older revisions require a reference hash. SHA-256",
+ "Identificativo di revisione non valido.": "Invalid revision ID.",
+ "Intestazione o settori protetti diversi dalla base Korg 1.03.": "Header or protected sectors differ from Korg 1.03.",
+ "Impronta interna non valida.": "Invalid internal hash.",
+ "Apri un VSB": "Open a VSB",
+ "Indica un ID da 044 a 999999 oppure scegli Sconosciuta.": "Enter an ID from 044 to 999999 or choose Unknown.",
+ "ID non valido": "Invalid ID",
+ "Ripristino Korg ·": "Restore Korg ·",
+ "· Rischio di perdita delle funzioni aggiunte.": "· Added features may be lost.",
+ "Forza ripristino Korg…": "Force Korg restore…",
+ "Revisione non determinata ·": "Unknown revision ·",
+ ". Potrebbe essere una versione precedente o identica.": ". This could be an earlier or identical version.",
+ "Forza installazione…": "Force installation…",
+ "Versione precedente ·": "Earlier version ·",
+ ". Verranno sostituite anche le funzioni più recenti.": ". Newer features will also be replaced.",
+ "Stesso ID ·": "Same ID ·",
+ ". Confermando riscriverai il firmware.": ". Confirming will rewrite the firmware.",
+ "Reinstalla…": "Reinstall…",
+ "Aggiornamento ·": "Update ·",
+ "Installa…": "Install…",
+ "Errore di codifica del blocco": "Encoding error in block",
+ "Dimensione errata. Servono 524.544 byte.": "Incorrect size. Expected 524,544 bytes.",
+ "Intestazione diversa da NTS-1 mkII 1.03.": "Header does not match NTS-1 mkII 1.03.",
+ "Checksum VSB non valido.": "Invalid VSB checksum.",
+ "PRONTO PER LA CONFERMA": "READY TO CONFIRM",
+ "VERIFICA IMPRONTA": "CHECK HASH",
+ "Il synth comunica solo 1.03. Se conosci la revisione installata, selezionala qui sopra. Il confronto usa la tua dichiarazione.": "The synth only reports 1.03. Select the installed revision above if you know it. The comparison uses your selection.",
+ "Verifica USB per indicare la revisione installata. Il synth comunica solo 1.03.": "Run Check USB to specify the installed revision. The synth only reports 1.03.",
+ "Più dispositivi": "Multiple devices",
+ "Seleziona…": "Select…",
+ "Porta assente": "Port missing",
+ "Controlla KNOB e SOUND, poi premi Verifica USB.": "Check KNOB and SOUND, then click Check USB.",
+ "Serve una sola coppia KNOB / SOUND. Controlla modalità update, cavo e numero di synth collegati.": "Exactly one KNOB / SOUND pair is required. Check update mode, cable and connected devices.",
+ "Coppia USB cambiata o scollegata.": "USB pair changed or disconnected.",
+ "Connessione USB cambiata.": "USB connection changed.",
+ "Usa Chrome o Edge su computer in un contesto sicuro.": "Use Chrome or Edge on a computer in a secure context.",
+ "Accesso SysEx negato.": "SysEx access denied.",
+ "Aggiorna porte": "Refresh ports",
+ "MIDI non disponibile. Consenti SysEx in Chrome.": "MIDI unavailable. Allow SysEx in Chrome.",
+ "Verifica del file e dei blocchi…": "Checking file and blocks…",
+ "Apri il file localmente in Chrome o Edge con SHA-256 disponibile.": "Open the file locally in Chrome or Edge with SHA-256 support.",
+ "· 512 blocchi verificati ·": "· 512 blocks verified ·",
+ "modello rifiutato": "model rejected",
+ "messaggio non valido": "invalid message",
+ "blocco non riconosciuto": "unrecognized block",
+ "sequenza errata": "sequence error",
+ "checksum del blocco errato": "block checksum error",
+ "errore di programmazione": "programming error",
+ "versione rifiutata": "version rejected",
+ "Risposta inattesa fuori sequenza.": "Unexpected out-of-sequence response.",
+ "Risposta SysEx malformata.": "Malformed SysEx response.",
+ "Errore": "Error",
+ "dal synth ·": "from synth ·",
+ "richiesta rifiutata": "request rejected",
+ "Tempo scaduto ·": "Timeout ·",
+ "Risposta inattesa ·": "Unexpected response ·",
+ "Invio USB fallito ·": "USB send failed ·",
+ "Apertura porte scaduta.": "Timed out opening ports.",
+ "Risposta di versione inattesa.": "Unexpected version response.",
+ "Versione diversa dalla 1.03. Installazione bloccata.": "Version differs from 1.03. Installation blocked.",
+ "Parametri diversi dal profilo USB di laboratorio. Installazione bloccata. Salva il registro.": "Parameters differ from the lab USB profile. Installation blocked. Save the log.",
+ "VERIFICA USB": "USB CHECK",
+ "Lettura del modello, della versione e dei parametri…": "Reading model, version and transfer parameters…",
+ "NTS-1 mkII · 1.03 · 16.384 byte max · flag 0x02. Verifica USB riuscita.": "NTS-1 mkII · 1.03 · 16,384 bytes max · flags 0x02. USB check passed.",
+ "Conferma ricevuta": "Confirmation received",
+ "PREPARAZIONE": "PREPARING",
+ "Avvio ·": "Starting ·",
+ "· 512 blocchi da 1.024 byte": "· 512 blocks of 1,024 bytes",
+ "INVIO RAM": "RAM TRANSFER",
+ "blocco": "block",
+ "Confermati": "Acknowledged",
+ "blocchi": "blocks",
+ "ATTESA SCRITTURA": "WAITING FOR FLASH",
+ "Ultimo blocco · attesa avanzamento e conferma finale": "Last block · waiting for progress and final confirmation",
+ "conferma della scrittura": "write confirmation",
+ "Avanzamento flash inatteso. Esito da verificare.": "Unexpected flash progress. Verify the outcome.",
+ "SCRITTURA FLASH": "WRITING FLASH",
+ "Manca la sequenza di conferma della scrittura.": "Missing flash confirmation sequence.",
+ "SCRITTURA CONFERMATA": "WRITE CONFIRMED",
+ "· conferma finale del bootloader": "· final bootloader acknowledgement",
+ "La revisione installata è sconosciuta.": "The installed revision is unknown.",
+ "Revisione installata indicata manualmente.": "Installed revision entered manually.",
+ "Installare": "Install",
+ "su NTS-1 mkII?": "on NTS-1 mkII?",
+ "Questa operazione riscrive il firmware anche se la versione è già 1.03. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino non è garantito. Confermi?": "This will rewrite the firmware even if the device already reports 1.03. A failed write may leave the synth unusable. Recovery is not guaranteed. Proceed?",
+ "Confronto manuale ·": "Manual comparison ·",
+ "RICONTROLLO": "RECHECKING",
+ "Blocco schermo non disponibile. Mantieni attivo il computer.": "Screen wake lock unavailable. Keep the computer awake.",
+ "Il file è cambiato.": "The file has changed.",
+ "Riporta la scheda in primo piano e ripeti la verifica.": "Bring the tab to the foreground and check again.",
+ "Operazione in corso. Non scollegare né spegnere il synth.": "In progress. Do not disconnect or power off the synth.",
+ "Il bootloader ha confermato la scrittura di": "The bootloader confirmed writing",
+ ". Attendi che il display abbia terminato, poi spegni e riaccendi normalmente.": ". Wait until the display finishes, then power off and restart normally.",
+ "La conferma non equivale a una rilettura completa della flash.": "This confirmation is not a full readback of flash memory.",
+ "Dopo il riavvio passa a Editor MIDI. Per una nuova installazione ricarica la pagina.": "After restarting, switch to MIDI editor. Reload the page for a new installation.",
+ "Un’altra scheda sta usando l’installer.": "Another tab is using the installer.",
+ "ESITO NON CONFERMATO": "RESULT UNCONFIRMED",
+ "Esito non confermato": "Result unconfirmed",
+ "Non spegnere, non scollegare e non ritentare automaticamente. Attendi che lo strumento termini ogni attività. Conserva il registro e verifica lo stato del display prima di intervenire.": "Do not power off, disconnect or retry automatically. Wait until all activity has stopped. Save the log and check the display before taking action.",
+ "Invio interrotto. Nessun altro comando verrà trasmesso in questa sessione.": "Transfer stopped. No further commands will be sent in this session.",
+ "Ripeti la verifica USB.": "Run the USB check again.",
+ "Nessun blocco firmware inviato.": "No firmware blocks sent.",
+ "Abilita MIDI e verifica le porte.": "Enable MIDI and check the ports.",
+ "Sequencer MIDI": "MIDI sequencer",
+ "CLOCK LOCALE": "LOCAL CLOCK",
+ "Il browser suona il synth via MIDI. La sequenza interna resta invariata. In modalità normale usa SOUND in uscita e disattiva ARP e SEQ sul synth per sentire le singole note.": "The browser plays the synth over MIDI. The internal sequence stays unchanged. In normal mode, select SOUND as output and turn off ARP and SEQ on the synth to hear individual notes.",
+ "▶︎ Suona": "▶︎ Play",
+ "■ Ferma": "■ Stop",
+ "Divisione": "Division",
+ "Passi": "Steps",
+ "Scegli un’uscita MIDI per suonare. Puoi già modificare i passi.": "Select a MIDI output to play. You can already edit the steps.",
+ "Premi il numero per attivare il passo o inserire una pausa. Gate è la durata in percentuale. Ratchet divide il passo in più attacchi.": "Click a number to toggle a step or rest. Gate sets the duration as a percentage. Ratchet splits a step into repeated hits.",
+ "Registra note": "Step record",
+ "Inserisci pausa": "Insert rest",
+ "Sequenza locale": "Local sequence",
+ "Salva sequenza": "Save sequence",
+ "Richiama sequenza": "Load sequence",
+ "Svuota": "Clear",
+ "Nota": "Note",
+ "Passo in registrazione ·": "Recording step ·",
+ "Suona una nota per passo. Ferma per terminare.": "Play one note per step. Press Stop to finish.",
+ "Riproduzione MIDI in corso.": "Playing over MIDI.",
+ "Pronto. Premi Suona per avviare il giro.": "Ready. Press Play to start the loop.",
+ "Riproduzione interrotta. Verifica la porta e tieni la pagina attiva.": "Playback stopped. Check the port and keep the tab active.",
+ "Registrazione completata.": "Recording complete.",
+ "Sostituire la sequenza locale?": "Overwrite this local sequence?",
+ "Sequenza salvata nel browser.": "Sequence saved in this browser.",
+ "Sequenza richiamata.": "Sequence loaded.",
+ "Svuotare tutti i 32 passi nell’editor?": "Clear all 32 steps in the editor?",
+ "Passi disattivati.": "Steps turned off.",
+ "identificazione": "identification",
+ "versione": "version",
+ "parametri": "parameters",
+ "inizializzazione": "initialization",
+ "Editor e installer USB": "USB editor and installer"
+}));
+const langSelect=$('language');
+let language='it';
+try{if(localStorage.getItem('nts1.language')==='en')language='en'}catch{}
+const ordered=[...dictionary.keys()].sort((a,b)=>b.length-a.length);
+const phrases=new RegExp(ordered.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gu');
+function tr(s){
+ if(typeof s!=='string')return s;
+ const suffix='· 512 blocchi verificati · ';
+ if(language==='en'&&s.includes(suffix)){
+  const i=s.indexOf(suffix)+suffix.length;
+  return s.slice(0,i).replace(phrases,k=>dictionary.get(k))+s.slice(i);
+ }
+ if(language==='it')return s;
+ if(dictionary.has(s))return dictionary.get(s);
+ return s.replace(phrases,k=>dictionary.get(k));
+}
+const labels=[],live=new WeakMap();
+function paint(el,s){
+ live.set(el,s);el.dataset.translated='';el.textContent=tr(s);
+}
+function questionUI(s){return window.confirm(tr(s))}
+const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){
+ const text=walker.currentNode,initial=text.nodeValue;
+ if(dictionary.has(initial.trim()))labels.push(()=>{text.nodeValue=initial.replace(initial.trim(),tr(initial.trim()))})
+}
+function localAttr(el,name,initial){
+ const draw=()=>el.setAttribute(name,tr(initial));labels.push(draw);draw();
+}
+for(const el of document.querySelectorAll('[aria-label],[placeholder]'))for(const name of ['aria-label','placeholder'])if(el.hasAttribute(name))localAttr(el,name,el.getAttribute(name));
+function drawLanguage(){
+ document.documentElement.lang=language;langSelect.value=language;
+ document.title=language==='en'?'NTS-1 mkII • USB editor and installer':'NTS-1 mkII • Editor e installer USB';
+ for(const f of labels)f();
+ document.querySelectorAll('[data-translated]').forEach(el=>{el.textContent=tr(live.get(el))});
+}
+drawLanguage();
+langSelect.onchange=()=>{
+ language=langSelect.value;try{localStorage.setItem('nts1.language',language)}catch{}
+ drawLanguage();listSlots()
+};
+
 const banks=[
  ['Oscillatore',[54,'Shape A'],[55,'Shape B'],[24,'LFO rate'],[26,'LFO depth']],
  ['Filtro',[43,'Cutoff'],[44,'Risonanza'],[45,'Sweep'],[46,'Velocità']],
@@ -158,23 +473,26 @@ const banks=[
 ];
 const controls=new Map(),values={},prefix='nts1.mkii.cc.rev4.';
 let access=null,listener=null,enabled=false;
-function tab(fw){
+function tab(fw,isSeq=false){
  if(window.usbLab && !window.usbLab.leave(fw))return;
+ if(fw)seq.stop();
+ $('msg').hidden=isSeq&&enabled;
+ $('sound').hidden=fw||isSeq;$('seq').hidden=fw||!isSeq;
  $('synth').hidden=fw;$('firmware').hidden=!fw;
- for(const [id,on] of [['synthTab',!fw],['fwTab',fw]]){
+ for(const [id,on] of [['synthTab',!fw&&!isSeq],['seqTab',!fw&&isSeq],['fwTab',fw]]){
   $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))
  }
  if(fw && access)disconnect();
- $('events').textContent=fw?'USB · INSTALLER':'LOCALE · MIDI OFF';
+ if(fw||!enabled)paint($('events'),fw?'USB · INSTALLER':'LOCALE · MIDI OFF');
 }
-$('synthTab').onclick=()=>tab(false);$('fwTab').onclick=()=>tab(true);
+$('seqTab').onclick=()=>tab(false,true);$('synthTab').onclick=()=>tab(false);$('fwTab').onclick=()=>tab(true);
 for(let i=1;i<=16;i++)$('channel').add(new Option(i,i));
 const channel=()=>Number($('channel').value)-1;
 function currentOutput(){return enabled?access?.outputs.get($('portOut').value):null}
 function emit(cc){
  const out=currentOutput();if(!out||out.state!=='connected'||$('synth').hidden)return;
- try{out.send([0xB0+channel(),cc,values[cc]]);$('events').textContent='OUT · CC '+cc+' / '+values[cc]}
- catch(e){$('msg').textContent='Invio non riuscito. Controlla la porta MIDI.'}
+ try{out.send([0xB0+channel(),cc,values[cc]]);paint($('events'),'OUT · CC '+cc+' / '+values[cc])}
+ catch(e){paint($('msg'),'Invio non riuscito. Controlla la porta MIDI.')}
 }
 const scaleNames='OCT MAJ SUS AUG MIN DIM CHRO PENT DORI WHOL PMIN USER'.split(' ');
 const patNames='UP DOWN U-D D-U CONV DIV C-D D-C RAND STOC UP2 RIP'.split(' ');
@@ -195,7 +513,7 @@ function arpValue(cc,v){
  if(cc===118){
   const i=Math.min(23,Math.floor(v/5)),f=i>=12;
   $('arpScale').value=String(i%12);$('arpMode').value=f?'1':'0';
-  $('arpHelp').textContent=f?(i===18?'FREE · CHRO segue esattamente i tasti premuti.':'FREE · La prima nota fissa la tonica. A pari distanza si sale.'):'ONE · Un solo tasto traspone la figura. Per arpeggiare un accordo scegli FREE e CHRO.';
+  paint($('arpHelp'),f?(i===18?'FREE · CHRO segue esattamente i tasti premuti.':'FREE · La prima nota fissa la tonica. A pari distanza si sale.'):'ONE · Un solo tasto traspone la figura. Per arpeggiare un accordo scegli FREE e CHRO.');
   return (f?'F·':'')+scaleNames[i%12]
  }
  if(cc===119)return [0,6,11,16,22,27,32,38,43,48,54,59,64,70,76,81,86,92,97,102,108,113,118,124].filter(n=>n<=v).length;
@@ -211,8 +529,8 @@ function set(cc,v,send=false){
 function makeKnob(group,cc,name,bank){
  const item=document.createElement('div');item.className='knob';
  item.innerHTML='<div class="dial" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="127"></div><span></span><output></output><small>CC '+cc+'</small>';
- const face=item.firstChild;face.setAttribute('aria-label',group+' '+name);
- item.querySelector('span').textContent=name;
+ const face=item.firstChild;localAttr(face,'aria-label',group+' '+name);
+ paint(item.querySelector('span'),name);
  controls.set(cc,{face,number:item.querySelector('output')});bank.append(item);
  set(cc,({43:92,44:22,16:12,19:58,20:0,26:0,33:26,36:22,117:0,118:0,119:42,85:0})[cc]??48);
  face.onpointerdown=e=>{
@@ -229,7 +547,7 @@ function makeKnob(group,cc,name,bank){
 }
 for(const [title,...params] of banks){
  const card=document.createElement('article');card.innerHTML='<h3></h3><div class="bank"></div>';
- card.firstChild.textContent=title;$('controls').append(card);
+ paint(card.firstChild,title);$('controls').append(card);
  for(const [cc,name] of params)makeKnob(title,cc,name,card.lastChild)
 }
 function syncPorts(){
@@ -238,69 +556,190 @@ function syncPorts(){
  if(listener)listener.onmidimessage=({data})=>{
   if(data.length===3&&(data[0]&15)===channel()&&[128,144].includes(data[0]&240)){
     const on=(data[0]&240)===144&&data[2]>0;
+    if(on)seq.record(data[1],data[2]);
     seen.push((on?'+':'−')+data[1]);seen=seen.slice(-14);
-    $('monitor').textContent='IN · '+seen.join('  ');
+    paint($('monitor'),'IN · '+seen.join('  '));
    }
   if(data.length===3&&data[0]===0xb0+channel()&&controls.has(data[1])){
-   set(data[1],data[2]);$('events').textContent='IN · CC '+data[1]+' / '+data[2]
+   set(data[1],data[2]);paint($('events'),'IN · CC '+data[1]+' / '+data[2])
   }
  };
+ $('msg').hidden=!$('seq').hidden&&enabled;seq.ports();
  const out=currentOutput();$('send').disabled=!out;
- $('events').textContent=out?'MIDI OUT · CH '+(channel()+1):listener?'MIDI IN':'LOCALE · MIDI OFF';
- $('msg').textContent=out?'Ogni manopola invia il suo CC. Verifica porta e canale. Sul synth attiva MIDI RX Short Message.':enabled?'Scegli le porte del mkII. Senza uscita selezionata i controlli restano locali.':'Modalità locale. Nessun dato inviato.';
+ paint($('events'),out?'MIDI OUT · CH '+(channel()+1):listener?'MIDI IN':'LOCALE · MIDI OFF');
+ paint($('msg'),out?'Ogni manopola invia il suo CC. Verifica porta e canale. Sul synth attiva MIDI RX Short Message.':enabled?'Scegli le porte del mkII. Senza uscita selezionata i controlli restano locali.':'Modalità locale. Nessun dato inviato.');
 }
 function refresh(){
  for(const [id,key] of [['portIn','inputs'],['portOut','outputs']]){
-  const el=$(id),old=el.value;el.replaceChildren(new Option('Nessuna',''));el.disabled=!enabled;
+  const el=$(id),old=el.value;const opt=new Option('','');paint(opt,'Nessuna');el.replaceChildren(opt);el.disabled=!enabled;
   if(enabled)for(const p of access[key].values())if(p.state==='connected')el.add(new Option(p.name||p.id,p.id));
   if(enabled&&access[key].get(old)?.state==='connected')el.value=old;
  }
  syncPorts()
 }
 function disconnect(){
+ seq.stop();
  enabled=false;if(access)access.onstatechange=null;
  if(listener){listener.onmidimessage=null;listener.close().catch(()=>{});listener=null}
  const out=access?.outputs.get($('portOut').value);if(out)out.close().catch(()=>{});
- access=null;refresh();$('connect').textContent='Connetti MIDI'
+ access=null;refresh();paint($('connect'),'Connetti MIDI')
 }
 $('connect').onclick=async()=>{
  if(enabled){disconnect();return}
- if(!navigator.requestMIDIAccess){$('msg').textContent='Web MIDI non disponibile. Prova Chrome su localhost o HTTPS.';return}
+ if(!navigator.requestMIDIAccess){$('msg').hidden=false;paint($('msg'),'Web MIDI non disponibile. Prova Chrome su localhost o HTTPS.');return}
  $('connect').disabled=true;
  try{
   const a=await navigator.requestMIDIAccess({sysex:false});if($('synth').hidden)return;
-  access=a;enabled=true;access.onstatechange=refresh;$('connect').textContent='Disconnetti';refresh()
- }catch(e){$('msg').textContent='MIDI non disponibile. Controlla i permessi del browser.'}
+  access=a;enabled=true;access.onstatechange=refresh;paint($('connect'),'Disconnetti');refresh()
+ }catch(e){$('msg').hidden=false;paint($('msg'),'MIDI non disponibile. Controlla i permessi del browser.')}
  finally{$('connect').disabled=false}
 };
-for(const id of ['portIn','portOut','channel'])$(id).onchange=syncPorts;
+for(const id of ['portIn','portOut','channel'])$(id).onchange=()=>{seq.stop();syncPorts()};
 function readSlot(n){return JSON.parse(localStorage.getItem(prefix+n)||'null')}
 function listSlots(){
  const old=$('slot').value;$('slot').replaceChildren();
  for(let i=1;i<=8;i++){
-  let label='Vuota';try{label=readSlot(i)?.name||label}catch{}
+  let label=tr('Vuota');try{label=readSlot(i)?.name||label}catch{}
   $('slot').add(new Option(String(i).padStart(2,'0')+'  '+label,i))
  }
  if(old)$('slot').value=old;
 }
 listSlots();
 $('save').onclick=()=>{
- const n=$('slot').value,name=$('patchName').value.trim()||'Suono '+n;
+ const n=$('slot').value,name=$('patchName').value.trim()||tr('Suono')+' '+n;
  try{
-  if(readSlot(n)&&!confirm('Sostituire la memoria locale '+n+'?'))return;
-  localStorage.setItem(prefix+n,JSON.stringify({name,values}));listSlots();$('memmsg').textContent='Salvato su questo browser. Nessun invio MIDI.'
- }catch{$('memmsg').textContent='Salvataggio locale non disponibile in questa finestra.'}
+  if(readSlot(n)&&!questionUI('Sostituire la memoria locale '+n+'?'))return;
+  localStorage.setItem(prefix+n,JSON.stringify({name,values}));listSlots();paint($('memmsg'),'Salvato su questo browser. Nessun invio MIDI.')
+ }catch{paint($('memmsg'),'Salvataggio locale non disponibile in questa finestra.')}
 };
 $('recall').onclick=()=>{
  try{
   const entry=readSlot($('slot').value);
-  if(!entry){$('memmsg').textContent='La memoria è vuota.';return}
+  if(!entry){paint($('memmsg'),'La memoria è vuota.');return}
   for(const cc of controls.keys())if(!Number.isInteger(entry.values[cc])||entry.values[cc]<0||entry.values[cc]>127)throw Error();
   for(const cc of controls.keys())set(cc,entry.values[cc]);
-  $('patchName').value=entry.name;$('memmsg').textContent='Richiamo locale. Per trasmettere i valori scegli Invia parametri.'
- }catch{$('memmsg').textContent='Memoria non disponibile o non valida.'}
+  $('patchName').value=entry.name;paint($('memmsg'),'Richiamo locale. Per trasmettere i valori scegli Invia parametri.')
+ }catch{paint($('memmsg'),'Memoria non disponibile o non valida.')}
 };
-$('send').onclick=()=>{if(currentOutput()&&confirm('Inviare i '+controls.size+' valori visibili a '+currentOutput().name+' sul canale '+(channel()+1)+'?'))for(const cc of controls.keys())emit(cc)};
+$('send').onclick=()=>{if(currentOutput()&&questionUI('Inviare i '+controls.size+' valori visibili a '+currentOutput().name+' sul canale '+(channel()+1)+'?'))for(const cc of controls.keys())emit(cc)};
+const seq=(()=>{
+ const key='nts1.mkii.seq.v1.';
+ const blank=i=>({on:i<8&&i!==3&&i!==6,note:[48,55,60,55,58,55,53,51][i%8],vel:i%4?86:108,gate:70,rat:1});
+ let steps=Array.from({length:32},(_,i)=>blank(i));
+ let page=0,run=null,rec=-1,timer,displayTimer;
+ const len=()=>Number($('length').value);
+ const number=(n,min,max)=>Math.min(max,Math.max(min,Math.round(Number(n)||min)));
+ const note=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
+ const tell=(id,s)=>paint($(id),s);
+ function mark(i){
+  $('counter').textContent=(i<0?'—':i+1)+' / '+len();
+  for(const el of $('grid').children)el.classList.toggle('hit',Number(el.dataset.index)===i);
+  for(const el of $('pages').children)el.classList.toggle('warning',Number(el.dataset.page)===Math.floor(i/8));
+ }
+ function render(){
+  $('pages').replaceChildren();$('grid').replaceChildren();
+  for(let k=0;k<len()/8;k++){
+   const btn=document.createElement('button');btn.textContent=(k*8+1)+'–'+(k*8+8);btn.dataset.page=k;
+   btn.setAttribute('aria-pressed',String(page===k));btn.onclick=()=>{page=k;if(rec>=0)rec=k*8;render();status()};$('pages').append(btn);
+  }
+  for(let i=page*8;i<page*8+8;i++){
+   const el=document.createElement('div'),s=steps[i];el.className='cell';el.dataset.index=i;
+   const btn=document.createElement('button');
+   function state(){btn.setAttribute('aria-pressed',String(s.on));btn.textContent=(s.on?'● ':'○ ')+String(i+1).padStart(2,'0')}
+   btn.onclick=()=>{s.on=!s.on;state()};state();el.append(btn);
+   for(const [field,title,min,max] of [['note','Nota',0,127],['vel','Velocity',1,127],['gate','Gate %',1,100],['rat','Ratchet',1,4]]){
+    const l=document.createElement('label'),caption=document.createElement('span');paint(caption,title);l.append(caption);
+    const select=field==='note'||field==='rat';
+    const control=document.createElement(select?'select':'input');control.dataset.key=field;
+    if(select){for(let j=min;j<=max;j++)control.add(new Option(field==='note'?note(j):'× '+j,j))}
+    else{control.type='number';control.min=min;control.max=max}
+    control.value=s[field];control.onchange=()=>{s[field]=number(control.value,min,max);control.value=s[field]};
+    l.append(control);el.append(l)
+   }
+   $('grid').append(el)
+  }
+  mark(rec>=0?rec:run?.visible??-1);
+ }
+ function status(){
+  $('play').disabled=!!run||rec>=0||!currentOutput();
+  $('stop').disabled=!run&&rec<0;
+  $('capture').disabled=!listener||!!run;
+  $('capture').setAttribute('aria-pressed',String(rec>=0));
+  $('rest').disabled=rec<0;
+  for(const id of ['length','seqLoad','seqClear','seqSlot','seqSave'])$(id).disabled=!!run||rec>=0;
+  tell('recordStatus',rec>=0?'Passo in registrazione · '+(rec+1):'');
+  tell('sqstatus',rec>=0?'Suona una nota per passo. Ferma per terminare.':run?'Riproduzione MIDI in corso.':currentOutput()?'Pronto. Premi Suona per avviare il giro.':'Scegli un’uscita MIDI per suonare. Puoi già modificare i passi.');
+ }
+ function stop(reason=''){
+  const r=run;run=null;rec=-1;clearInterval(timer);clearTimeout(displayTimer);
+  if(r){
+   try{r.out.clear()}catch{}
+   for(const [n,end] of r.ends)if(end>=performance.now()-50)try{r.out.send([128+r.ch,n,0])}catch{}
+  }
+  mark(-1);status();if(reason)tell('sqstatus',reason);
+ }
+ function pump(){
+  const r=run;if(!r)return;
+  const now=performance.now();
+  if(r.out.state!=='connected'||now>r.at+120){stop('Riproduzione interrotta. Verifica la porta e tieni la pagina attiva.');return}
+  try{
+   while(r.at<now+35){
+    const i=r.next,s=steps[i],at=Math.max(r.at,now);
+    const duration=(240000/number($('bpm').value,40,240)/Number($('division').value.slice(2)))*(i%2?100-Number($('swing').value):Number($('swing').value))/50;
+    if(s.on){
+     const unit=duration/s.rat;
+     for(let k=0;k<s.rat;k++){
+      const when=at+k*unit,end=when+Math.min(unit-.5,Math.max(1,unit*s.gate/100));
+      r.ends.set(s.note,end);r.out.send([144+r.ch,s.note,s.vel],when);
+      r.out.send([128+r.ch,s.note,0],end)
+     }
+    }
+    displayTimer=setTimeout(()=>{if(run===r){r.visible=i;mark(i)}},Math.max(0,at-performance.now()));
+    r.next=(i+1)%len();r.at=at+duration;
+   }
+  }catch{stop('Invio non riuscito. Controlla la porta MIDI.')}
+ }
+ $('play').onclick=()=>{
+  const out=currentOutput();if(!out||run||rec>=0||$('seq').hidden)return;
+  run={out,ch:channel(),next:0,at:performance.now()+12,ends:new Map(),visible:-1};status();timer=setInterval(pump,10);pump()
+ };
+ $('stop').onclick=()=>stop();
+ $('capture').onclick=()=>{if(rec>=0){stop();return}if(!listener||run)return;rec=page*8;mark(rec);status()};
+ function record(n,v){
+  if(rec<0||$('seq').hidden)return;
+  const s=steps[rec];s.on=v>0;if(v){s.note=n;s.vel=v}
+  if(++rec>=len()){stop();render();tell('sqstatus','Registrazione completata.');return}
+  page=Math.floor(rec/8);render();status();
+ }
+ $('rest').onclick=()=>record(0,0);
+ $('bpm').onchange=()=>{$('bpm').value=number($('bpm').value,40,240)};
+ $('swing').oninput=()=>{$('swingval').value=$('swing').value+'%'};
+ $('length').onchange=()=>{page=0;render()};
+ for(let i=1;i<=8;i++)$('seqSlot').add(new Option(String(i).padStart(2,'0'),i));
+ $('seqSave').onclick=()=>{
+  try{
+   const k=key+$('seqSlot').value;
+   if(localStorage.getItem(k)&&!questionUI('Sostituire la sequenza locale?'))return;
+   localStorage.setItem(k,JSON.stringify({steps,bpm:number($('bpm').value,40,240),division:$('division').value,length:len(),swing:Number($('swing').value)}));
+   tell('seqMsg','Sequenza salvata nel browser.');
+  }catch{tell('seqMsg','Salvataggio locale non disponibile in questa finestra.')}
+ };
+ $('seqLoad').onclick=()=>{
+  try{
+   const data=JSON.parse(localStorage.getItem(key+$('seqSlot').value));
+   if(!data){tell('seqMsg','La memoria è vuota.');return}
+   const ok=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+   if(!Array.isArray(data.steps)||data.steps.length!==32||!data.steps.every(s=>typeof s.on==='boolean'&&ok(s.note,0,127)&&ok(s.vel,1,127)&&ok(s.gate,1,100)&&ok(s.rat,1,4))||![8,16,32].includes(data.length)||!ok(data.bpm,40,240)||!ok(data.swing,50,75)||!['1/4','1/8','1/16','1/32'].includes(data.division))throw Error();
+   steps=data.steps;for(const id of ['bpm','division','length','swing'])$(id).value=data[id];$('swing').oninput();page=0;render();tell('seqMsg','Sequenza richiamata.');
+  }catch{tell('seqMsg','Memoria non disponibile o non valida.')}
+ };
+ $('seqClear').onclick=()=>{if(questionUI('Svuotare tutti i 32 passi nell’editor?')){steps.forEach(s=>s.on=false);render();tell('seqMsg','Passi disattivati.')}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(run||rec>=0))stop()});
+ window.addEventListener('pagehide',()=>{if(run||rec>=0)stop()});
+ function ports(){if((run&&(run.out!==currentOutput()||run.ch!==channel()))||(rec>=0&&!listener))stop();else status()}
+ render();status();return {stop,ports,record,render};
+})();
+
 </script>
 <script>
 (()=>{
@@ -403,8 +842,9 @@ async function inspect(bytes,name){
  return {hash,name,bytes,frames,...record};
 }
 let file=null,io=null,verified=null,busy=false,locked=false,writing=false,active=null,fatal='',rejectNow=null;
-const show=(id,msg,state='')=>{const el=$(id);el.textContent=msg;el.classList.toggle('warn',state==='warn');el.classList.toggle('ok',state==='ok')};
-const log=msg=>{const t=$('trace');t.textContent+=new Date().toLocaleTimeString('it-IT')+'  '+msg+'\n';t.scrollTop=t.scrollHeight};
+const show=(id,msg,state='')=>{const el=$(id);paint(el,msg);el.classList.toggle('warn',state==='warn');el.classList.toggle('ok',state==='ok')};
+let rawLog='';
+const log=msg=>{const t=$('trace');rawLog=(rawLog+new Date().toLocaleTimeString('it-IT')+'  '+msg+'\n').slice(-20000);paint(t,rawLog);t.scrollTop=t.scrollHeight};
 const phase=(msg,cls)=>show('phase',msg,cls);
 function outcome(msg,cls='warn'){$('outcome').hidden=false;show('outcome',msg,cls)}
 function role(port){
@@ -437,7 +877,7 @@ function ui(){
  const trusted=!file||file.reference||$('trust').checked;
  for(const id of ['pick','midi','vsb'])$(id).disabled=freeze;
  for(const id of ['rx','tx'])$(id).disabled=freeze||!io||!$(id).value;
- $('synthTab').disabled=busy||writing;
+ $('seqTab').disabled=$('synthTab').disabled=busy||writing;
  $('fwTab').disabled=busy;
  $('check').disabled=freeze||!pair();
  $('agree').disabled=!ok||!trusted;
@@ -448,7 +888,7 @@ function ui(){
   show('dest',file?file.label:'Nessun file');
   show('route',file?route:'',warn?'warn':'ok');
   show('target',still(verified)?'Il synth comunica solo 1.03. Se conosci la revisione installata, selezionala qui sopra. Il confronto usa la tua dichiarazione.':'Verifica USB per indicare la revisione installata. Il synth comunica solo 1.03.');
-  $('install').textContent=action;
+  paint($('install'),action);
  }
 }
 function refreshPorts(){
@@ -456,7 +896,7 @@ function refreshPorts(){
  reset();
  for(const id of ['rx','tx']){
   const list=available(id==='rx'),sel=$(id);
-  sel.replaceChildren(new Option(list.length>1?'Più dispositivi':list.length?'Seleziona…':'Porta assente',''));
+  const opt=new Option('','');paint(opt,list.length>1?'Più dispositivi':list.length?'Seleziona…':'Porta assente');sel.replaceChildren(opt);
   for(const port of list)sel.add(new Option(role(port)+' · '+port.name,port.id));
   if(list.length===1)sel.value=list[0].id;
  }
@@ -480,7 +920,7 @@ $('midi').onclick=async()=>{
   ensure(window.isSecureContext&&navigator.requestMIDIAccess,'Usa Chrome o Edge su computer in un contesto sicuro.');
   const result=await navigator.requestMIDIAccess({sysex:true});
   ensure(result.sysexEnabled,'Accesso SysEx negato.');
-  io=result;io.onstatechange=changed;$('midi').textContent='Aggiorna porte';
+  io=result;io.onstatechange=changed;paint($('midi'),'Aggiorna porte');
  }catch(e){show('usb','MIDI non disponibile. Consenti SysEx in Chrome. '+e.message,'warn')}
  finally{busy=false;if(io)refreshPorts();else ui()}
 };
@@ -606,7 +1046,7 @@ $('install').onclick=async()=>{
  if(busy||locked||!file||!still(verified)||Number.isNaN(current())||(!file.reference&&!$('trust').checked)||!$('agree').checked||$('firmware').hidden)return;
  const p=verified,job=file;
  const question=plan()[1]+' '+plan()[0]+(current()===null?'\nLa revisione installata è sconosciuta.':'\nRevisione installata indicata manualmente.')+'\n\nInstallare '+job.label+' su NTS-1 mkII?\n\n'+job.name+'\nSHA-256 '+job.hash+'\n\nKNOB · '+p.rx.name+'\nSOUND · '+p.tx.name+'\n\nQuesta operazione riscrive il firmware anche se la versione è già 1.03. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino non è garantito. Confermi?';
- if(!confirm(question)){ $('agree').checked=false;ui();return }
+ if(!window.confirm(question.split('\n').map((line,i)=>i===4||line.startsWith('KNOB ·')||line.startsWith('SOUND ·')?line:tr(line)).join('\n'))){ $('agree').checked=false;ui();return }
  log('Confronto manuale · '+plan()[0]);busy=true;clearApproval();ui();phase('RICONTROLLO');$('outcome').hidden=true;
  let wake=null;
  async function transaction(){
@@ -648,11 +1088,11 @@ window.usbLab={leave(fw){
   io.onstatechange=null;
   const p=pair();if(p){p.rx.close().catch(()=>{});p.tx.close().catch(()=>{})}
   io=null;reset();
-  if(!locked){refreshPorts();$('midi').textContent='Abilita MIDI';show('usb','Abilita MIDI e verifica le porte.')}
+  if(!locked){refreshPorts();paint($('midi'),'Abilita MIDI');show('usb','Abilita MIDI e verifica le porte.')}
  }
  return true;
 }};
-ui();tab(true);
+ui();tab(false);
 
 })();
 </script>
