@@ -32,7 +32,14 @@ with sync_playwright() as pw:
     status=p.locator('#deviceStatus')
     assert p.locator('#detect5').count()==0
     p.click("#probe54");expect(status).to_contain_text("P01–P32")
-    p.click('#seqTab');p.click('#write5')
+    p.click('#seqTab')
+    assert p.locator('#grid .cell').count()==8
+    assert not p.locator('#play,#stop,#capture,#bpm,#division,#length,#seqSlot,#pages,[data-key=rat]').count()
+    p.locator('.cell button').first.click()
+    p.locator('[data-key=note]').first.select_option('67')
+    p.locator('[data-key=vel]').first.fill('108')
+    p.locator('[data-key=gate]').first.fill('83')
+    p.click('#write5')
     expect(status).to_contain_text('Apri ARP2')
     for _ in range(2):
         b.key(6,1);b.key(6,0)
@@ -41,6 +48,8 @@ with sync_playwright() as pw:
     p.click('#seqClear');p.click('#read5')
     expect(status).to_contain_text('8 passi letti')
     assert p.locator('.cell button').first.get_attribute('aria-pressed')=='true'
+    for field,v in [('note','67'),('vel','108'),('gate','83')]:
+        expect(p.locator('[data-key='+field+']').first).to_have_value(v)
     p.select_option('#language','en');p.click('#synthTab')
     p.select_option('#sw5','64');p.select_option('#rat5',index=2)
     p.click('#rhythm5');expect(status).to_contain_text('ARP2 · OK')
