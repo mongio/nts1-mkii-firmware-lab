@@ -79,12 +79,23 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 #seq .cell select,#seq .cell input[type=number]{min-height:32px}#seq .cell button{min-height:32px}
 #language{margin-left:auto}nav{margin-left:4px}#seqTab{min-width:80px}
 @media(max-width:780px){nav{margin-left:0;order:3}#language{font-size:13px}#seq>.box{padding:12px}}
+#library::backdrop{background:#000b}
+#banks{max-height:max(230px,calc(92vh - 315px));overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+#banks section{padding:5px;border:1px solid #47515c;border-radius:10px;min-width:0}
+#banks section.active{border-color:#61dbbb}
+#banks button{display:flex;align-items:center;width:100%;margin:2px 0;gap:8px;min-height:27px;padding:4px 8px;text-align:left;background:#242d36;color:#edf4fb;border:1px solid transparent;font-size:13px}
+#banks button:first-child{position:sticky;top:0;z-index:1;justify-content:space-between;font-size:14px;padding-block:9px}
+#banks button[aria-pressed=true],#banks button:hover{border-color:#61dbbb;background:#153e39;color:#b1ffe7}
+#banks span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banks small,#banks .free{color:#9baeba}#banks .err,#libWarning{color:#ffca88}
+#library p{margin:8px 0}#library .row{margin-top:9px}
+@media(max-width:740px){#banks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main>
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.6</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v5.6.1</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
 <nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
@@ -99,7 +110,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 </div>
 <p id="msg" role="status">Modalità locale. Trascina le manopole in verticale o usa i tasti freccia. Nessun dato inviato.</p>
 </div>
-<div class="box row"><button id="detect5">Identifica firmware</button><button id="probe54">Preset · Guida e verifica</button><output role="status" id="deviceStatus">KNOB → IN · SOUND → OUT</output></div>
+<div class="box row"><button id="probe54">Preset · Guida e verifica</button><output role="status" id="deviceStatus">KNOB → IN · SOUND → OUT</output></div>
 <section id="seq" hidden>
 <div class="box intro">
  <div class="row spread"><h2>Sequencer MIDI</h2><span class="tag">CLOCK LOCALE</span></div>
@@ -158,7 +169,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 </div>
 <div class="box"><h3>MTXT-1 · ID</h3>
 <p>Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.03.</p>
-<div class="row"><label>CH<select id="normalCh"></select></label><button id="normalRead">Abilita MIDI e rileva</button><output id="normalID" role="status">—</output></div></div>
+<div class="row"><label>CH<select id="normalCh"></select></label><button id="normalRead">Abilita MIDI e rileva</button><output id="normalID" role="status">Sconosciuta</output></div></div>
 <div class="pairfw">
  <div class="box">
   <h3><span class="step">01</span> Scegli il firmware</h3>
@@ -183,10 +194,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
  <div class="row spread"><h3><span class="step">03</span> Conferma e installa</h3><span class="tag" id="phase">IN ATTESA</span></div>
  <div class="compare">
 <div><small>REVISIONE INSTALLATA</small>
-<label><select aria-label="Revisione installata dichiarata" id="current" autocomplete="off"><option value="">Sconosciuta</option>
-<option value="0">000 · Korg originale 1.03</option><option value="30">030 · Rev. 3</option><option value="40">040 · Rev. 4</option>
-<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="56">056 · MTXT-1 v5.6</option><option value="55">055 · MTXT-1 DIAG</option><option value="54">054 · MTXT-1 DIAG</option><option value="53">053 · MTXT-1 v5.3</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
-<input id="number" hidden type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ID progressivo" aria-label="Altro ID installato"></div>
+<p id="current">Sconosciuta</p></div>
 <div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
 <p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
  <label id="trustRow" hidden><input type="checkbox" id="trust" autocomplete="off"> Questa build ha un identificativo interno, senza firma d’origine. Ho confrontato la sua impronta SHA-256 con quella pubblicata da una fonte attendibile.</label>
@@ -251,12 +259,9 @@ const dictionary=new Map(Object.entries({
  "Conferma e installa": "Confirm and install",
  "IN ATTESA": "WAITING",
  "REVISIONE INSTALLATA": "INSTALLED REVISION",
- "Revisione installata dichiarata": "User-reported installed revision",
  "Sconosciuta": "Unknown",
+ "La lettura in modalità update non identifica la revisione MTXT.":"Update mode cannot identify the MTXT revision.",
  "000 · Korg originale 1.03": "000 · Original Korg 1.03",
- "Altro ID da 044 in poi…": "Other ID, 044 or higher…",
- "ID progressivo": "Revision ID",
- "Altro ID installato": "Other installed ID",
  "DESTINAZIONE · LETTA DAL VSB": "TARGET · READ FROM VSB",
  "Nessun file": "No file",
  "Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.": "Choose a VSB and check the connection first. Version 1.03 is shared by several revisions and cannot identify the installed build.",
@@ -305,7 +310,6 @@ const dictionary=new Map(Object.entries({
  "Intestazione o settori protetti diversi dalla base Korg 1.03.": "Header or protected sectors differ from Korg 1.03.",
  "Impronta interna non valida.": "Invalid internal hash.",
  "Apri un VSB": "Open a VSB",
- "Indica un ID da 044 a 999999 oppure scegli Sconosciuta.": "Enter an ID from 044 to 999999 or choose Unknown.",
  "ID non valido": "Invalid ID",
  "Ripristino Korg ·": "Restore Korg ·",
  "· Rischio di perdita delle funzioni aggiunte.": "· Added features may be lost.",
@@ -326,8 +330,6 @@ const dictionary=new Map(Object.entries({
  "Checksum VSB non valido.": "Invalid VSB checksum.",
  "PRONTO PER LA CONFERMA": "READY TO CONFIRM",
  "VERIFICA IMPRONTA": "CHECK HASH",
- "Il synth comunica solo 1.03. Se conosci la revisione installata, selezionala qui sopra. Il confronto usa la tua dichiarazione.": "The synth only reports 1.03. Select the installed revision above if you know it. The comparison uses your selection.",
- "Verifica USB per indicare la revisione installata. Il synth comunica solo 1.03.": "Run Check USB to specify the installed revision. The synth only reports 1.03.",
  "Più dispositivi": "Multiple devices",
  "Seleziona…": "Select…",
  "Porta assente": "Port missing",
@@ -436,7 +438,7 @@ const dictionary=new Map(Object.entries({
  "inizializzazione": "initialization",
  "Editor e installer USB": "USB editor and installer"
 }));
-for(const [k,v] of Object.entries({"Preset · Guida e verifica":"Presets · Guide and check","Identifica firmware": "Identify firmware", "Leggi dal synth": "Read from synth", "Scrivi 8 passi": "Write 8 steps", "Invia ad ARP2": "Send to ARP2", "Seleziona KNOB e SOUND.": "Select KNOB and SOUND.", "Porte cambiate. Operazione interrotta.": "Ports changed. Operation stopped.", "Nessuna risposta MTXT-1. Verifica modalit\u00e0 normale, canale e MIDI RX.": "No MTXT-1 reply. Check normal mode, channel and MIDI RX.", "Rilettura diversa dal valore inviato.": "Readback mismatch.", "Identificazione in corso\u2026": "Identifying\u2026", "Revisione non riconosciuta.": "Unknown revision.", "Apri ARP2 con doppio clic su ARP.": "Double-click ARP to enter ARP2.", "Sostituire gli 8 passi sul synth con la pagina visibile?": "Replace the 8 steps on the synth with the visible page?", "Scrittura e verifica\u2026": "Writing and verifying\u2026", "8 passi verificati in RAM. Salva anche una copia locale.": "8 steps verified in RAM. Save a local copy too.", "Parametri ARP verificati.": "ARP settings verified.", "Sostituire la pagina visibile con gli 8 passi del synth?": "Replace the visible page with the 8 steps on the synth?", "Valori non supportati. Pagina invariata.": "Unsupported values. Page unchanged.", "8 passi letti dal synth.": "8 steps read from synth.", "Trasferimento incompleto. Rileggi prima di riprovare.": "Incomplete transfer. Read back before retrying.", "Ferma SEQ sul synth. Scambia la pagina visibile di 8 passi con la RAM interna. Per scrivere apri ARP2 con doppio clic su ARP. BPM, swing e ratchet per passo restano nel browser. Salva una copia locale prima di spegnere.": "Stop SEQ on the synth. Exchange the visible 8 steps with internal RAM. Double-click ARP to enter ARP2 before writing. BPM, swing and per-step ratchets stay in the browser. Save a local copy before powering off."}))dictionary.set(k,v);
+for(const [k,v] of Object.entries({"Preset · Guida e verifica":"Presets · Guide and check","Leggi dal synth": "Read from synth", "Scrivi 8 passi": "Write 8 steps", "Invia ad ARP2": "Send to ARP2", "Seleziona KNOB e SOUND.": "Select KNOB and SOUND.", "Porte cambiate. Operazione interrotta.": "Ports changed. Operation stopped.", "Nessuna risposta MTXT-1. Verifica modalit\u00e0 normale, canale e MIDI RX.": "No MTXT-1 reply. Check normal mode, channel and MIDI RX.", "Rilettura diversa dal valore inviato.": "Readback mismatch.", "Identificazione in corso\u2026": "Identifying\u2026", "Revisione non riconosciuta.": "Unknown revision.", "Apri ARP2 con doppio clic su ARP.": "Double-click ARP to enter ARP2.", "Sostituire gli 8 passi sul synth con la pagina visibile?": "Replace the 8 steps on the synth with the visible page?", "Scrittura e verifica\u2026": "Writing and verifying\u2026", "8 passi verificati in RAM. Salva anche una copia locale.": "8 steps verified in RAM. Save a local copy too.", "Parametri ARP verificati.": "ARP settings verified.", "Sostituire la pagina visibile con gli 8 passi del synth?": "Replace the visible page with the 8 steps on the synth?", "Valori non supportati. Pagina invariata.": "Unsupported values. Page unchanged.", "8 passi letti dal synth.": "8 steps read from synth.", "Trasferimento incompleto. Rileggi prima di riprovare.": "Incomplete transfer. Read back before retrying.", "Ferma SEQ sul synth. Scambia la pagina visibile di 8 passi con la RAM interna. Per scrivere apri ARP2 con doppio clic su ARP. BPM, swing e ratchet per passo restano nel browser. Salva una copia locale prima di spegnere.": "Stop SEQ on the synth. Exchange the visible 8 steps with internal RAM. Double-click ARP to enter ARP2 before writing. BPM, swing and per-step ratchets stay in the browser. Save a local copy before powering off."}))dictionary.set(k,v);
 dictionary.set('Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.03.', 'Before restarting with OSC, power on normally and enable MIDI here. Automatic detection uses KNOB and SOUND on the selected channel. Update mode only reports Korg 1.03.');
 dictionary.set('Abilita MIDI e rileva','Enable MIDI and detect');
 dictionary.set('ID non rilevato. Verifica accensione normale, canale e MIDI RX.','No ID. Check normal mode, channel and MIDI RX.');
@@ -495,7 +497,7 @@ const controls=new Map(),values={},prefix='nts1.mkii.cc.rev4.';
 let access=null,listener=null,enabled=false;
 function tab(fw,isSeq=false){
  if(window.usbLab && !window.usbLab.leave(fw))return;
- if(fw){seq.stop();$('normalCh').value=$('channel').value;if(window.mtxtDetected)paint($('normalID'),'MTXT-1 · ID 0'+window.mtxtDetected)}
+ if(fw){seq.stop();$('normalCh').value=$('channel').value}
  $('msg').hidden=isSeq&&enabled;
  $('sound').hidden=fw||isSeq;$('seq').hidden=fw||!isSeq;
  $('synth').hidden=fw;$('firmware').hidden=!fw;
@@ -771,9 +773,8 @@ for(const n of [5,6]){
 setInterval(async()=>{
  const n=$('seq').hidden?5:6, toggle=$('live'+n);
  if(!toggle.checked||busy5||run||rec>=0||document.hidden||$('synth').hidden||$('library').open)return;
- if(!listener||!currentOutput()||![52,53,54,55,56].includes(window.mtxtDetected)){toggle.checked=false;return}
+ if(!listener||!currentOutput()){toggle.checked=false;return}
  await transfer5('live'+n);
- if(![52,53,54,55,56].includes(window.mtxtDetected))toggle.checked=false;
 },900);
 function rx5(data){
  const p=pending5;
@@ -806,7 +807,7 @@ async function transfer5(action){
  const auto=action.startsWith('live');
  const target=page*8;
  busy5=true;
- const locked=['libTab','connect','portIn','portOut','channel','fwTab','seqTab','synthTab','seq','sound','detect5','probe54'];
+ const locked=['libTab','connect','portIn','portOut','channel','fwTab','seqTab','synthTab','seq','sound','probe54'];
  if(!auto)locked.forEach(id=>$(id).inert=true);
  try{
   if(auto){
@@ -816,15 +817,13 @@ async function transfer5(action){
    $('pat'+k).selectedIndex=m;$('pat'+k).onchange();$('sw'+k).value=s+50;
    if(m===5)$('prob'+k).value=v;else $('rat'+k).selectedIndex=v;return;
   }
-  stop();window.mtxtDetected=false;say('Identificazione in corso…');
-  const rev=await get(77);if(![50,51,52,53,54,55,56].includes(rev))throw Error('Revisione non riconosciuta.');
-  window.mtxtDetected=rev;
-  say('MTXT-1 v5.'+(rev-50)+' · ID 0'+rev);
-  if(rev===55)say('MTXT-1 DIAG · ID 055');
-  if(action==='detect')return;
+  stop();
+  // Capability check for device transfers only. Never sets the installed ID.
+  const rev=await get(77);
+  if(![50,51,52,53,54,55,56].includes(rev))throw Error('Revisione non riconosciuta.');
   if(action==='probe'){
    const it=language==='it';
-   if(rev===56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. Stop ARP and SEQ.");return}
+   if(rev>=56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. Stop ARP and SEQ.");return}
    if(rev!==55)throw Error(it?'Serve il firmware diagnostico 055.':'Requires diagnostic firmware 055.');
    if(!window.confirm(it?'Ferma ARP e SEQ sul synth. Non usare Librarian durante la lettura. Avviare?':'Stop ARP and SEQ on the synth. Do not use Librarian during the scan. Start?'))return;
    const used=[];
@@ -890,7 +889,7 @@ async function transfer5(action){
  }catch(e){if(auto)$('live'+action.slice(-1)).checked=false;say(tr(e.message)+(changed?' · '+tr('Trasferimento incompleto. Rileggi prima di riprovare.') :''))}
  finally{busy5=false;locked.forEach(id=>$(id).inert=false)}
 }
-for(const [id,action] of Object.entries({probe54:'probe',detect5:'detect',read5:'read',write5:'write',rhythm5:'push5',rhythm6:'push6',pull5:'pull5',pull6:'pull6'}))$(id).onclick=()=>transfer5(action);
+for(const [id,action] of Object.entries({probe54:'probe',read5:'read',write5:'write',rhythm5:'push5',rhythm6:'push6',pull5:'pull5',pull6:'pull6'}))$(id).onclick=()=>transfer5(action);
  render();status();return {stop,ports,record,render,rx5};
 })();
 
@@ -925,20 +924,16 @@ async function revision(bytes,hash){
  ensure(await digest(normalized)===hex(bytes.slice(start+30,start+62)).replaceAll(' ',''),'Impronta interna non valida.');
  return {id,label:'Firmware Lab · ID '+fmt(id),reference:false};
 }
-function current(){
- const v=$('current').value;
- if(v==='')return null;
- if(v==='custom'){
-  const n=$('number').value;
-  return /^[0-9]{1,6}$/.test(n)&&Number(n)>=44?Number(n):NaN;
- }
- return Number(v);
+let installed=null;
+function current(){return installed}
+function setInstalled(id){
+ installed=id;clearApproval();
+ paint($('current'),id===null?'Sconosciuta':title5(id));
 }
 function plan(){
  const from=current();
  if(!file)return ['Apri un VSB','Installa firmware…',false];
  const to=file.id;
- if(Number.isNaN(from))return ['Indica un ID da 044 a 999999 oppure scegli Sconosciuta.','ID non valido',true];
  const route=(from===null?'Sconosciuta':fmt(from))+' → '+fmt(to);
  if(to===0&&from!==0)return ['Ripristino Korg · '+route+' · Rischio di perdita delle funzioni aggiunte.','Forza ripristino Korg…',true];
  if(from===null)return ['Revisione non determinata · '+route+'. Potrebbe essere una versione precedente o identica.','Forza installazione…',true];
@@ -1015,7 +1010,7 @@ const title5=id=>id===55?"MTXT-1 DIAG · ID 055":id===54?"MTXT-1 DIAG · ID 054"
 for(let n=1;n<=16;n++)$('normalCh').add(new Option(n,n));
 $('normalRead').onclick=async()=>{
  if(busy||locked)return;
- window.mtxtDetected=false;reset();
+ setInstalled(null);reset();
  if(!io)await $('midi').onclick();
  if(busy||locked)return;
  const p=pair();
@@ -1037,7 +1032,7 @@ $('normalRead').onclick=async()=>{
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
   if(![50,51,52,53,54,55,56].includes(id)||!still(p))throw Error();
-  window.mtxtDetected=id;$('current').value=String(id);paint($('normalID'),title5(id));
+  setInstalled(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}
 };
@@ -1050,13 +1045,10 @@ function still(p){
  const now=pair();return !!p&&now?.rx===p.rx&&now?.tx===p.tx;
 }
 function clearApproval(){$('agree').checked=false;$('trust').checked=false}
-function reset(){verified=null;clearApproval();$('current').value='';$('number').value=''}
-$('current').onchange=$('number').oninput=()=>{clearApproval();ui()};
+function reset(){verified=null;clearApproval()}
 $('trust').onchange=()=>{$('agree').checked=false;ui()};
 function ui(){
  const freeze=busy||locked,ok=!!file&&still(verified)&&!freeze&&!Number.isNaN(current());
- $('number').hidden=$('current').value!=='custom';
- $('current').disabled=$('number').disabled=freeze||!still(verified);
  $('trustRow').hidden=!file||file.reference;$('trust').disabled=!ok;
  const trusted=!file||file.reference||$('trust').checked;
  for(const id of ['pick','midi','vsb','normalRead','normalCh'])$(id).disabled=freeze;
@@ -1071,7 +1063,7 @@ function ui(){
   const [route,action,warn]=plan();
   show('dest',file?file.label:'Nessun file');
   show('route',file?route:'',warn?'warn':'ok');
-  show('target',still(verified)?'Il synth comunica solo 1.03. Se conosci la revisione installata, selezionala qui sopra. Il confronto usa la tua dichiarazione.':'Verifica USB per indicare la revisione installata. Il synth comunica solo 1.03.');
+  show('target',tr('La lettura in modalità update non identifica la revisione MTXT.'));
   paint($('install'),action);
  }
 }
@@ -1187,8 +1179,7 @@ $('check').onclick=async()=>{
  reset();busy=true;ui();phase('VERIFICA USB');show('usb','Lettura del modello, della versione e dei parametri…');
  try{
   await connectPair(p);await identify(p);verified=p;
-  if(window.mtxtDetected && window.confirm(title5(window.mtxtDetected)+' — '+(document.documentElement.lang==='it'?'Confermi che è lo stesso synth identificato in modalità MIDI?':'Confirm this is the same synth identified in MIDI mode?')))$('current').value=String(window.mtxtDetected);
-  window.mtxtDetected=false;
+  if(installed!==null&&!window.confirm(title5(installed)+' — '+(document.documentElement.lang==='it'?'È lo stesso synth verificato in accensione normale?':'Same synth as in normal mode?'))){setInstalled(null);paint($('normalID'),'Sconosciuta')}
   show('usb','NTS-1 mkII · 1.03 · 16.384 byte max · flag 0x02. Verifica USB riuscita.','ok');
  }catch(e){log(e.message);show('usb',e.message,'warn');$('history').open=true}
  finally{release();busy=false;ui()}
@@ -1243,7 +1234,7 @@ $('install').onclick=async()=>{
    ensure(clean.hash===job.hash,'Il file è cambiato.');
    await connectPair(p);await identify(p);
    ensure(!document.hidden,'Riporta la scheda in primo piano e ripeti la verifica.');
-   locked=writing=true;
+   locked=writing=true;setInstalled(null);paint($('normalID'),'Sconosciuta');
    outcome('Operazione in corso. Non scollegare né spegnere il synth.');
    await upload(p,clean);
    writing=false;
@@ -1282,23 +1273,24 @@ ui();tab(false);
 
 })();
 </script>
-<dialog id="library" style="width:min(740px,94vw);background:#161b21;color:white;border:1px solid #57636a;border-radius:16px">
+<dialog id="library" style="width:min(1090px,96vw);max-height:92vh;overflow:auto;background:#161b21;color:white;border:1px solid #57636a;border-radius:16px">
 <div class="row spread"><h2>MTXT-1 · Librarian</h2><button id="leaveLib">×</button></div>
 <p id="libHelp"></p>
-<div class="row"><input type="file" id="unitFile" accept=".nts1mkiiunit"><button id="scanUnits">Scan</button></div>
-<p id="unitName"></p>
-<div class="row"><select id="bank"><option value="4">OSC</option><option value="1">MOD</option><option value="2">DELAY</option><option value="3">REVERB</option></select>
-<select id="slot" style="min-width:170px"></select><button id="putUnit" disabled class="primary">Send</button></div>
-<p id="libMsg" role="status"></p></dialog>
+<div class="row"><button id="scanUnits" class="primary">Retrieve</button>
+<label>CH <select id="libCh"></select></label><span id="libPorts"></span></div>
+<p id="libMsg" role="status"></p><div id="banks"></div>
+<div class="row"><input type="file" id="unitFile" accept=".nts1mkiiunit"><strong id="unitName"></strong></div>
+<div class="row"><span id="destination"></span><button id="putUnit" disabled class="primary">Send</button></div>
+<small id="libWarning"></small></dialog>
 <script>
 (()=>{
  const L=(it,en)=>document.documentElement.lang==='en'?en:it;
- const dlg=$('library'),msg=$('libMsg'),bank=$('bank'),slot=$('slot');
+ const dlg=$('library'),msg=$('libMsg');
  const fail=()=>{throw Error(L('Dati non validi o risposta inattesa','Invalid data or unexpected response'))};
  const require=x=>{if(!x)fail()};
- let unit=null,scan=null,busy=false;
+ let unit=null,busy=false;
  dlg.onclose=()=>{if(!enabled&&dlg.ports)for(const p of dlg.ports)p.close().catch(()=>{})};
- const prefix=[240,66,48,0,1,115], count=[0,16,8,8,16];
+ const count=[0,16,8,8,16];
  const text=b=>new TextDecoder().decode(b).split('\0')[0];
  const u32=(b,i)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(i,true);
  function meta(b,file=false){
@@ -1316,10 +1308,11 @@ ui();tab(false);
      found=b.subarray(off,off+u32(b,a+20));
     }
    }
-   require(found);b=found;
+   require(found&&found.length>=56);b=found;
   }
   const m=b[4],size=u32(b,0);
-  require(b[5]===5&&count[m]&&size>=56&&size%4===0&&size<=b.length&&56+32*u32(b,52)<=size);
+  if(file)require(u32(b,8)>>>16===2);
+  require(u32(b,4)===1280+m&&count[m]&&u32(b,52)<=11&&size>=56&&size%4===0&&size<=b.length&&56+32*u32(b,52)<=size);
   const name=text(b.subarray(24,44));
   require(name.length);
   return {m,name,id:[12,16,20].map(i=>u32(b,i)).join('/')};
@@ -1346,94 +1339,162 @@ ui();tab(false);
   const data=new Uint8Array(b.length+8),dv=new DataView(data.buffer);
   dv.setUint32(0,b.length,true);dv.setUint32(4,~c,true);data.set(b,8);return data;
  }
- function update(){
-  $('putUnit').disabled=busy||!unit||!scan||unit.m!==+bank.value||slot.value===''||scan.rows[+slot.value]!==null;
+ const names=['','MOD','DELAY','REVERB','OSC'],order=[4,1,2,3],caps=[0,16384,24576,24576,49152];
+ const ch=$('libCh'),grid=$('banks'),rows={},buttons={},heads={};
+ for(let i=1;i<=16;i++)ch.add(new Option(i,i));
+ let bank=4,slot=-1,session=null;
+ const num=i=>String(i+1).padStart(2,'0');
+ function reset(){
+  session=null;slot=-1;
+  for(const m of order)rows[m]=Array(count[m]).fill(undefined);
+  render()
  }
- function reset(){scan=null;slot.replaceChildren();update()}
+ function choose(m,i){
+  if(busy)return;
+  bank=m;slot=i;render()
+ }
+ for(const m of order){
+  const column=document.createElement('section'),h=document.createElement('button');
+  h.onclick=()=>choose(m,-1);column.append(h);heads[m]=h;buttons[m]=[];
+  for(let i=0;i<count[m];i++){
+   const el=document.createElement('button');
+   el.innerHTML='<small>'+num(i)+'</small><span></span>';
+   el.onclick=()=>choose(m,i);buttons[m].push(el);column.append(el)
+  }
+  grid.append(column)
+ }
+ function render(){
+  for(const m of order){
+   const h=heads[m],r=rows[m];
+   h.parentNode.classList.toggle('active',bank===m);
+   h.setAttribute('aria-pressed',String(bank===m));
+   h.textContent=names[m]+' · '+(r.includes(undefined)?'—':r.filter(x=>x?.id).length)+' / '+count[m];
+   buttons[m].forEach((el,i)=>{
+    const x=r[i],name=x===undefined?'—':x===null?L('Libero','Free'):x.error?L('Errore','Error'):x.name;
+    el.lastChild.textContent=name;el.title=x?.error||name;
+    el.className=x===null?'free':x?.error?'err':'';
+    el.setAttribute('aria-pressed',String(bank===m&&slot===i));
+    el.setAttribute('aria-label',names[m]+' '+num(i)+' '+name)
+   })
+  }
+  const old=rows[bank][slot],mismatch=unit&&unit.m!==bank;
+  $('destination').textContent=names[bank]+(slot<0?'':' '+num(slot));
+  $('putUnit').textContent=old?.id?L('Sostituisci','Replace'):L('Installa','Install');
+  $('putUnit').disabled=busy||!unit||mismatch||!session||slot<0||old===undefined||!!old?.error;
+  $('libWarning').textContent=mismatch?L('File incompatibile con ','File incompatible with ')+names[bank]:
+    old?.error?old.error:old?.id?L('La sostituzione modifica il suono dei preset che usano questo slot.','Replacing this unit changes presets that use this slot.'):'';
+ }
  function lock(on){
-  busy=on;for(const el of dlg.querySelectorAll('button,select,input'))el.disabled=on;update();
+  busy=on;for(const el of dlg.querySelectorAll('button,select,input'))el.disabled=on;render()
  }
  $('libTab').onclick=()=>{
-  seq.stop();reset();msg.textContent='';
-  $('libHelp').textContent=L('Accendi normalmente il mkII. Apri una unità attendibile, scansiona il banco e scegli uno slot libero. Non scollegare durante l’invio.','Power on the mkII normally. Open a trusted unit, scan its bank and choose a free slot. Keep connected while sending.');
-  dlg.showModal()
+  seq.stop();ch.value=$('channel').value;msg.textContent='';$('libPorts').textContent='';
+  $('libHelp').textContent=L('Accendi normalmente il mkII. Retrieve legge tutti i 48 slot tramite KNOB e SOUND. Seleziona uno slot e apri un file .nts1mkiiunit.','Start the mkII normally. Retrieve reads all 48 slots over KNOB and SOUND. Select a slot and open a .nts1mkiiunit file.');
+  reset();dlg.showModal()
  };
  dlg.oncancel=e=>{if(busy)e.preventDefault()};
  $('leaveLib').onclick=()=>dlg.close();
- bank.onchange=reset;slot.onchange=update;
+ ch.onchange=()=>{reset();msg.textContent=''};
  $('unitFile').onchange=async e=>{
-  unit=null;reset();$('unitName').textContent='';msg.textContent='';
+  unit=null;$('unitName').textContent='';msg.textContent='';render();
   const f=e.target.files[0];if(!f)return;
   lock(true);
   try{
-   require(/\.nts1mkiiunit$/i.test(f.name)&&f.size<=131072);
-   const bytes=new Uint8Array(await f.arrayBuffer()),h=meta(bytes,true);
-   require(bytes.length>u32(bytes,0)||u32(bytes,0)===0x464c457f);
-   bank.value=h.m;unit={...h,bytes};
-   $('unitName').textContent=h.name+' · '+h.id+' · '+bytes.length+' B';
-  }catch{msg.textContent=L('File mkII non valido','Invalid mkII file')}finally{lock(false)}
+   require(/\.nts1mkiiunit$/i.test(f.name)&&f.size<=49152);
+   const bytes=new Uint8Array(await f.arrayBuffer());
+   require(u32(bytes,0)===0x464c457f);
+   const h=meta(bytes,true);
+   require(bytes.length+8<=caps[h.m]-8);
+   unit={...h,bytes};
+   $('unitName').textContent=names[h.m]+' · '+h.name+' · '+bytes.length+' B';
+  }catch{msg.textContent=L('File non valido per mkII o troppo grande','Invalid or oversized mkII file')}finally{lock(false)}
  };
+ const same=(x,y)=>x===null?y===null:!!x?.id&&x.id===y?.id&&x.name===y.name&&x.m===y.m;
  async function work(write){
   if(busy)return;
-  lock(true);
-  const m=+bank.value,s=+slot.value,prior=scan;
-  let sent=false;
+  const m=bank,s=slot,prior=session,old=rows[m][s];
+  if(write&&$('putUnit').disabled)return;
+  if(!write)reset();
+  lock(true);msg.textContent='MIDI SysEx…';
+  let sent=false,reading=null;
   try{
    const io=await navigator.requestMIDIAccess({sysex:true});
+   if(io.sysexEnabled===false)throw Error(L('Autorizza SysEx nel browser','Allow SysEx in the browser'));
    const port=(ports,role)=>{
-    const a=Array.from(ports.values()).filter(p=>p.state==='connected'&&/nts.?1.*mk.?ii/i.test(p.name)&&role.test(p.name));
+    const a=Array.from(ports.values()).filter(p=>p.state==='connected'&&(/nts[ -]?1(?!\d)/i.test(p.name)||/^(knob|sound)$/i.test(p.name))&&role.test(p.name));
     if(a.length!==1)throw Error(L('Serve una sola coppia KNOB / SOUND','One KNOB / SOUND pair required'));
     return a[0]
    };
    const rx=port(io.inputs,/KNOB/i),tx=port(io.outputs,/SOUND/i);
+   const prefix=[240,66,47+Number(ch.value),0,1,115];
+   const sessionKey=JSON.stringify([rx.id,tx.id,ch.value]);
    dlg.ports=[rx,tx];await Promise.all([rx.open(),tx.open()]);
+   $('libPorts').textContent=rx.name+' → '+tx.name;
    function ask(payload,expected){
     return new Promise((ok,no)=>{
      const done=(value,err)=>{clearTimeout(timer);rx.removeEventListener('midimessage',read);err?no(Error(err)):ok(value)};
      const read=({data:d})=>{
       if(!prefix.every((v,i)=>d[i]===v)||d[d.length-1]!==247)return;
       if(d[6]>=36&&d[6]<=47)return done(null,'Korg · 0x'+d[6].toString(16));
-      if(d[6]===expected)done(d.slice(7,-1));
+      if(d[6]!==expected)return;
+      if(expected===73&&(d[7]!==payload[1]||d[8]!==payload[2]))return;
+      done(d.slice(7,-1))
      };
-     const timer=setTimeout(()=>done(null,'Timeout SDK2'),6000);
+     const timer=setTimeout(()=>done(null,'Timeout · CH '+ch.value+' · '+names[payload[1]]+' '+num(payload[2])),expected===73?1800:8000);
      rx.addEventListener('midimessage',read);
-     try{tx.send([...prefix,...payload,247])}catch(e){done(null,e.message)}
+     try{if(rx.state!=='connected'||tx.state!=='connected')fail();tx.send([...prefix,...payload,247])}catch(e){done(null,e.message)}
     })
    }
-   async function readSlot(i){
-    const d=await ask([25,m,i],73);
-    require(d[0]===m&&d[1]===i);
+   async function readSlot(k,i){
+    const d=await ask([25,k,i],73);
     if(d.length===2)return null;
-    try{return meta(unpack(d.slice(3)))}catch{return {name:'•',id:null}}
+    if(d.length<3)fail();
+    for(const offset of [3,2]){
+     try{
+      const data=unpack(d.slice(offset)),h=meta(data);
+      require(h.m===k);return h
+     }catch{}
+    }
+    throw Error(L('Intestazione illeggibile','Unreadable header'))
    }
    if(write){
-    require(prior&&prior.rx===rx.id&&prior.tx===tx.id&&unit?.m===m&&prior.rows[s]===null);
-    if(!confirm(L('Installare','Install')+' '+unit.name+' → '+bank.selectedOptions[0].text+' '+(s+1)+'?'))return;
-    reset();require(await readSlot(s)===null);
-    const raw=wrap(unit.bytes),last=Math.floor(raw.length/3573);
+    require(prior===sessionKey&&unit?.m===m&&s>=0&&s<count[m]&&(old===null||old?.id));
+    const label=names[m]+' '+num(s);
+    if(!confirm((old?L('Sostituire ','Replace ')+old.name+L(' con ',' with '):L('Installare ','Install '))+unit.name+' · '+label+'?')){msg.textContent=L('Annullato','Cancelled');return}
+    reading=[m,s];
+    if(!same(old,await readSlot(m,s)))throw Error(L('Slot cambiato. Ripeti Retrieve.','Slot changed. Run Retrieve again.'));
+    const raw=wrap(unit.bytes),last=Math.ceil(raw.length/3573)-1;
     for(let i=0;i<=last;i++){
      msg.textContent='SDK2 · '+(i+1)+' / '+(last+1);sent=true;
      await ask([74,m,s,i,last,...packet(raw.subarray(i*3573,(i+1)*3573))],35);
     }
-    const check=await readSlot(s);
-    require(check?.id===unit.id&&check.m===m&&check.name===unit.name);
-    msg.textContent=L('Installazione verificata','Installation verified')+' · '+unit.name;
+    const check=await readSlot(m,s);
+    require(same(unit,check));rows[m][s]=check;
+    msg.textContent=L('Installazione verificata','Installation verified')+' · '+label+' · '+unit.name;
    }else{
-    reset();const info=await ask([24,m],72),host=unpack(info.slice(1));
-    require(info[0]===m&&host.length>=4&&u32(host,host.length-4)===count[m]);
-    const rows=[];
-    for(let i=0;i<count[m];i++){
-     msg.textContent='Scan · '+(i+1)+' / '+count[m];
-     const h=await readSlot(i);rows.push(h);
-     const o=new Option((i+1)+' · '+(h?h.name:L('Libero','Free')),i);slot.add(o);
+    let errors=0,free=0,n=0,consecutive=0;
+    for(const k of order)for(let i=0;i<count[k];i++){
+     reading=[k,i];msg.textContent='Retrieve · '+(++n)+' / 48 · '+names[k]+' '+num(i);
+     try{
+      const row=await readSlot(k,i);rows[k][i]=row;if(row===null)free++;consecutive=0
+     }catch(e){
+      rows[k][i]={error:e.message};errors++;
+      if(++consecutive>=3)throw e
+     }
+     render();
+     await new Promise(resolve=>setTimeout(resolve,12))
     }
-    scan={rx:rx.id,tx:tx.id,rows};slot.selectedIndex=rows.indexOf(null);
-    msg.textContent=rows.filter(x=>!x).length+' / '+count[m]+L(' liberi',' free');
+    session=sessionKey;
+    msg.textContent=(48-errors-free)+L(' occupati · ',' used · ')+free+L(' liberi · ',' free · ')+errors+L(' errori',' errors')
    }
-  }catch(e){reset();msg.textContent=(sent?L('Esito non confermato. Scansiona di nuovo. ','Unconfirmed. Scan again. '):'')+e.message}
-  finally{lock(false)}
+  }catch(e){
+   if(reading)rows[reading[0]][reading[1]]={error:e.message};
+   session=null;
+   msg.textContent=(sent?L('Esito non confermato. Ripeti Retrieve. ','Unconfirmed. Run Retrieve again. '):'')+e.message
+  }finally{lock(false)}
  }
  $('scanUnits').onclick=()=>work(false);$('putUnit').onclick=()=>work(true);
+
 })();
 </script>
 </html>

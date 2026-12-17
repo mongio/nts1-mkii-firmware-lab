@@ -29,9 +29,8 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    p.click('#detect5')
     status=p.locator('#deviceStatus')
-    expect(status).to_contain_text('ID 056')
+    assert p.locator('#detect5').count()==0
     p.click("#probe54");expect(status).to_contain_text("P01–P32")
     p.click('#seqTab');p.click('#write5')
     expect(status).to_contain_text('Apri ARP2')
