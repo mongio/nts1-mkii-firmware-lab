@@ -4,7 +4,7 @@
 
 [VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v6.0-rc1.vsb) · [Editor 6.0](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src60) · [Guida](firmware/rev5/MTXT-1-v6.0.md)
 
-PC.r e PC.t tra APO e CAL. TYPE seleziona, B modifica, REVERB annulla, ARP salva sulle due voci PC. Verificato in emulazione, da provare sul synth.
+PC.r e PC.t tra APO e CAL. TYPE seleziona, B modifica, REVERB annulla, ARP salva sulle due voci PC. La build 060 è stata installata, avviata e provata nelle sue funzioni su un NTS-1 mkII fisico. La validazione hardware non è ancora completa.
 
 ## MTXT-1 v5.9 RC1 · ID 059 · Global e Program Change
 
