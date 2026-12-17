@@ -1,8 +1,14 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.8 RC1 · ID 058 · preset MIDI e backup
+
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.8-rc1.vsb) · [Editor 5.8](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src58) · [Guida](firmware/rev5/MTXT-1-v5.8.md)
+
+32 preset via MIDI, esportazione delle unità logue e backup separato o completo. Test in emulazione. Verificare le esportazioni sul synth prima del ripristino. Il ripristino può sovrascrivere gli slot e non annulla le scritture già completate.
+
 ## MTXT-1 v5.7 RC1 · ID 057 · menu preset
 
-[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.7-rc1.vsb) · [Editor 5.7](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src57)
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.7-rc1.vsb) · [Editor 5.7](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/2d850b2103e803d1cce7d4b45d6f72c1ef15d86a/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src57)
 
 Doppio OSC per LP, doppio FILTER per SP. TYPE seleziona lo slot. Il numero resta visibile fino alla conferma o all’annullamento. Un clic su MOD annulla e mostra End. Lo stesso pulsante che ha aperto il menu conferma. Attendere done. Se appare buSY il menu resta aperto sullo stesso numero. Nessun nuovo tentativo automatico. In caso di LoCK, Err o bAd annullare con MOD e interrompere le scritture.
 
