@@ -92,7 +92,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.6.2</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v5.7</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
 <nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
@@ -700,10 +700,10 @@ async function transfer5(action){
   }
   // Capability check for device transfers only. Never sets the installed ID.
   const rev=await get(77);
-  if(![50,51,52,53,54,55,56].includes(rev))throw Error('Revisione non riconosciuta.');
+  if(![50,51,52,53,54,55,56,57].includes(rev))throw Error('Revisione non riconosciuta.');
   if(action==='probe'){
    const it=language==='it';
-   if(rev>=56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. Stop ARP and SEQ.");return}
+   if(rev>=56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. MOD annulla. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. MOD cancels. Stop ARP and SEQ.");return}
    if(rev!==55)throw Error(it?'Serve il firmware diagnostico 055.':'Requires diagnostic firmware 055.');
    if(!window.confirm(it?'Ferma ARP e SEQ sul synth. Non usare Librarian durante la lettura. Avviare?':'Stop ARP and SEQ on the synth. Do not use Librarian during the scan. Start?'))return;
    const used=[];
@@ -911,7 +911,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51,52,53,54,55,56].includes(id)||!still(p))throw Error();
+  if(![50,51,52,53,54,55,56,57].includes(id)||!still(p))throw Error();
   setInstalled(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}

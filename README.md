@@ -1,5 +1,13 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.7 RC1 · ID 057 · menu preset
+
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.7-rc1.vsb) · [Editor 5.7](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src57)
+
+Doppio OSC per LP, doppio FILTER per SP. TYPE seleziona lo slot. Il numero resta visibile fino alla conferma o all’annullamento. Un clic su MOD annulla e mostra End. Lo stesso pulsante che ha aperto il menu conferma. Attendere done. Se appare buSY il menu resta aperto sullo stesso numero. Nessun nuovo tentativo automatico. In caso di LoCK, Err o bAd annullare con MOD e interrompere le scritture.
+
+Stesso formato e routine di memorizzazione della 5.6. Nessun backup automatico. Versione sperimentale provata in emulazione, da verificare sul pannello fisico. Salvare i dati prima dell’aggiornamento. SHA-256 `99f10b64792065388b77295b8711826c0a571fd6171fd51291e938cccbb95ea7`.
+
 ## MTXT-1 v5.6 RC1 · ID 056 · 32 preset interni
 
 [VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.6-rc1.vsb) · [Editor 5.6](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src56)
