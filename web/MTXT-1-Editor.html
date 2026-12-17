@@ -97,7 +97,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.9</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v6.0</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
 <nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="presetTab">Preset</button><button id="globalTab">Global</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
@@ -707,7 +707,7 @@ async function transfer5(action){
   }
   // Capability check for device transfers only. Never sets the installed ID.
   const rev=await get(77);
-  if(![50,51,52,53,54,55,56,57,58,59].includes(rev))throw Error('Revisione non riconosciuta.');
+  if(![50,51,52,53,54,55,56,57,58,59,60].includes(rev))throw Error('Revisione non riconosciuta.');
   if(action==='probe'){
    const it=language==='it';
    if(rev>=56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. MOD annulla. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. MOD cancels. Stop ARP and SEQ.");return}
@@ -893,7 +893,7 @@ function available(input){
  const list=input?io?.inputs:io?.outputs;
  return list?[...list.values()].filter(p=>p.state==='connected'&&role(p)===(input?'KNOB':'SOUND')):[];
 }
-const title5=id=>id===55?"MTXT-1 DIAG · ID 055":id===54?"MTXT-1 DIAG · ID 054":'MTXT-1 v5.'+(id-50)+' · ID 0'+id;
+const title5=id=>id===55?"MTXT-1 DIAG · ID 055":id===54?"MTXT-1 DIAG · ID 054":'MTXT-1 v'+(id/10).toFixed(1)+' · ID 0'+id;
 for(let n=1;n<=16;n++)$('normalCh').add(new Option(n,n));
 $('normalRead').onclick=async()=>{
  if(busy||locked)return;
@@ -918,7 +918,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51,52,53,54,55,56,57,58,59].includes(id)||!still(p))throw Error();
+  if(![50,51,52,53,54,55,56,57,58,59,60].includes(id)||!still(p))throw Error();
   setInstalled(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}
@@ -1258,7 +1258,7 @@ ui();tab(false);
   dlg.querySelector('fieldset').hidden=true;
   $('bUnit').setAttribute('aria-pressed','false');$('bGlobal').setAttribute('aria-pressed','true');
   dlg.querySelector('h2').textContent='MTXT-1 · Global';
-  $('libHelp').textContent=L('Firmware 059 · Accensione normale. Seleziona il canale attivo, ferma SEQ e ARP e leggi i valori salvati. Le modifiche avranno effetto al riavvio.','Firmware 059 · Normal boot. Select the active channel, stop SEQ and ARP and read stored settings. Changes apply after restart.');
+  $('libHelp').textContent=L('Firmware 059/060 · Accensione normale. Seleziona il canale attivo, ferma SEQ e ARP e leggi i valori salvati. Le modifiche avranno effetto al riavvio.','Firmware 059/060 · Normal boot. Select the active channel, stop SEQ and ARP and read stored settings. Changes apply after restart.');
   $('gRead').textContent=L('Leggi Global','Read globals');$('gWrite').textContent=L('Salva su NTS-1','Save to NTS-1');$('gUndo').textContent=L('Annulla modifiche','Undo changes');
   $('gNotes').textContent=L('MIDI RX disattivato blocca anche i CC dell’editor. Per riattivarlo accendi tenendo REVERB, scegli MIDI RX con TYPE, imposta B su 1 e salva con ARP. Per calibrare il touch scegli invece la calibrazione e premi ARP senza toccare la tastiera.','Disabling MIDI RX also blocks editor CCs. To enable it, power on holding REVERB, select MIDI RX with TYPE, set B to 1 and save with ARP. For touch calibration select calibration instead and press ARP without touching the keyboard.');
   const on=['Off','On'],pol=[L('Positiva','Positive'),L('Negativa','Negative')];
@@ -1514,7 +1514,7 @@ ui();tab(false);
     })
    }
    async function version(){
-    if(![58,59].includes(await get(77)))throw Error(L('Serve il firmware MTXT-1 058/059','Requires MTXT-1 firmware 058/059'));
+    if(![58,59,60].includes(await get(77)))throw Error(L('Serve il firmware MTXT-1 058/059/060','Requires MTXT-1 firmware 058/059/060'));
     if(await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active page on the synth'))
    }
    async function select(i){
@@ -1587,7 +1587,7 @@ ui();tab(false);
    }
    if(typeof write==='string'){
     if(write==='gRead'||write==='gWrite'){
-     if(await get(77)!==59)throw Error(L('Global richiede MTXT-1 059','Global requires MTXT-1 059'));
+     if(![59,60].includes(await get(77)))throw Error(L('Global richiede MTXT-1 059/060','Global requires MTXT-1 059/060'));
      if(await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active synth page'));
      const values=async()=>{const a=[];for(let i=0;i<17;i++){const v=await get(44+i);require(v<fields[i].length);a.push(v)}return a};
      const read=async()=>{await select(0);await job(40);return values()};

@@ -1,8 +1,14 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v6.0 RC1 · ID 060 · Global dal pannello e logo scorrevole
+
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v6.0-rc1.vsb) · [Editor 6.0](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src60) · [Guida](firmware/rev5/MTXT-1-v6.0.md)
+
+PC.r e PC.t tra APO e CAL. TYPE seleziona, B modifica, REVERB annulla, ARP salva sulle due voci PC. Verificato in emulazione, da provare sul synth.
+
 ## MTXT-1 v5.9 RC1 · ID 059 · Global e Program Change
 
-[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.9-rc1.vsb) · [Editor 5.9](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src59) · [Guida](firmware/rev5/MTXT-1-v5.9.md)
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.9-rc1.vsb) · [Editor 5.9](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/2c94d97aa1699a1bea89aca1b9d0834df61d50f3/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src59) · [Guida](firmware/rev5/MTXT-1-v5.9.md)
 
 15 parametri Korg e due opzioni Program Change. RC testata in emulazione. Leggere e confrontare i valori sul pannello prima di salvare. Le modifiche si applicano al riavvio.
 

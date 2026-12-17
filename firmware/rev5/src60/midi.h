@@ -1,0 +1,117 @@
+/* RX enters from the existing Short Message dispatch in ITCM.
+   Reply via Korg packet writer, output mask 2. Never write flash here. */
+#define LIVE ((volatile u32*)0x2400f6e0)
+#define EDITOR ((volatile u32*)0x200043b0)
+ENTRY void reply5(u32 id,u32 value){
+ u8 msg[6]={0xb0|(B(0x240001c7)&15),111,id,0xb0|(B(0x240001c7)&15),112,value&127};
+ ((void(*)(u8*,u32,u32))0x5a9d)(msg,6,2);
+}
+#include "presets.h"
+/* Slot selection with explicit preamble. Never issue writes from a lone CC.
+   536 bytes use 76 groups of 7 plus 4 bytes, 613 MIDI-safe values. */
+static u32 link58(u32 cc,u32 v){
+ if(cc==105 && v==85){
+  reply5(v,S.job?9:W.tag==LINK58?W.state:12);return 1;
+ }
+ if(R.page||S.job||S.pending||(BUS&3))return 0;
+ if(cc==104){
+  if(v==119){W.tag=0x5a38;return 1;}
+  if(v==120&&W.tag==0x5a38){W.tag=0x5a39;return 1;}
+  if(v<32&&W.tag==0x5a39){
+   W.slot=v;W.tag=LINK58;W.pos=0;W.mode=0;W.state=12;return 1;
+  }
+  if(W.tag==LINK58||W.tag==0x5a38||W.tag==0x5a39)W.tag=0;
+  return 1;
+ }
+ if(W.tag!=LINK58||W.slot>=32)return 0;
+ if(W.slot==0 && cc==105 && v==40 && W.mode==0){
+  W.mode=69;W.state=9;S.job=69;reply5(v,9);return 1;
+ }
+ if(W.mode==69&&!W.state){
+  if(cc==105 && v>=44 && v<=60){reply5(v,GDATA[v-44]);return 1;}
+  if(cc==105 && v==41){W.mode=62;W.pos=0;reply5(v,8);return 1;}
+ }
+ if(W.mode==62){
+  if(cc==106){
+   if(W.pos>=17||v>cap59(W.pos))W.mode=61;
+   else {GDATA[W.pos]=v;W.pos++;}
+   return 1;
+  }
+  if(cc==105&&v>=44&&v<=60){reply5(v,GDATA[v-44]);return 1;}
+  if(cc==105&&v==42&&W.pos==17){
+   W.mode=70;W.state=9;S.job=70;reply5(v,9);return 1;
+  }
+ }
+ if(cc==105&&v==87){reply5(v,W.mode==0?W.slot:127);return 1;}
+ if(cc==105&&v>=80&&v<=84){
+  if(v==83&&W.mode==0){W.mode=63;W.pos=0;reply5(v,8);return 1;}
+  if(v==83||(v==84?(W.mode!=63||W.pos!=613):W.mode!=0)){
+   reply5(v,12);return 1;
+  }
+  W.mode=v==84?68:65+v-80;W.state=9;S.job=W.mode;
+  reply5(v,9);return 1;
+ }
+ u32 n=W.pos;
+ if(cc==105&&v==86){reply5(v,n&127);return 1;}
+ if(n>=613)return 0;
+ u32 a=n/8*7,j=n%8;
+ volatile u8 *raw=(volatile u8*)&W.data;
+ if(cc==105&&v==90+n%32&&W.mode==65&&!W.state){
+  u32 x=0;
+  if(j)x=raw[a+j-1]&127;
+  else for(u32 k=0;k<7&&a+k<536;k++)x|=(raw[a+k]>>7)<<k;
+  W.pos=n+1;reply5(v,x);return 1;
+ }
+ if(cc==106&&W.mode==63){
+  if(j)raw[a+j-1]=(raw[a+j-1]&128)|v;
+  else for(u32 k=0;k<7&&a+k<536;k++)raw[a+k]=((v>>k)&1)<<7;
+  W.pos=n+1;return 1;
+ }
+ return 0;
+}
+ENTRY void receive5(u32 cc,u32 v){
+ if(v>127||link58(cc,v))return;
+ if(cc==105){
+  if(v==77){reply5(77,60);return;}
+  if(v==78){reply5(78,R.page);return;}
+  if(v>=32 && v<=37){
+   volatile Settings *s=v<35?&R.arp:&R.seq;
+   reply5(v,v==32||v==35?s->swing:v==33||v==36?s->amount:s->mode);return;
+  }
+  if(v<32){
+   u32 word=LIVE[v>>2];
+   reply5(v,v%4?word>>(8*(v%4)):word&15);
+  }
+  return;
+ }
+ if(S.job || R.page<2 || R.page>3 || S.pending)return;
+ if(cc==104){S.pad=(v>=64 && v<102)?v:0;return;}
+ if(cc!=106 || S.pad<64 || S.pad>=102)return;
+ u32 field=S.pad-64,i=field>>2;
+ S.pad=0;
+ if((field>=35)!=(R.page==3))return;
+ if(field>=32){
+  volatile Settings *s=CFG;
+  switch((field-32)%3){
+  case 0: if(v<=25)s->swing=v;break;
+  case 1: if(v<=(s->mode==5?100:3))s->amount=v;break;
+  case 2: if(v<=5){if((s->mode==5)!=(v==5))s->amount=0;s->mode=v;}break;
+  }
+  return;
+ }
+ switch(field&3){
+ case 0:
+  if(v==2)CALL(0x1fbec,i);
+  else if(v==1)CALL(0x1fc08,i,(LIVE[i]>>8)&127);
+  else return;
+  break;
+ case 1: CALL(0x1fc08,i,v);break;
+ case 2: if(!v)return;CALL(0x1fc2c,i,v);break;
+ case 3: if(!v || v>100)return;CALL(0x1fc40,i,v);break;
+ }
+ EDITOR[i]=LIVE[i];
+ B(0x20004495)|=1;
+}
+TAIL void cc_hook(void){
+ __asm volatile("add.w r0,r4,#96\n mov r1,r7\n bl receive5\n add sp,#4\n pop.w {r4-r11,pc}");
+}
