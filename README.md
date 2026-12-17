@@ -1,5 +1,44 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.6 RC1 · ID 056 · 32 preset interni
+
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.6-rc1.vsb) · [Editor 5.6](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src56)
+
+**Sperimentale, prova fisica ancora necessaria.** SAVE scrive nella memoria esterna. Fare un backup, usare alimentazione stabile e verificare prima con la 055 che l’area candidata sia vuota su una macchina senza preset MTXT. Gli altri usi della memoria e la compatibilità con aggiornamenti futuri non sono esclusi. La scansione 055 su una macchina con preset rileverà dati. Non cancellarli.
+
+SHA-256 `dbc6131c20bff2e5c34b912498011ee03f8739ad79d86f01cc99510deac5f4d7`
+
+### Comandi
+
+Fermare ARP e SEQ, uscire dalle relative pagine e rilasciare le note. Non inviare MIDI o usare Librarian durante l’operazione.
+
+| Azione | Apri | Scegli con TYPE | Conferma |
+|---|---|---|---|
+| Salva | Doppio FILTER | SP01 … SP32 | FILTER |
+| Richiama | Doppio OSC | LP01 … LP32 | OSC |
+
+Ogni menu parte da P01. Doppio clic entro circa 250 ms. Un altro pulsante annulla. Controllare il numero prima della conferma, che sostituisce il preset selezionato senza altra domanda. Attendere **done** prima di altre operazioni. **EmPt** indica uno slot vuoto, **buSY** strumento occupato, **LoCK** destinazione non riconosciuta o non verificabile, **bAd** programma non valido, **Err** errore di memoria. In caso di LoCK, bAd o Err interrompere le scritture e annotare lo slot.
+
+Per il primo test salvare un suono riconoscibile in P01, cambiarlo, richiamarlo e verificare le impostazioni. Per distinguere il preset dall’autosalvataggio modificare di nuovo il suono e attendere che la macchina si stabilizzi prima di spegnere. Riaccendere e richiamare P01.
+
+### Formato e limiti
+
+Programma Korg da 512 byte, scala MTXT, otto passi interni e quattro byte ARP2/SEQ2 per swing e ratchet. Le unità logue restano nei loro slot, la sostituzione può cambiare il suono. Le note trattenute e la fase del trasporto non sono memorizzate. Il normale autosalvataggio rimane attivo. L’editor identifica la versione e mostra una guida. LOAD e SAVE si eseguono sul pannello.
+
+Due settori da 4096 byte per slot tra 0x30000 e 0x6FFFF. La prima scrittura crea una copia. Le successive alternano le copie, con CRC32 e conferma finale dopo rilettura. Il richiamo sceglie la generazione valida più recente. Una scrittura incompleta può bloccare altri salvataggi su quello slot per proteggere dati sconosciuti.
+
+Test offline con Zig 0.13.0 tramite ziglang, pyelftools, Unicorn, Playwright e Chromium. Eseguire da firmware/rev5/src56 con il VSB Korg 1.03 originale.
+
+```sh
+python test5.py original.vsb ../MTXT-1-v5.6-rc1.vsb
+python test_presets.py original.vsb ../MTXT-1-v5.6-rc1.vsb
+python test_recall.py original.vsb
+python test_editor.py original.vsb /path/to/chromium
+python test_library.py /path/to/chromium
+```
+
+I test eseguono il codice ARM con periferiche simulate. La prova in memoria virtuale non misura tempi o affidabilità della flash fisica.
+
 ## MTXT-1 055 DIAG · verifica differita della memoria preset
 
 [VSB 055](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.5-DIAG.vsb) · [Editor 5.5](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src55)

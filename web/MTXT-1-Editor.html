@@ -84,7 +84,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.5</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v5.6</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
 <nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
@@ -99,7 +99,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 </div>
 <p id="msg" role="status">Modalità locale. Trascina le manopole in verticale o usa i tasti freccia. Nessun dato inviato.</p>
 </div>
-<div class="box row"><button id="detect5">Identifica firmware</button><button id="probe54">Verifica memoria preset</button><output role="status" id="deviceStatus">KNOB → IN · SOUND → OUT</output></div>
+<div class="box row"><button id="detect5">Identifica firmware</button><button id="probe54">Preset · Guida e verifica</button><output role="status" id="deviceStatus">KNOB → IN · SOUND → OUT</output></div>
 <section id="seq" hidden>
 <div class="box intro">
  <div class="row spread"><h2>Sequencer MIDI</h2><span class="tag">CLOCK LOCALE</span></div>
@@ -185,7 +185,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <div><small>REVISIONE INSTALLATA</small>
 <label><select aria-label="Revisione installata dichiarata" id="current" autocomplete="off"><option value="">Sconosciuta</option>
 <option value="0">000 · Korg originale 1.03</option><option value="30">030 · Rev. 3</option><option value="40">040 · Rev. 4</option>
-<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="55">055 · MTXT-1 DIAG</option><option value="54">054 · MTXT-1 DIAG</option><option value="53">053 · MTXT-1 v5.3</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
+<option value="42">042 · Rev. 4b</option><option value="43">043 · Rev. 4c</option><option value="56">056 · MTXT-1 v5.6</option><option value="55">055 · MTXT-1 DIAG</option><option value="54">054 · MTXT-1 DIAG</option><option value="53">053 · MTXT-1 v5.3</option><option value="52">052 · MTXT-1 v5.2</option><option value="51">051 · MTXT-1 v5.1</option><option value="50">050 · MTXT-1 v5.0</option><option value="custom">Altro ID da 044 in poi…</option></select></label>
 <input id="number" hidden type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ID progressivo" aria-label="Altro ID installato"></div>
 <div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
 <p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
@@ -436,7 +436,7 @@ const dictionary=new Map(Object.entries({
  "inizializzazione": "initialization",
  "Editor e installer USB": "USB editor and installer"
 }));
-for(const [k,v] of Object.entries({"Verifica memoria preset":"Check preset memory","Identifica firmware": "Identify firmware", "Leggi dal synth": "Read from synth", "Scrivi 8 passi": "Write 8 steps", "Invia ad ARP2": "Send to ARP2", "Seleziona KNOB e SOUND.": "Select KNOB and SOUND.", "Porte cambiate. Operazione interrotta.": "Ports changed. Operation stopped.", "Nessuna risposta MTXT-1. Verifica modalit\u00e0 normale, canale e MIDI RX.": "No MTXT-1 reply. Check normal mode, channel and MIDI RX.", "Rilettura diversa dal valore inviato.": "Readback mismatch.", "Identificazione in corso\u2026": "Identifying\u2026", "Revisione non riconosciuta.": "Unknown revision.", "Apri ARP2 con doppio clic su ARP.": "Double-click ARP to enter ARP2.", "Sostituire gli 8 passi sul synth con la pagina visibile?": "Replace the 8 steps on the synth with the visible page?", "Scrittura e verifica\u2026": "Writing and verifying\u2026", "8 passi verificati in RAM. Salva anche una copia locale.": "8 steps verified in RAM. Save a local copy too.", "Parametri ARP verificati.": "ARP settings verified.", "Sostituire la pagina visibile con gli 8 passi del synth?": "Replace the visible page with the 8 steps on the synth?", "Valori non supportati. Pagina invariata.": "Unsupported values. Page unchanged.", "8 passi letti dal synth.": "8 steps read from synth.", "Trasferimento incompleto. Rileggi prima di riprovare.": "Incomplete transfer. Read back before retrying.", "Ferma SEQ sul synth. Scambia la pagina visibile di 8 passi con la RAM interna. Per scrivere apri ARP2 con doppio clic su ARP. BPM, swing e ratchet per passo restano nel browser. Salva una copia locale prima di spegnere.": "Stop SEQ on the synth. Exchange the visible 8 steps with internal RAM. Double-click ARP to enter ARP2 before writing. BPM, swing and per-step ratchets stay in the browser. Save a local copy before powering off."}))dictionary.set(k,v);
+for(const [k,v] of Object.entries({"Preset · Guida e verifica":"Presets · Guide and check","Identifica firmware": "Identify firmware", "Leggi dal synth": "Read from synth", "Scrivi 8 passi": "Write 8 steps", "Invia ad ARP2": "Send to ARP2", "Seleziona KNOB e SOUND.": "Select KNOB and SOUND.", "Porte cambiate. Operazione interrotta.": "Ports changed. Operation stopped.", "Nessuna risposta MTXT-1. Verifica modalit\u00e0 normale, canale e MIDI RX.": "No MTXT-1 reply. Check normal mode, channel and MIDI RX.", "Rilettura diversa dal valore inviato.": "Readback mismatch.", "Identificazione in corso\u2026": "Identifying\u2026", "Revisione non riconosciuta.": "Unknown revision.", "Apri ARP2 con doppio clic su ARP.": "Double-click ARP to enter ARP2.", "Sostituire gli 8 passi sul synth con la pagina visibile?": "Replace the 8 steps on the synth with the visible page?", "Scrittura e verifica\u2026": "Writing and verifying\u2026", "8 passi verificati in RAM. Salva anche una copia locale.": "8 steps verified in RAM. Save a local copy too.", "Parametri ARP verificati.": "ARP settings verified.", "Sostituire la pagina visibile con gli 8 passi del synth?": "Replace the visible page with the 8 steps on the synth?", "Valori non supportati. Pagina invariata.": "Unsupported values. Page unchanged.", "8 passi letti dal synth.": "8 steps read from synth.", "Trasferimento incompleto. Rileggi prima di riprovare.": "Incomplete transfer. Read back before retrying.", "Ferma SEQ sul synth. Scambia la pagina visibile di 8 passi con la RAM interna. Per scrivere apri ARP2 con doppio clic su ARP. BPM, swing e ratchet per passo restano nel browser. Salva una copia locale prima di spegnere.": "Stop SEQ on the synth. Exchange the visible 8 steps with internal RAM. Double-click ARP to enter ARP2 before writing. BPM, swing and per-step ratchets stay in the browser. Save a local copy before powering off."}))dictionary.set(k,v);
 dictionary.set('Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.03.', 'Before restarting with OSC, power on normally and enable MIDI here. Automatic detection uses KNOB and SOUND on the selected channel. Update mode only reports Korg 1.03.');
 dictionary.set('Abilita MIDI e rileva','Enable MIDI and detect');
 dictionary.set('ID non rilevato. Verifica accensione normale, canale e MIDI RX.','No ID. Check normal mode, channel and MIDI RX.');
@@ -771,9 +771,9 @@ for(const n of [5,6]){
 setInterval(async()=>{
  const n=$('seq').hidden?5:6, toggle=$('live'+n);
  if(!toggle.checked||busy5||run||rec>=0||document.hidden||$('synth').hidden||$('library').open)return;
- if(!listener||!currentOutput()||![52,53,54,55].includes(window.mtxtDetected)){toggle.checked=false;return}
+ if(!listener||!currentOutput()||![52,53,54,55,56].includes(window.mtxtDetected)){toggle.checked=false;return}
  await transfer5('live'+n);
- if(![52,53,54,55].includes(window.mtxtDetected))toggle.checked=false;
+ if(![52,53,54,55,56].includes(window.mtxtDetected))toggle.checked=false;
 },900);
 function rx5(data){
  const p=pending5;
@@ -817,13 +817,14 @@ async function transfer5(action){
    if(m===5)$('prob'+k).value=v;else $('rat'+k).selectedIndex=v;return;
   }
   stop();window.mtxtDetected=false;say('Identificazione in corso…');
-  const rev=await get(77);if(![50,51,52,53,54,55].includes(rev))throw Error('Revisione non riconosciuta.');
+  const rev=await get(77);if(![50,51,52,53,54,55,56].includes(rev))throw Error('Revisione non riconosciuta.');
   window.mtxtDetected=rev;
   say('MTXT-1 v5.'+(rev-50)+' · ID 0'+rev);
   if(rev===55)say('MTXT-1 DIAG · ID 055');
   if(action==='detect')return;
   if(action==='probe'){
    const it=language==='it';
+   if(rev===56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. Stop ARP and SEQ.");return}
    if(rev!==55)throw Error(it?'Serve il firmware diagnostico 055.':'Requires diagnostic firmware 055.');
    if(!window.confirm(it?'Ferma ARP e SEQ sul synth. Non usare Librarian durante la lettura. Avviare?':'Stop ARP and SEQ on the synth. Do not use Librarian during the scan. Start?'))return;
    const used=[];
@@ -1035,7 +1036,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51,52,53,54,55].includes(id)||!still(p))throw Error();
+  if(![50,51,52,53,54,55,56].includes(id)||!still(p))throw Error();
   window.mtxtDetected=id;$('current').value=String(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}
