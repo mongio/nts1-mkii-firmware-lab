@@ -97,10 +97,10 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v5.8</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v5.9</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
-<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="presetTab">Preset</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
+<nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="presetTab">Preset</button><button id="globalTab">Global</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
 </header>
 <section id="synth">
 <div class="box">
@@ -695,7 +695,7 @@ async function transfer5(action){
  const auto=action.startsWith('live');
 
  busy5=true;
- const locked=['presetTab','libTab','connect','portIn','portOut','channel','fwTab','seqTab','synthTab','seq','sound','probe54'];
+ const locked=['globalTab','presetTab','libTab','connect','portIn','portOut','channel','fwTab','seqTab','synthTab','seq','sound','probe54'];
  if(!auto)locked.forEach(id=>$(id).inert=true);
  try{
   if(auto){
@@ -707,7 +707,7 @@ async function transfer5(action){
   }
   // Capability check for device transfers only. Never sets the installed ID.
   const rev=await get(77);
-  if(![50,51,52,53,54,55,56,57,58].includes(rev))throw Error('Revisione non riconosciuta.');
+  if(![50,51,52,53,54,55,56,57,58,59].includes(rev))throw Error('Revisione non riconosciuta.');
   if(action==='probe'){
    const it=language==='it';
    if(rev>=56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. MOD annulla. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. MOD cancels. Stop ARP and SEQ.");return}
@@ -918,7 +918,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51,52,53,54,55,56,57,58].includes(id)||!still(p))throw Error();
+  if(![50,51,52,53,54,55,56,57,58,59].includes(id)||!still(p))throw Error();
   setInstalled(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}
@@ -940,7 +940,7 @@ function ui(){
  const trusted=!file||file.reference||$('trust').checked;
  for(const id of ['pick','midi','vsb','normalRead','normalCh'])$(id).disabled=freeze;
  for(const id of ['rx','tx'])$(id).disabled=freeze||!io||!$(id).value;
- $('presetTab').disabled=$('libTab').disabled=$('seqTab').disabled=$('synthTab').disabled=busy||writing;
+ $('globalTab').disabled=$('presetTab').disabled=$('libTab').disabled=$('seqTab').disabled=$('synthTab').disabled=busy||writing;
  $('fwTab').disabled=busy;
  $('check').disabled=freeze||!pair();
  $('agree').disabled=!ok||!trusted;
@@ -1163,9 +1163,10 @@ ui();tab(false);
 <dialog id="library" style="width:min(1090px,96vw);max-height:92vh;overflow:auto;background:#161b21;color:white;border:1px solid #57636a;border-radius:16px">
 <div class="row spread"><h2>MTXT-1 · Librarian</h2><button id="leaveLib">×</button></div>
 <p id="libHelp"></p>
-<div class="row"><button id="bUnit">Logue Units</button><button id="bPreset">P01 – P32</button>
+<div class="row"><button id="bGlobal">Global</button><button id="bUnit">Logue Units</button><button id="bPreset">P01 – P32</button>
 <label>CH <select id="libCh"></select></label><span id="libPorts"></span></div>
-<p id="libMsg" role="status"></p><div id="uTools"><div class="row"><button id="scanUnits" class="primary">Retrieve</button><button id="uExport"></button><button id="uBackup"></button></div><div id="banks"></div>
+<p id="libMsg" role="status"></p><style>#gGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px;margin:16px 0}#gGrid section{display:block;background:#222931;border:1px solid #48525d;border-radius:12px;padding:13px}#gGrid h3{margin:0 0 12px;color:#7fddca}#gGrid label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}#gGrid select{max-width:57%}#gNotes{line-height:1.55}</style>
+<div id="gTools" hidden><div class="row"><button id="gRead" class="primary"></button><button id="gUndo"></button><button id="gWrite"></button></div><div id="gGrid"></div><p id="gNotes"></p></div><div id="uTools"><div class="row"><button id="scanUnits" class="primary">Retrieve</button><button id="uExport"></button><button id="uBackup"></button></div><div id="banks"></div>
 <div class="row"><input type="file" id="unitFile" accept=".nts1mkiiunit"><strong id="unitName"></strong></div>
 <div class="row"><span id="destination"></span><button id="putUnit" disabled class="primary">Send</button></div>
 <small id="libWarning"></small></div>
@@ -1246,7 +1247,51 @@ ui();tab(false);
   }));
   $('psel').textContent=label(selected);
  }
+ let snapshot=null,gSession='',fields=[];
+ function gButtons(){
+  $('gWrite').disabled=busy||!snapshot||fields.every((s,i)=>s.selectedIndex===snapshot[i]);
+  $('gUndo').disabled=busy||!snapshot;
+  for(const s of fields)s.disabled=busy||!snapshot
+ }
+ function showGlobal(){
+  mode(false);$('uTools').hidden=true;$('gTools').hidden=false;
+  dlg.querySelector('fieldset').hidden=true;
+  $('bUnit').setAttribute('aria-pressed','false');$('bGlobal').setAttribute('aria-pressed','true');
+  dlg.querySelector('h2').textContent='MTXT-1 · Global';
+  $('libHelp').textContent=L('Firmware 059 · Accensione normale. Seleziona il canale attivo, ferma SEQ e ARP e leggi i valori salvati. Le modifiche avranno effetto al riavvio.','Firmware 059 · Normal boot. Select the active channel, stop SEQ and ARP and read stored settings. Changes apply after restart.');
+  $('gRead').textContent=L('Leggi Global','Read globals');$('gWrite').textContent=L('Salva su NTS-1','Save to NTS-1');$('gUndo').textContent=L('Annulla modifiche','Undo changes');
+  $('gNotes').textContent=L('MIDI RX disattivato blocca anche i CC dell’editor. Per riattivarlo accendi tenendo REVERB, scegli MIDI RX con TYPE, imposta B su 1 e salva con ARP. Per calibrare il touch scegli invece la calibrazione e premi ARP senza toccare la tastiera.','Disabling MIDI RX also blocks editor CCs. To enable it, power on holding REVERB, select MIDI RX with TYPE, set B to 1 and save with ARP. For touch calibration select calibration instead and press ARP without touching the keyboard.');
+  const on=['Off','On'],pol=[L('Positiva','Positive'),L('Negativa','Negative')];
+  const defs=[
+   [L('Ingresso audio','Audio input'),L('Percorso','Route'),['OSC mod',...['Filter','EG','Mod','Delay','Reverb','Master'].map(x=>L('Prima di ','Before ')+x),L('Dopo Master','After Master')]],
+   ['',L('Escludi percorso se usato da OSC','Cut route when used by OSC'),on],
+   ['',L('Guadagno','Gain'),[-85,-36,-24,-18,-12,-9,-6,-3,-2,-1,0,1,2,3,6,9].map(v=>(v>0?'+':'')+v+' dB')],
+   ['',L('Formato','Format'),['Stereo','Mono']],
+   ['Sync & tempo',L('Polarità OUT','OUT polarity'),pol],['',L('Polarità IN','IN polarity'),pol],
+   ['',L('Intervallo BPM','BPM range'),['56 – 240','10 – 600']],['','MIDI clock',[L('Interno','Internal'),'Auto']],
+   ['MIDI','RX · '+L('messaggi brevi','short messages'),on],['','NRPN',on],['',L('Porte','Route'),['USB + MIDI','USB']],
+   ['',L('Canale MIDI','MIDI channel'),Array.from({length:16},(_,i)=>String(i+1))],
+   ['',L('Passi per impulso SYNC','Steps per SYNC pulse'),['2','1']],
+   [L('Sistema','System'),'EG legato',on],['',L('Spegnimento automatico','Auto power off'),on],
+   ['Program Change · 0–31 → P01–P32','PC.r · '+L('Ricezione','Receive'),on],['','PC.t · '+L('Invio dal pannello','Panel transmit'),on]
+  ];
+  snapshot=null;fields=[];$('gGrid').replaceChildren();let group;
+  for(const i of [0,1,2,3,4,5,12,6,7,8,9,10,11,15,16,13,14]){
+   const [heading,name,options]=defs[i];
+   if(heading){group=document.createElement('section');const h=document.createElement('h3');h.textContent=heading;group.append(h);$('gGrid').append(group)}
+   const row=document.createElement('label'),s=document.createElement('select');
+   row.textContent=name;s.id='gl'+i;s.onchange=gButtons;
+   options.forEach((v,j)=>s.add(new Option(v,j)));s.selectedIndex=-1;
+   row.append(s);group.append(row);fields[i]=s
+  }
+  gButtons()
+ }
+ $('gRead').onclick=()=>work('gRead');$('gWrite').onclick=()=>work('gWrite');
+ $('gUndo').onclick=()=>{fields.forEach((s,i)=>s.selectedIndex=snapshot[i]);gButtons()};
+ $('globalTab').onclick=()=>{$('libTab').onclick();showGlobal()};
+ $('bGlobal').onclick=showGlobal;
  function mode(p){
+  $('gTools').hidden=true;dlg.querySelector('fieldset').hidden=false;$('bGlobal').setAttribute('aria-pressed','false');dlg.querySelector('h2').textContent='MTXT-1 · Librarian';
   $('pTools').hidden=!p;$('uTools').hidden=p;
   $('bPreset').setAttribute('aria-pressed',String(p));$('bUnit').setAttribute('aria-pressed',String(!p));
   $('libHelp').textContent=p?L('● occupato · ○ libero · · da leggere. Ferma SEQ e ARP ed esci dalle pagine di modifica. Salva il suono attivo sul synth, inclusi i parametri già inviati dall’editor.','● used · ○ empty · · unread. Stop SEQ and ARP and exit edit pages. Save captures the current synth sound including parameters already sent from the editor.'):L('Retrieve legge i 48 slot. Scegli uno slot per esportare, installare o sostituire una unità.','Retrieve reads all 48 slots. Select a slot to export, install or replace a unit.');
@@ -1379,7 +1424,7 @@ ui();tab(false);
     old?.error?old.error:old?.id?L('La sostituzione modifica il suono dei preset che usano questo slot.','Replacing this unit changes presets that use this slot.'):'';
  }
  function lock(on){
-  busy=on;for(const el of dlg.querySelectorAll('button,select,input'))el.disabled=on;render();presetGrid()
+  busy=on;for(const el of dlg.querySelectorAll('button,select,input'))el.disabled=on;render();presetGrid();gButtons()
  }
  $('libTab').onclick=()=>{
   ch.value=$('channel').value;msg.textContent='';$('libPorts').textContent='';
@@ -1389,7 +1434,7 @@ ui();tab(false);
  };
  dlg.oncancel=e=>{if(busy)e.preventDefault()};
  $('leaveLib').onclick=()=>dlg.close();
- ch.onchange=()=>{ps.fill(undefined);presetGrid();reset();msg.textContent=''};
+ ch.onchange=()=>{snapshot=null;gButtons();ps.fill(undefined);presetGrid();reset();msg.textContent=''};
  $('unitFile').onchange=async e=>{
   unit=null;$('unitName').textContent='';msg.textContent='';render();
   const f=e.target.files[0];if(!f)return;
@@ -1463,13 +1508,13 @@ ui();tab(false);
       if(d[1]===111)tag=d[2]===id;
       if(d[1]===112&&tag)done(d[2])
      };
-     const timer=setTimeout(()=>done(null,'Timeout MTXT 058 · CC '+id),1500);
+     const timer=setTimeout(()=>done(null,'Timeout MTXT · CC '+id),1500);
      rx.addEventListener('midimessage',read);
      try{send(105,id)}catch(e){done(null,e.message)}
     })
    }
    async function version(){
-    if(await get(77)!==58)throw Error(L('Serve il firmware MTXT-1 058','Requires MTXT-1 firmware 058'));
+    if(![58,59].includes(await get(77)))throw Error(L('Serve il firmware MTXT-1 058/059','Requires MTXT-1 firmware 058/059'));
     if(await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active page on the synth'))
    }
    async function select(i){
@@ -1541,6 +1586,25 @@ ui();tab(false);
     require(same(h,check));rows[k][i]=check
    }
    if(typeof write==='string'){
+    if(write==='gRead'||write==='gWrite'){
+     if(await get(77)!==59)throw Error(L('Global richiede MTXT-1 059','Global requires MTXT-1 059'));
+     if(await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active synth page'));
+     const values=async()=>{const a=[];for(let i=0;i<17;i++){const v=await get(44+i);require(v<fields[i].length);a.push(v)}return a};
+     const read=async()=>{await select(0);await job(40);return values()};
+     let a=await read();
+     if(write==='gWrite'){
+      if(gSession!==sessionKey||!snapshot||!equal(snapshot,a))throw Error(L('Valori o porte cambiati. Rileggi Global.','Settings or ports changed. Read globals again.'));
+      const next=fields.map(s=>s.selectedIndex);
+      const changes=fields.map((s,i)=>next[i]===a[i]?'':s.parentElement.firstChild.textContent+' · '+s.options[a[i]].text+' → '+s.options[next[i]].text).filter(Boolean);
+      if(!changes.length||!confirm(changes.join('\n')+'\n\n'+(!next[8]?L('ATTENZIONE · MIDI RX Off bloccherà l’editor.\n','WARNING · MIDI RX Off will block the editor.\n'):'')+L('Salvare sul synth? Non scollegare durante la scrittura.','Save to synth? Do not disconnect while writing.'))){msg.textContent=L('Annullato','Cancelled');return}
+      require(await get(41)===8);
+      for(const v of next)send(106,v);
+      require(equal(next,await values()));
+      sent=true;await job(42);a=await read();require(equal(a,next));sent=false
+     }
+     snapshot=a;gSession=sessionKey;fields.forEach((s,i)=>s.selectedIndex=a[i]);
+     msg.textContent=(write==='gWrite'?L('Salvataggio verificato. Riavvia il synth.','Save verified. Restart synth.'):L('Valori salvati','Stored settings'))+' · CH '+(a[11]+1);return
+    }
     const api={version,readSlot,dump,put,readPreset,importPreset};
     if(write.endsWith('Backup'))return await archive(api,write);
     if(write==='restore')return await restoreAll(api);

@@ -1,8 +1,14 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 v5.9 RC1 · ID 059 · Global e Program Change
+
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.9-rc1.vsb) · [Editor 5.9](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src59) · [Guida](firmware/rev5/MTXT-1-v5.9.md)
+
+15 parametri Korg e due opzioni Program Change. RC testata in emulazione. Leggere e confrontare i valori sul pannello prima di salvare. Le modifiche si applicano al riavvio.
+
 ## MTXT-1 v5.8 RC1 · ID 058 · preset MIDI e backup
 
-[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.8-rc1.vsb) · [Editor 5.8](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src58) · [Guida](firmware/rev5/MTXT-1-v5.8.md)
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v5.8-rc1.vsb) · [Editor 5.8](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/92a207c0d541efd5f48b500b9ba8d12d516d2c9f/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src58) · [Guida](firmware/rev5/MTXT-1-v5.8.md)
 
 32 preset via MIDI, esportazione delle unità logue e backup separato o completo. Test in emulazione. Verificare le esportazioni sul synth prima del ripristino. Il ripristino può sovrascrivere gli slot e non annulla le scritture già completate.
 
