@@ -1,0 +1,104 @@
+"""Offline Playwright tests for the three controls, keyboard and transport-free clock."""
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path=sys.argv[1] if len(sys.argv)>1 else None)
+    p = br.new_page(has_touch=True)
+    p.set_default_timeout(3000)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.add_init_script("""
+    const port=(name,id)=>Object.assign(new EventTarget(),{name,id,state:'connected',open:async()=>{},close:async()=>{}});
+    const rx=port('KNOB','i'),tx=port('SOUND','o');
+    window.sent=[];
+    tx.send=(data,t)=>sent.push([Array.from(data),t]);
+    window.receive=data=>rx.onmidimessage({data});
+    Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>({inputs:new Map([['i',rx]]),outputs:new Map([['o',tx]])})});
+    """)
+    p.goto((Path(__file__).resolve().parents[1]/'MTXT-1-Editor.html').as_uri())
+    def messages():
+        return p.evaluate('sent.splice(0).map(x=>x[0])')
+    p.click('#connect')
+    p.select_option('#portIn','i')
+    p.select_option('#portOut','o')
+    p.select_option('#channel','3')
+    assert p.locator('#keybed button').count()==18
+    assert p.locator('#rotors .dial').count()==3
+    assert not messages()
+    for page,name,cc,value in [('OSC','VPM',53,84),('FILTER','HP 4',42,90),('EG','AR Loop',14,75),
+                               ('MOD','Fuzz',88,112),('DELAY','Doubling',89,108),('REVERB','Horror',90,110),
+                               ('ARP','DOWN',117,10)]:
+        p.click('#page'+page)
+        p.select_option('#panelType',label=name)
+        assert messages()==[[178,cc,value]]
+    p.evaluate('receive([178,117,127])')
+    expect(p.locator('#panelType')).to_have_value('11')
+    p.locator('#rotors .dial').last.press('ArrowUp')
+    expect(p.locator('#rotors output').last).to_have_text('121 BPM')
+    assert not messages()
+    p.click('#clockToggle')
+    p.wait_for_timeout(160)
+    p.click('#clockToggle')
+    ticks=p.evaluate('sent.splice(0)')
+    assert all(data==[248] for data,t in ticks)
+    assert abs(ticks[1][1]-ticks[0][1]-60000/(121*24))<0.01
+    for page,pair in [('OSC',[24,26]),('FILTER',[46,45]),('EG',[21,20])]:
+        p.click('#page'+page)
+        p.click('#secondLayer')
+        for i in [1,2]:
+            p.locator('#rotors .dial').nth(i).press('ArrowUp')
+        assert [x[1] for x in messages()]==pair
+    p.click('#pageOSC')
+    p.evaluate("panel.catalog('o',{4:[{id:1,name:'Wave'},null,{id:5,name:'Grain'}]})")
+    p.select_option('#panelType',label='03 · Grain')
+    assert messages()==[[178,53,112]]
+    p.click('#pageOSC')
+    p.keyboard.down('a')
+    p.keyboard.down('d')
+    p.select_option('#channel','2')
+    p.keyboard.up('a')
+    p.keyboard.up('d')
+    assert messages()==[[146,60,100],[146,64,100],[130,60,0],[130,64,0]]
+    p.evaluate('receive([145,64,102])')
+    expect(p.locator('#keybed .active')).to_have_count(1)
+    p.evaluate('receive([145,64,0])')
+    expect(p.locator('#keybed .active')).to_have_count(0)
+    assert not messages()
+    p.locator('#keybed').scroll_into_view_if_needed()
+    def point(note):
+        box=p.locator(f'#keybed [data-note="{note}"]').bounding_box()
+        return dict(x=box['x']+box['width']/2,y=box['y']+box['height']-12,id=note)
+    a,b=point(60),point(64)
+    p.mouse.move(a['x'],a['y'])
+    p.mouse.down()
+    p.mouse.move(b['x'],b['y'])
+    p.mouse.up()
+    assert messages()==[[145,60,100],[129,60,0],[145,64,100],[129,64,0]]
+    cdp=p.context.new_cdp_session(p)
+    for event,points in [('touchStart',[a,b]),('touchCancel',[])]:
+        cdp.send('Input.dispatchTouchEvent',dict(type=event,touchPoints=points))
+    assert sorted(messages())==sorted([[145,60,100],[145,64,100],[129,60,0],[129,64,0]])
+    p.click('#libTab')
+    expect(p.locator('#scanUnits')).to_have_text('Leggi unità installate')
+    p.keyboard.press('Escape')
+    p.select_option('#language','en')
+    p.click('#pageEG')
+    expect(p.locator('#modName')).to_have_text('Envelope')
+    p.set_viewport_size(dict(width=375,height=800))
+    for page in ['EG','ARP','DELAY']:
+        p.click('#page'+page)
+        assert p.locator('#voicePanel').evaluate('el=>el.scrollWidth<=el.clientWidth')
+    p.click('#fwTab')
+    p.click('#builtIn60')
+    expect(p.locator('#fileStatus')).to_contain_text('512')
+    expect(p.locator('#dest')).to_have_text('MTXT-1 6.0 · ID 060')
+    expect(p.locator('#digest')).to_have_text('5ebd154c1f1ed5745ba49108fd94b8ca141aee61f97bff6d8c202314e7c1f754')
+    expect(p.locator('#install')).to_be_disabled()
+    assert not messages()
+    p.set_input_files('#vsb',dict(name='broken.vsb',mimeType='application/octet-stream',buffer=b'bad'))
+    expect(p.locator('#dest')).not_to_contain_text('060')
+    expect(p.locator('#install')).to_be_disabled()
+    assert not errors,errors
+    print('PASS contextual CC, logue mapping, MIDI clock, notes, drag, multitouch, cancellation, IT/EN, mobile')

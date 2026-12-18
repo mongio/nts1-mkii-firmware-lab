@@ -52,7 +52,7 @@ with sync_playwright() as pw:
         expect(p.locator('[data-key='+field+']').first).to_have_value(v)
     b.key(7,1);b.key(7,0)
     for _ in range(2):b.key(6,1);b.key(6,0)
-    p.select_option('#language','en');p.click('#synthTab')
+    p.select_option('#language','en');p.click('#synthTab');p.click('#pageARP')
     p.select_option('#sw5','64');p.select_option('#rat5',index=2)
     p.click('#rhythm5');expect(status).to_contain_text('ARP2 · OK')
     p.select_option('#pat5',index=5);p.fill('#prob5','67');p.click('#rhythm5')
