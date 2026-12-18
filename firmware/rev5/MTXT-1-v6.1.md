@@ -1,6 +1,6 @@
 # MTXT-1 6.1 RC2 · ID 061
 
-Build sperimentale per NTS-1 mkII, base Korg 1.03. La release 6.0 resta separata.
+Build sperimentale per NTS-1 mkII, base Korg 1.03.
 
 ## Editor e installazione
 
@@ -8,7 +8,7 @@ Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. I
 
 Fai un backup completo e salva il file sul computer. In Installer USB usa Abilita MIDI e rileva prima di spegnere. Scegli Usa MTXT-1 6.1 · ID 061. L’immagine integrata coincide con [MTXT-1-v6.1-rc2.vsb](MTXT-1-v6.1-rc2.vsb). Il pulsante prepara e verifica il file. Per installarlo accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine della scrittura prima di riavviare normalmente. La RC1 sperimentale ha lo stesso ID 061 e richiede la reinstallazione per usare la scrittura diretta della RC2.
 
-Il firmware RC2 è stato verificato in emulazione. Installazione e comportamento sullo strumento sono ancora da confermare.
+Installazione USB della 6.1 RC2 confermata su NTS-1 mkII fisico. I test automatici delle singole funzioni sono stati eseguiti in emulazione.
 
 ## Prova di sola lettura
 
@@ -17,6 +17,10 @@ Il firmware RC2 è stato verificato in emulazione. Installazione e comportamento
 3. Premi Salva file con nome oppure Download. Controlla il file sul disco. In caso di errore annota la riga intera e ripeti Leggi unità installate prima di riprovare. Non sostituire unità fino a verifica del backup.
 4. Prova Backup unità, Backup preset e infine Backup completo. Quest’ultimo verifica prima i logue. Gli slot vuoti vengono conteggiati. Il file è pronto in memoria al termine della lettura e va salvato prima di avviare altre operazioni. Se il browser non offre la scelta del percorso, l’editor avvia il download normale.
 5. Con 060 ferma SEQ e ARP e non toccare il pannello durante le letture. Con 061 lettura Global e preset ammettono note e riproduzione, conservando i blocchi della memoria condivisa. Scritture e richiami richiedono ancora lo strumento fermo. Global richiede spegnimento e riaccensione manuali dopo il salvataggio.
+
+## Controlli bipolari
+
+In OSC → LFO, B regola Pitch a sinistra e Shape a destra. In FILTER → Sweep, B regola la salita a sinistra e la discesa a destra. L’editor mostra la profondità di ciascun lato su scala 0–100, arrotondata dai valori MIDI. Azzera o un doppio clic sulla manopola invia il valore centrale 64.
 
 ## Sequencer e pannello
 

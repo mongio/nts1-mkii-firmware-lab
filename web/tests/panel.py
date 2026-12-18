@@ -51,6 +51,21 @@ with sync_playwright() as pw:
         for i in [1,2]:
             p.locator('#rotors .dial').nth(i).press('ArrowUp')
         assert [x[1] for x in messages()]==pair
+    for page,cc,left,right in [('OSC',26,'Pitch','Shape'),('FILTER',45,'Salita','Discesa')]:
+        p.click('#page'+page)
+        p.click('#secondLayer')
+        dial=p.locator('#rotors .dial').last
+        depth=p.locator('#rotors output').last
+        for raw,expected in [(0,left+' 100'),(63,left+' 2'),(64,'0'),(65,right+' 2'),(127,right+' 100')]:
+            p.evaluate(f'receive([178,{cc},{raw}])')
+            expect(depth).to_have_text(expected)
+        assert not messages()
+        dial.dblclick()
+        expect(depth).to_have_text('0')
+        assert messages()==[[178,cc,64]]
+        dial.press('ArrowLeft')
+        p.click('.centerDepth')
+        assert messages()==[[178,cc,63],[178,cc,64]]
     p.click('#pageOSC')
     p.evaluate("panel.catalog('o',{4:[{id:1,name:'Wave'},null,{id:5,name:'Grain'}]})")
     p.select_option('#panelType',label='03 · Grain')
