@@ -4,6 +4,7 @@ from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[3]
 img,sym=build(Path(sys.argv[1]).read_bytes())
 b=board(img,sym)
+for t in (1,350,540,730,920,1110,1300):b.timer(t)
 def send(msg):
     b.cc(*msg[1:])
     if b.answers:
@@ -29,6 +30,7 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
+    expect(p.locator('#fwBadge')).to_contain_text('6.1 · ID 061')
     status=p.locator('#deviceStatus')
     assert p.locator('#detect5').count()==0
     p.click("#probe54");expect(status).to_contain_text("P01–P32")
@@ -39,10 +41,10 @@ with sync_playwright() as pw:
     p.locator('[data-key=note]').first.select_option('67')
     p.locator('[data-key=vel]').first.fill('108')
     p.locator('[data-key=gate]').first.fill('83')
+    b.w(0x2400f725,1)
     p.click('#write5')
-    expect(status).to_contain_text('Apri SEQ2')
-    for _ in range(2):
-        b.key(7,1);b.key(7,0)
+    expect(status).to_contain_text('Ferma il sequencer')
+    b.w(0x2400f725,0)
     p.click('#write5')
     expect(status).to_contain_text('8 passi verificati')
     p.click('#seqClear');p.click('#read5')
@@ -50,21 +52,17 @@ with sync_playwright() as pw:
     assert p.locator('.cell button').first.get_attribute('aria-pressed')=='true'
     for field,v in [('note','67'),('vel','108'),('gate','83')]:
         expect(p.locator('[data-key='+field+']').first).to_have_value(v)
-    b.key(7,1);b.key(7,0)
-    for _ in range(2):b.key(6,1);b.key(6,0)
     p.select_option('#language','en');p.click('#synthTab');p.click('#pageARP')
     p.select_option('#sw5','64');p.select_option('#rat5',index=2)
     p.click('#rhythm5');expect(status).to_contain_text('ARP2 · OK')
     p.select_option('#pat5',index=5);p.fill('#prob5','67');p.click('#rhythm5')
     expect(status).to_contain_text('ARP2 · OK')
     p.fill('#prob5','0');p.click('#pull5');expect(p.locator('#prob5')).to_have_value('67')
-    b.key(6,1);b.key(6,0)
-    for _ in range(2):
-        b.key(7,1);b.key(7,0)
     p.click('#seqTab')
     p.select_option('#pat6',index=5);p.fill('#prob6','82');p.click('#rhythm6')
     expect(status).to_contain_text('SEQ2 · OK')
     p.fill('#prob6','0');p.click('#pull6');expect(p.locator('#prob6')).to_have_value('82')
+    for _ in range(2):b.key(7,1);b.key(7,0)
     p.check('#live6');b.pot(2,0);expect(p.locator('#prob6')).to_have_value('0')
     assert not errors,errors
     br.close()

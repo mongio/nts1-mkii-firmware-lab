@@ -80,7 +80,34 @@ static u32 link58(u32 cc,u32 v){
  return 0;
 }
 ENTRY void receive5(u32 cc,u32 v){
- if(v>127||link58(cc,v))return;
+ /* Direct edit: CC104=116, CC104=field, CC106=value.
+    One field per prefix. Never use S.pad (panel timers and preset index)
+    or touch the flash buffer during a job. Retain the old page protocol. */
+ if(v>127)return;
+ u32 field;
+ if(cc==105 && v==79){
+  reply5(v,(S.job||(BUS&3)||R.page>=5||S.pending)?2:B(0x2400f725)?1:61);
+  return;
+ }
+ if(!S.job && !(BUS&3)){
+  const u32 prefix=0x61314400;
+  u32 tag=W.tag;
+  if((tag&~255u)==prefix){
+   W.tag=0;
+   if(R.page>=5||S.pending)return;
+   if(cc==104 && tag==prefix && v<38){W.tag=prefix+64+v;return;}
+   if(cc==106 && tag>=prefix+64 && tag<prefix+102){
+    field=tag-prefix-64;
+    goto apply;
+   }
+   if(cc==106)return;
+  }
+  if(cc==104 && v==116){
+   if(R.page<5 && !S.pending)W.tag=prefix;
+   return;
+  }
+ }
+ if(link58(cc,v))return;
  if(cc==105){
   if(v==77){reply5(77,61);return;}
   if(v==78){reply5(78,R.page);return;}
@@ -97,12 +124,14 @@ ENTRY void receive5(u32 cc,u32 v){
  if(S.job || R.page<2 || R.page>3 || S.pending)return;
  if(cc==104){if(R.page==3&&v>=32&&v<64){S.pad=v+32;return;}S.pad=(v>=64 && v<102)?v:0;return;}
  if(cc!=106 || S.pad<64 || S.pad>=102)return;
- u32 field=S.pad-64,i=field>>2;
+ field=S.pad-64;
  S.pad=0;
  if(field>=32 && (field>=35)!=(R.page==3))return;
+apply:;
+ u32 i=field>>2;
  if(field<32 && B(0x2400f725))return;
  if(field>=32){
-  volatile Settings *s=CFG;
+  volatile Settings *s=field<35?&R.arp:&R.seq;
   switch((field-32)%3){
   case 0: if(v<=25)s->swing=v;break;
   case 1: if(v<=(s->mode==5?100:3))s->amount=v;break;

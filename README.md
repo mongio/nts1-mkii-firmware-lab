@@ -1,10 +1,10 @@
 # NTS-1 mkII firmware lab
 
-## MTXT-1 6.1 RC1 · ID 061 · Experimental
+## MTXT-1 6.1 RC2 · ID 061 · Experimental
 
 [Editor 6.1](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src61) · [Guida e compilazione locale](firmware/rev5/MTXT-1-v6.1.md)
 
-Prova prima l’editor sulla 060. Nuovi controlli per il backup logue, salvataggio file esplicito, preset e sequencer con rilettura. La 061 aggiunge SEQ2 per scrivere gli otto passi, pagine persistenti sul display e modifiche alle letture durante la riproduzione. Verifiche in emulazione, in attesa di conferma sul synth. Nessun VSB 061 incluso.
+La 6.1 RC2 è incorporata nell’editor ed è disponibile anche come [VSB separato](firmware/rev5/MTXT-1-v6.1-rc2.vsb). L’editor mostra la versione rilevata in accensione normale su KNOB e SOUND. Con la RC2 puoi scrivere gli otto passi a sequencer fermo e inviare swing e ratchet di ARP e SEQ dalla schermata normale. Con la 6.0 rimangono i comandi precedenti. Verifiche in emulazione completate, prova sullo strumento ancora da fare.
 
 ## MTXT-1 v6.0 RC1 · ID 060 · Global dal pannello e logo scorrevole
 

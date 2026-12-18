@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     const port=(name,id)=>Object.assign(new EventTarget(),{name,id,state:'connected',open:async()=>{},close:async()=>{}});
     const rx=port('KNOB','i'),tx=port('SOUND','o');
     window.sent=[];
-    tx.send=(data,t)=>sent.push([Array.from(data),t]);
+    tx.send=(data,t)=>{if(data[1]===105&&data[2]===77){receive([data[0],111,77]);receive([data[0],112,60])}else sent.push([Array.from(data),t])};
     window.receive=data=>rx.onmidimessage({data});
     Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>({inputs:new Map([['i',rx]]),outputs:new Map([['o',tx]])})});
     """)
@@ -24,6 +24,7 @@ with sync_playwright() as pw:
     p.select_option('#portIn','i')
     p.select_option('#portOut','o')
     p.select_option('#channel','3')
+    expect(p.locator('#fwBadge')).to_contain_text('6.0 · ID 060')
     assert p.locator('#keybed button').count()==18
     assert p.locator('#rotors .dial').count()==3
     assert not messages()
@@ -91,14 +92,14 @@ with sync_playwright() as pw:
         p.click('#page'+page)
         assert p.locator('#voicePanel').evaluate('el=>el.scrollWidth<=el.clientWidth')
     p.click('#fwTab')
-    p.click('#builtIn60')
+    p.click('#builtIn61')
     expect(p.locator('#fileStatus')).to_contain_text('512')
-    expect(p.locator('#dest')).to_have_text('MTXT-1 6.0 · ID 060')
-    expect(p.locator('#digest')).to_have_text('5ebd154c1f1ed5745ba49108fd94b8ca141aee61f97bff6d8c202314e7c1f754')
+    expect(p.locator('#dest')).to_have_text('MTXT-1 6.1 · ID 061')
+    expect(p.locator('#digest')).to_have_text('d07f298cd622dcc89ff54a9e3dd04cc519a98ea716af2e0c27a85807d0e087f1')
     expect(p.locator('#install')).to_be_disabled()
     assert not messages()
     p.set_input_files('#vsb',dict(name='broken.vsb',mimeType='application/octet-stream',buffer=b'bad'))
-    expect(p.locator('#dest')).not_to_contain_text('060')
+    expect(p.locator('#dest')).not_to_contain_text('061')
     expect(p.locator('#install')).to_be_disabled()
     assert not errors,errors
     print('PASS contextual CC, logue mapping, MIDI clock, notes, drag, multitouch, cancellation, IT/EN, mobile')
