@@ -1,8 +1,14 @@
 # NTS-1 mkII firmware lab
 
+## MTXT-1 6.1 RC1 · ID 061 · Experimental
+
+[Editor 6.1](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src61) · [Guida e compilazione locale](firmware/rev5/MTXT-1-v6.1.md)
+
+Prova prima l’editor sulla 060. Nuovi controlli per il backup logue, salvataggio file esplicito, preset e sequencer con rilettura. La 061 aggiunge SEQ2 per scrivere gli otto passi, pagine persistenti sul display e modifiche alle letture durante la riproduzione. Verifiche in emulazione, in attesa di conferma sul synth. Nessun VSB 061 incluso.
+
 ## MTXT-1 v6.0 RC1 · ID 060 · Global dal pannello e logo scorrevole
 
-[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v6.0-rc1.vsb) · [Editor 6.0](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src60) · [Guida](firmware/rev5/MTXT-1-v6.0.md)
+[VSB](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/firmware/rev5/MTXT-1-v6.0-rc1.vsb) · [Editor 6.0](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/9fa88aa318b455ae014ed9d4cb0d0eaa2b7c484d/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src60) · [Guida](firmware/rev5/MTXT-1-v6.0.md)
 
 PC.r e PC.t tra APO e CAL. TYPE seleziona, B modifica, REVERB annulla, ARP salva sulle due voci PC. La build 060 è stata installata, avviata e provata nelle sue funzioni su un NTS-1 mkII fisico. La validazione hardware non è ancora completa.
 

@@ -97,7 +97,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <header>
 <div class="brand">
 <svg width="37" height="32" viewBox="0 0 37 32" fill="none" stroke="#78efd2" stroke-width="3"><path d="M1 22h6V10h7v12h7V10h7v12h8"/></svg>
-<h1>MTXT-1 <em>v6.0</em></h1><span class="tag">Mario Texture</span>
+<h1>MTXT-1 <em>v6.1</em></h1><span class="tag">Mario Texture</span>
 </div>
 <select aria-label="Lingua / Language" id="language"><option value="it">Italiano</option><option value="en">English</option></select>
 <nav aria-label="Sezioni"><button id="synthTab" class="on" aria-pressed="true">Editor MIDI</button><button id="seqTab" aria-pressed="false">Sequencer</button><button id="presetTab">Preset</button><button id="globalTab">Global</button><button id="libTab">Librarian</button><button id="fwTab" aria-pressed="false">Installer USB</button></nav>
@@ -119,7 +119,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
  <p>Ferma SEQ sul synth. Leggi gli 8 passi oppure modifica la griglia. Premi il numero di un passo per alternare nota e pausa.</p>
  <div id="grid"></div>
  <div class="row"><button id="read5">Leggi dal synth</button><button id="seqClear">Azzera griglia</button><button class="primary" id="write5">Scrivi 8 passi</button><output role="status" id="seqMsg"></output></div>
- <p>Per scrivere, fai doppio clic su ARP sul synth e apri ARP2. Dopo la scrittura esci con ARP e premi SEQ per ascoltare. Regola il tempo sul synth.</p>
+ <p>6.1 · Doppio clic su SEQ per aprire SEQ2. Con firmware 6.0 usa ARP2. Scrivi gli 8 passi, esci con lo stesso tasto e premi SEQ per ascoltare.</p>
 </div>
 <div class="box"><h3>MTXT-1 · SEQ2</h3>
 <div class="row"><label>Swing %<select id="sw6"><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option><option>61</option><option>62</option><option>63</option><option>64</option><option>65</option><option>66</option><option>67</option><option>68</option><option>69</option><option>70</option><option>71</option><option>72</option><option>73</option><option>74</option><option>75</option></select></label>
@@ -128,20 +128,20 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <label><input id="live6" type="checkbox"> Live IN</label><button id="pull6">↓ SEQ2</button><button id="rhythm6">Invia a SEQ2</button></div>
 <p>Swing e ratchet valgono per tutta la sequenza. Per inviarli, fai doppio clic su SEQ sul synth e apri SEQ2.</p></div>
 </section>
-<div id="sound"><div class="box"><h3>MTXT-1 · ARP2</h3>
-<div class="row"><label>Swing %<select id="sw5"><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option><option>61</option><option>62</option><option>63</option><option>64</option><option>65</option><option>66</option><option>67</option><option>68</option><option>69</option><option>70</option><option>71</option><option>72</option><option>73</option><option>74</option><option>75</option></select></label>
-<label hidden id="hp5">HUMN %<input type="number" id="prob5" min="0" max="100" value="0"></label><label>Ratchet<select id="rat5"><option>×1 OFF</option><option>×2</option><option>×3</option><option>×4</option></select></label>
-<label>TYPE<select id="pat5"><option>ALL</option><option>EVEN</option><option>ODD</option><option>RAND</option><option>LAST</option><option>HUMN</option></select></label>
-<label><input id="live5" type="checkbox"> Live IN</label><button id="pull5">↓ ARP2</button><button id="rhythm5">Invia ad ARP2</button></div></div><div class="box intro" id="arps">
-<div class="row spread"><h3>Arpeggiatore</h3><span class="tag">PROFILO MIDI · REV 4</span></div>
+<div id="sound"><div class="box intro" id="arps">
+<div class="row spread"><h3>Arpeggiatore</h3><span class="tag">ONE / FREE · CC 85 / 117–119</span></div>
 <div class="arpgrid">
 <label>Modalità<select id="arpMode"></select></label>
 <label>Scala<select id="arpScale"></select></label>
 <label>Pattern<select id="arpPattern"></select></label>
 <label>Stato<select id="arpLatch"></select></label>
 </div>
-<p>I controlli ONE / FREE usano la mappa CC della Rev. 4. Controlla il profilo prima di inviare parametri a una revisione diversa. Per KEYS usa il pannello del synth, se supportato.</p><p id="arpHelp"></p><output id="monitor">Note MIDI in ingresso · in attesa</output>
-</div>
+<p>Seleziona KEYS sul synth. Per inviare swing e ratchet apri ARP2 con un doppio clic su ARP.</p><p id="arpHelp"></p><output id="monitor">Note MIDI in ingresso · in attesa</output>
+<div id="arpKnobs"></div><div class="box"><h3>MTXT-1 · ARP2</h3>
+<div class="row"><label>Swing %<select id="sw5"><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option><option>61</option><option>62</option><option>63</option><option>64</option><option>65</option><option>66</option><option>67</option><option>68</option><option>69</option><option>70</option><option>71</option><option>72</option><option>73</option><option>74</option><option>75</option></select></label>
+<label hidden id="hp5">HUMN %<input type="number" id="prob5" min="0" max="100" value="0"></label><label>Ratchet<select id="rat5"><option>×1 OFF</option><option>×2</option><option>×3</option><option>×4</option></select></label>
+<label>TYPE<select id="pat5"><option>ALL</option><option>EVEN</option><option>ODD</option><option>RAND</option><option>LAST</option><option>HUMN</option></select></label>
+<label><input id="live5" type="checkbox"> Live IN</label><button id="pull5">↓ ARP2</button><button id="rhythm5">Invia ad ARP2</button></div></div></div>
 <div id="controls"></div>
 <div class="box" id="memory"><div class="row"><button id="saveDirect" class="primary">Salva su NTS-1…</button><small>Invia prima i parametri modificati. Il preset memorizza il suono attivo sul synth.</small></div>
 <div class="row spread"><h3>Memorie locali</h3><span class="kicker">8 slot · valori CC</span></div>
@@ -213,11 +213,11 @@ const dictionary=new Map(Object.entries({
  "Canale": "Channel",
  "Modalità locale. Trascina le manopole in verticale o usa i tasti freccia. Nessun dato inviato.": "Local mode. Drag the knobs vertically or use the arrow keys. No data sent.",
  "Arpeggiatore": "Arpeggiator",
- "PROFILO MIDI · REV 4": "MIDI PROFILE · REV 4",
+ "ONE / FREE · CC 85 / 117–119": "MIDI PROFILE · REV 4",
  "Modalità": "Mode",
  "Scala": "Scale",
  "Stato": "State",
- "I controlli ONE / FREE usano la mappa CC della Rev. 4. Controlla il profilo prima di inviare parametri a una revisione diversa. Per KEYS usa il pannello del synth, se supportato.": "ONE and FREE use the Rev. 4 CC map. Check the profile before sending parameters to a different revision. Select KEYS on the synth panel if supported.",
+ "Seleziona KEYS sul synth. Per inviare swing e ratchet apri ARP2 con un doppio clic su ARP.": "Select KEYS on the synth. Double-tap ARP to open ARP2 before sending swing and ratchets.",
  "Note MIDI in ingresso · in attesa": "MIDI notes in · waiting",
  "Memorie locali": "Local presets",
  "Salva su NTS-1…": "Save to NTS-1…",
@@ -400,7 +400,7 @@ const dictionary=new Map(Object.entries({
  "Nota":"Note",
  "Sequencer interno · NTS-1 mkII":"Internal sequencer · NTS-1 mkII",
  "Ferma SEQ sul synth. Leggi gli 8 passi oppure modifica la griglia. Premi il numero di un passo per alternare nota e pausa.":"Stop SEQ on the synth. Read the 8 steps or edit the grid. Click a step number to toggle between a note and a rest.",
- "Per scrivere, fai doppio clic su ARP sul synth e apri ARP2. Dopo la scrittura esci con ARP e premi SEQ per ascoltare. Regola il tempo sul synth.":"Double-click ARP on the synth to open ARP2 before writing. After writing, press ARP to exit and SEQ to listen. Set tempo on the synth.",
+ "6.1 · Doppio clic su SEQ per aprire SEQ2. Con firmware 6.0 usa ARP2. Scrivi gli 8 passi, esci con lo stesso tasto e premi SEQ per ascoltare.":"6.1 · Double-tap SEQ to open SEQ2. With 6.0 use ARP2. After writing, press the same button to exit and SEQ to listen. Set tempo on the synth.",
  "Swing e ratchet valgono per tutta la sequenza. Per inviarli, fai doppio clic su SEQ sul synth e apri SEQ2.":"Swing and ratchet apply to the entire sequence. To send them, double-click SEQ on the synth to open SEQ2.",
  "Azzera griglia":"Clear grid",
  "Disattivare gli 8 passi nella griglia?":"Turn off all 8 steps in the grid?",
@@ -543,7 +543,9 @@ function makeKnob(group,cc,name,bank){
 }
 for(const [title,...params] of banks){
  const card=document.createElement('article');card.innerHTML='<h3></h3><div class="bank"></div>';
- paint(card.firstChild,title);$('controls').append(card);
+ paint(card.firstChild,title);
+ if(params[0][0]===117){card.firstChild.remove();$('arpKnobs').append(card)}
+ else $('controls').append(card);
  for(const [cc,name] of params)makeKnob(title,cc,name,card.lastChild)
 }
 function syncPorts(){
@@ -671,7 +673,11 @@ function rx5(data){
  if(data[1]===112&&p.tag)p.done(data[2]);
 }
 async function transfer5(action){
- if(busy5)return;
+ if(busy5){
+  if(action.startsWith('live'))return;
+  for(let i=0;i<60&&busy5;i++)await new Promise(r=>setTimeout(r,25));
+  if(busy5){paint($('seqMsg'),'MIDI busy');return}
+ }
  const out=currentOutput(),input=listener,ch=channel();
  const say=s=>{paint($('deviceStatus'),s);if(action==='read'||action==='write')paint($('seqMsg'),s)};
  if(!out||!input){say('Seleziona KNOB e SOUND.');return}
@@ -687,9 +693,9 @@ async function transfer5(action){
    try{send(105,id)}catch(e){clearTimeout(timer);pending5=null;fail(e)}
   });
  }
- let changed=false;
+ let changed=false,stepBase=64;
  async function put(field,v){
-  changed=true;send(104,64+field);send(106,v);
+  changed=true;send(104,(field<32?stepBase:64)+field);send(106,v);
   if(await get(field)!==v)throw Error('Rilettura diversa dal valore inviato.');
  }
  const auto=action.startsWith('live');
@@ -707,7 +713,7 @@ async function transfer5(action){
   }
   // Capability check for device transfers only. Never sets the installed ID.
   const rev=await get(77);
-  if(![50,51,52,53,54,55,56,57,58,59,60].includes(rev))throw Error('Revisione non riconosciuta.');
+  if(![50,51,52,53,54,55,56,57,58,59,60,61].includes(rev))throw Error('Revisione non riconosciuta.');
   if(action==='probe'){
    const it=language==='it';
    if(rev>=56){say(it?"P01–P32 · Doppio OSC per caricare, doppio FILTER per salvare. TYPE sceglie, lo stesso tasto conferma. MOD annulla. Ferma ARP e SEQ.":"P01–P32 · Double OSC to load, double FILTER to save. Select with TYPE, confirm with the same button. MOD cancels. Stop ARP and SEQ.");return}
@@ -755,12 +761,19 @@ async function transfer5(action){
    pat.onchange();say((isSeq?'SEQ2':'ARP2')+' · OK');return;
   }
   if(action==='write'){
-   if(await get(78)!==2)throw Error('Apri ARP2 con doppio clic su ARP.');
+   const page=await get(78);
+    if(page===3&&rev>=61)stepBase=32;
+    else if(page!==2)throw Error(rev>=61?(language==='it'?'Apri SEQ2 con doppio clic su SEQ.':'Double-tap SEQ to open SEQ2.'):'Apri ARP2 con doppio clic su ARP.');
+    if(!steps.some(s=>s.on)&&!confirm(language==='it'?'Tutti i passi sono in pausa. La sequenza sarà muta. Continuare?':'All steps are rests. The sequence will be silent. Continue?'))return;
     if(!questionUI('Sostituire la sequenza interna del synth con questi 8 passi?'))return;
     for(let i=0;i<8;i++){
      const s=steps[i];
      say('Scrittura e verifica… '+(i+1)+'/8');
      for(const [j,v] of [[1,s.note],[2,s.vel],[3,s.gate],[0,s.on?1:2]])await put(i*4+j,v);
+    }
+    for(let i=0;i<8;i++){
+     const s=steps[i];
+     for(const [j,v] of [[0,s.on?1:2],[1,s.note],[2,s.vel],[3,s.gate]])if(await get(i*4+j)!==v)throw Error('SEQ · '+(i+1)+' · MIDI '+j)
     }
     say('8 passi verificati sul synth.');
   }else if(action==='read'){
@@ -918,7 +931,7 @@ $('normalRead').onclick=async()=>{
    p.rx.addEventListener('midimessage',read);
    try{p.tx.send([status,105,77])}catch{finish(null)}
   });
-  if(![50,51,52,53,54,55,56,57,58,59,60].includes(id)||!still(p))throw Error();
+  if(![50,51,52,53,54,55,56,57,58,59,60,61].includes(id)||!still(p))throw Error();
   setInstalled(id);paint($('normalID'),title5(id));
  }catch{paint($('normalID'),'ID non rilevato. Verifica accensione normale, canale e MIDI RX.')}
  finally{busy=false;ui()}
@@ -1165,7 +1178,7 @@ ui();tab(false);
 <p id="libHelp"></p>
 <div class="row"><button id="bGlobal">Global</button><button id="bUnit">Logue Units</button><button id="bPreset">P01 – P32</button>
 <label>CH <select id="libCh"></select></label><span id="libPorts"></span></div>
-<p id="libMsg" role="status"></p><style>#gGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px;margin:16px 0}#gGrid section{display:block;background:#222931;border:1px solid #48525d;border-radius:12px;padding:13px}#gGrid h3{margin:0 0 12px;color:#7fddca}#gGrid label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}#gGrid select{max-width:57%}#gNotes{line-height:1.55}</style>
+<p id="libMsg" role="status"></p><div id="ready61" hidden><button class="primary" id="save61"></button> <button id="fallback61">Download</button> <output id="saved61"></output></div><style>#gGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px;margin:16px 0}#gGrid section{display:block;background:#222931;border:1px solid #48525d;border-radius:12px;padding:13px}#gGrid h3{margin:0 0 12px;color:#7fddca}#gGrid label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}#gGrid select{max-width:57%}#gNotes{line-height:1.55}</style>
 <div id="gTools" hidden><div class="row"><button id="gRead" class="primary"></button><button id="gUndo"></button><button id="gWrite"></button></div><div id="gGrid"></div><p id="gNotes"></p></div><div id="uTools"><div class="row"><button id="scanUnits" class="primary">Retrieve</button><button id="uExport"></button><button id="uBackup"></button></div><div id="banks"></div>
 <div class="row"><input type="file" id="unitFile" accept=".nts1mkiiunit"><strong id="unitName"></strong></div>
 <div class="row"><span id="destination"></span><button id="putUnit" disabled class="primary">Send</button></div>
@@ -1258,7 +1271,7 @@ ui();tab(false);
   dlg.querySelector('fieldset').hidden=true;
   $('bUnit').setAttribute('aria-pressed','false');$('bGlobal').setAttribute('aria-pressed','true');
   dlg.querySelector('h2').textContent='MTXT-1 · Global';
-  $('libHelp').textContent=L('Firmware 059/060 · Accensione normale. Seleziona il canale attivo, ferma SEQ e ARP e leggi i valori salvati. Le modifiche avranno effetto al riavvio.','Firmware 059/060 · Normal boot. Select the active channel, stop SEQ and ARP and read stored settings. Changes apply after restart.');
+  $('libHelp').textContent=L('Firmware 059/060/061 · Accensione normale. Seleziona il canale attivo e leggi i valori salvati. Ferma SEQ e ARP prima di scrivere. Le modifiche avranno effetto al riavvio.','Firmware 059/060/061 · Normal boot. Select the active channel and read stored settings. Stop SEQ and ARP before writing. Changes apply after restart.');
   $('gRead').textContent=L('Leggi Global','Read globals');$('gWrite').textContent=L('Salva su NTS-1','Save to NTS-1');$('gUndo').textContent=L('Annulla modifiche','Undo changes');
   $('gNotes').textContent=L('MIDI RX disattivato blocca anche i CC dell’editor. Per riattivarlo accendi tenendo REVERB, scegli MIDI RX con TYPE, imposta B su 1 e salva con ARP. Per calibrare il touch scegli invece la calibrazione e premi ARP senza toccare la tastiera.','Disabling MIDI RX also blocks editor CCs. To enable it, power on holding REVERB, select MIDI RX with TYPE, set B to 1 and save with ARP. For touch calibration select calibration instead and press ARP without touching the keyboard.');
   const on=['Off','On'],pol=[L('Positiva','Positive'),L('Negativa','Negative')];
@@ -1294,14 +1307,33 @@ ui();tab(false);
   $('gTools').hidden=true;dlg.querySelector('fieldset').hidden=false;$('bGlobal').setAttribute('aria-pressed','false');dlg.querySelector('h2').textContent='MTXT-1 · Librarian';
   $('pTools').hidden=!p;$('uTools').hidden=p;
   $('bPreset').setAttribute('aria-pressed',String(p));$('bUnit').setAttribute('aria-pressed',String(!p));
-  $('libHelp').textContent=p?L('● occupato · ○ libero · · da leggere. Ferma SEQ e ARP ed esci dalle pagine di modifica. Salva il suono attivo sul synth, inclusi i parametri già inviati dall’editor.','● used · ○ empty · · unread. Stop SEQ and ARP and exit edit pages. Save captures the current synth sound including parameters already sent from the editor.'):L('Retrieve legge i 48 slot. Scegli uno slot per esportare, installare o sostituire una unità.','Retrieve reads all 48 slots. Select a slot to export, install or replace a unit.');
+  $('libHelp').textContent=p?L('● occupato · ○ libero · · da leggere. Per caricare o salvare ferma SEQ e ARP ed esci dalle pagine di modifica. Carica sostituisce il suono attivo. Salva copia il suono attivo nello slot selezionato.','● used · ○ empty · · unread. Stop SEQ and ARP and exit edit pages. Save captures the current synth sound including parameters already sent from the editor.'):L('Retrieve legge solo i nomi e le intestazioni dei 48 slot. Scegli uno slot per esportare, installare o sostituire una unità.','Retrieve reads only the names and headers of all 48 slots. Select a slot to export, install or replace a unit.');
   msg.textContent='';presetGrid()
  }
  $('bPreset').onclick=()=>mode(true);$('bUnit').onclick=()=>mode(false);
  $('presetTab').onclick=()=>{$('libTab').onclick();mode(true)};
  $('saveDirect').onclick=()=>{$('presetTab').click();$('pSave').focus()};
- const titles={pRead:['Leggi 32 preset','Retrieve 32 presets'],pLoad:['Richiama','Load'],pSave:['Salva dal synth','Save from synth'],pExport:['Esporta preset','Export preset'],pImport:['Importa nello slot','Import to slot'],uExport:['Esporta unità','Export unit'],uBackup:['Backup unità','Back up units'],pBackup:['Backup preset','Back up presets'],allBackup:['Backup completo','Backup all'],restore:['Ripristina archivio','Restore archive']};
+ const titles={pRead:['Leggi 32 preset','Retrieve 32 presets'],pLoad:['Carica preset sul synth','Load preset on synth'],pSave:['Salva suono nello slot','Save sound to slot'],pExport:['Esporta preset','Export preset'],pImport:['Importa nello slot','Import to slot'],uExport:['Esporta unità','Export unit'],uBackup:['Backup unità','Back up units'],pBackup:['Backup preset','Back up presets'],allBackup:['Backup completo','Backup all'],restore:['Ripristina archivio','Restore archive']};
  for(const id of Object.keys(titles))$(id).onclick=()=>work(id);
+ function offer61(name,data){
+  const blob=new Blob([data],{type:'application/octet-stream'});
+  const info=$('saved61'),button=$('save61');
+  $('ready61').hidden=false;button.textContent=L('Salva file con nome…','Save file as…');
+  info.textContent=name;
+  $('fallback61').onclick=()=>{download(name,blob);info.textContent=L('Controlla i download del browser · ','Check browser downloads · ')+name};
+  button.hidden=!window.showSaveFilePicker;
+  button.onclick=async()=>{
+   try{
+    if(!window.showSaveFilePicker){
+     download(name,blob);info.textContent=L('Download richiesto. Controlla i download del browser · ','Check browser downloads · ')+name;return
+    }
+    const handle=await window.showSaveFilePicker({suggestedName:name});
+    const writer=await handle.createWritable();await writer.write(blob);await writer.close();
+    info.textContent=L('Salvato · ','Saved · ')+handle.name
+   }catch(e){if(e.name!=='AbortError')info.textContent=e.message}
+  };
+  if(!window.showSaveFilePicker)$('fallback61').onclick()
+ }
  function download(name,data){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
@@ -1322,6 +1354,11 @@ ui();tab(false);
  async function archive(io,kind){
   const records=[];
   const keep=async(k,i,b)=>records.push([k,i,b?encode(b):null,b?await sha(b):null]);
+  if(kind!=='pBackup')for(const k of order)for(let i=0;i<count[k];i++){
+   msg.textContent='Backup · '+names[k]+' '+num(i);
+   const h=await io.readSlot(k,i);
+   await keep(k,i,h?await io.dump(k,i,h):null)
+  }
   if(kind!=='uBackup'){
    await io.version();
    for(let i=0;i<32;i++){
@@ -1329,14 +1366,10 @@ ui();tab(false);
     await keep(0,i,await io.readPreset(i))
    }
   }
-  if(kind!=='pBackup')for(const k of order)for(let i=0;i<count[k];i++){
-   msg.textContent='Backup · '+names[k]+' '+num(i);
-   const h=await io.readSlot(k,i);
-   await keep(k,i,h?await io.dump(k,i,h):null)
-  }
   const body=JSON.stringify({format:'MTXT-1/1',kind,records});
-  download('MTXT-1-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.mtxtbackup',JSON.stringify({body,sha256:await sha(new TextEncoder().encode(body))}));
-  msg.textContent=L('Backup verificato · ','Backup verified · ')+records.filter(r=>r[2]).length+' / '+records.length;
+  offer61('MTXT-1-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.mtxtbackup',JSON.stringify({body,sha256:await sha(new TextEncoder().encode(body))}));
+  const used=records.filter(r=>r[2]).length;
+  msg.textContent=L('Backup completo · ','Backup complete · ')+records.length+L(' slot letti · ',' slots read · ')+used+L(' occupati · ',' used · ')+(records.length-used)+L(' vuoti',' empty');
  }
  async function restoreAll(io){
   const file=$('archiveFile').files[0];require(file&&file.size<5000000);
@@ -1455,7 +1488,7 @@ ui();tab(false);
   const m=bank,s=slot,prior=session,old=rows[m][s];
   if(write===true&&$('putUnit').disabled)return;
   if(!write)reset();
-  lock(true);msg.textContent='MIDI SysEx…';
+  $('ready61').hidden=true;lock(true);msg.textContent='MIDI…';
   let sent=false,reading=null;
   try{
    const io=await navigator.requestMIDIAccess({sysex:true});
@@ -1513,9 +1546,10 @@ ui();tab(false);
      try{send(105,id)}catch(e){done(null,e.message)}
     })
    }
+   let presetRev=0;
    async function version(){
-    if(![58,59,60].includes(await get(77)))throw Error(L('Serve il firmware MTXT-1 058/059/060','Requires MTXT-1 firmware 058/059/060'));
-    if(await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active page on the synth'))
+    presetRev=await get(77);if(![58,59,60,61].includes(presetRev))throw Error(L('Serve il firmware MTXT-1 058/059/060/061','Requires MTXT-1 firmware 058/059/060/061'));
+    if((presetRev<61||!['pRead','pExport','pBackup','allBackup'].includes(write))&&await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active page on the synth'))
    }
    async function select(i){
     require(i>=0&&i<32);for(const v of [119,120,i])send(104,v);
@@ -1533,13 +1567,26 @@ ui();tab(false);
     throw Error('Timeout · MTXT')
    }
    async function query(i){
-    await select(i);const exists=await job(80)===0;ps[i]=exists||null;return exists
+    for(let n=0;n<3;n++)try{
+     await select(i);const exists=await job(80)===0;ps[i]=exists||null;return exists
+    }catch(e){if(n===2||!/buSY|Timeout/.test(e.message))throw e;await pause(120)}
    }
    async function readPreset(i){
-    if(!await query(i))return null;
-    const raw=[];
-    for(let j=0;j<613;j++)raw.push(await get(90+j%32));
-    const b=checkPreset(unpack(raw));require(u32(b,4)===i);return b
+    for(const width of [8,2,1]){
+     try{
+      if(!await query(i))return null;
+      const raw=[];
+      for(let j=0;j<613;j+=width){
+       const group=Array.from({length:Math.min(width,613-j)},(_,n)=>get(90+(j+n)%32));
+       const result=await Promise.allSettled(group);
+       for(const r of result){if(r.status==='rejected')throw r.reason;raw.push(r.value)}
+      }
+      const b=checkPreset(unpack(raw));require(u32(b,4)===i);return b
+     }catch(e){
+      if(width===1||e.message==='buSY')throw Error(label(i)+' · '+e.message);
+      await pause(180)
+     }
+    }
    }
    async function importPreset(i,b){
     checkPreset(b);await select(i);require(await get(83)===8);
@@ -1551,7 +1598,17 @@ ui();tab(false);
     await job(84);
     const copy=await readPreset(i);require(copy&&equal(b.slice(12,528),copy.slice(12,528)))
    }
-   function dump(k,i,h){
+   async function dump(k,i,h){
+    const first=await fetchUnit61(k,i,h);
+    if(!first.crc){
+     msg.textContent=names[k]+num(i)+L(' · Seconda lettura di controllo',' · Verifying second read');
+     await pause(80);
+     const second=await fetchUnit61(k,i,h);
+     if(!equal(first.b,second.b))throw Error(names[k]+num(i)+' · '+L('Le due letture sono diverse','Readback mismatch'))
+    }
+    return first.b
+   }
+   function fetchUnit61(k,i,h){
     return new Promise((ok,no)=>{
      let timer,idx=0,last=-1,all=[];
      const done=(v,err)=>{clearTimeout(timer);rx.removeEventListener('midimessage',read);err?no(Error(err)):ok(v)};
@@ -1562,14 +1619,21 @@ ui();tab(false);
       if(d[6]!==74||d[7]!==k||d[8]!==i)return;
       try{
        if(last<0)last=d[10];
-       require(last<=13&&d[9]===idx&&last===d[10]&&idx<=last);
+       if(!(last<=13&&d[9]===idx&&last===d[10]&&idx<=last))throw Error('SysEx #'+d[9]+'/'+d[10]+' · expected '+idx);
+       if(d.length<=12)throw Error(L('Risposta senza dati','Empty unit response'));
        const bytes=unpack(d.slice(11,-1));
-       require(bytes.length<=3573&&bytes.length>0&&all.length+bytes.length<=caps[k]);
+       if(!bytes.length||bytes.length>3573||all.length+bytes.length>caps[k])throw Error('Block size '+bytes.length+' / '+all.length);
        all.push(...bytes);
-       if(idx++!==last){arm();return}
+       if(idx!==last){idx++;arm();return}
        const raw=Uint8Array.from(all),b=raw.slice(8);
-       require(equal(wrap(b),raw)&&same(checkUnit(b,k),h));done(b)
-      }catch(e){done(null,names[k]+num(i)+' · '+e.message)}
+       if(raw.length<8||u32(raw,0)!==b.length)throw Error('Size '+b.length+' / '+(raw.length>=8?u32(raw,0):'?'));
+       const crc=u32(raw,4),calc=u32(wrap(b),4);
+       if(crc&&crc!==calc)throw Error('CRC32 '+crc.toString(16)+' / '+calc.toString(16));
+       if(u32(b,0)!==0x464c457f)throw Error('ELF · '+Array.from(b.slice(0,4)).join('-'));
+       let info;try{info=checkUnit(b,k)}catch{throw Error('SDK2 · .unit_header / type')}
+       if(!same(info,h))throw Error('ID '+h.id+' / '+info.id);
+       done({b,crc})
+      }catch(e){done(null,names[k]+num(i)+' · SysEx '+idx+'/'+last+' · '+d.length+' B · '+e.message)}
      };
      arm();rx.addEventListener('midimessage',read);
      try{tx.send([...prefix,26,k,i,247])}catch(e){done(null,e.message)}
@@ -1587,10 +1651,13 @@ ui();tab(false);
    }
    if(typeof write==='string'){
     if(write==='gRead'||write==='gWrite'){
-     if(![59,60].includes(await get(77)))throw Error(L('Global richiede MTXT-1 059/060','Global requires MTXT-1 059/060'));
-     if(await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active synth page'));
+     const currentRev=await get(77);if(![59,60,61].includes(currentRev))throw Error(L('Global richiede MTXT-1 059/060/061','Global requires MTXT-1 059/060/061'));
+     if((write==='gWrite'||currentRev<61)&&await get(78)!==0)throw Error(L('Chiudi la pagina attiva sul synth','Close the active synth page'));
      const values=async()=>{const a=[];for(let i=0;i<17;i++){const v=await get(44+i);require(v<fields[i].length);a.push(v)}return a};
-     const read=async()=>{await select(0);await job(40);return values()};
+     const read=async()=>{
+      for(let n=0;n<3;n++)try{await select(0);await job(40);return await values()}
+      catch(e){if(n===2||!/buSY|Timeout/.test(e.message))throw e;await pause(120)}
+     };
      let a=await read();
      if(write==='gWrite'){
       if(gSession!==sessionKey||!snapshot||!equal(snapshot,a))throw Error(L('Valori o porte cambiati. Rileggi Global.','Settings or ports changed. Read globals again.'));
@@ -1603,7 +1670,8 @@ ui();tab(false);
       sent=true;await job(42);a=await read();require(equal(a,next));sent=false
      }
      snapshot=a;gSession=sessionKey;fields.forEach((s,i)=>s.selectedIndex=a[i]);
-     msg.textContent=(write==='gWrite'?L('Salvataggio verificato. Riavvia il synth.','Save verified. Restart synth.'):L('Valori salvati','Stored settings'))+' · CH '+(a[11]+1);return
+     msg.textContent=(write==='gWrite'?L('Salvataggio verificato. Riavvia il synth.','Save verified. Restart synth.'):L('Valori salvati','Stored settings'))+' · CH '+(a[11]+1);
+     if(write==='gWrite')alert(L('Salvataggio verificato. Spegni e riaccendi NTS-1 per attivare i nuovi Global. Poi seleziona il canale ','Save verified. Power cycle NTS-1 to activate the new settings. Then select channel ')+(a[11]+1));return
     }
     const api={version,readSlot,dump,put,readPreset,importPreset};
     if(write.endsWith('Backup'))return await archive(api,write);
@@ -1611,8 +1679,8 @@ ui();tab(false);
     if(write==='uExport'){
      require(prior===sessionKey&&old?.id&&same(old,await readSlot(m,s)));
      const data=await dump(m,s,old);
-     download(names[m]+'-'+num(s)+'-'+old.name.replace(/[^a-z0-9_-]/gi,'_')+'.nts1mkiiunit',data);
-     msg.textContent=old.name+' · CRC32 OK';return
+     offer61(names[m]+'-'+num(s)+'-'+old.name.replace(/[^a-z0-9_-]/gi,'_')+'.nts1mkiiunit',data);
+     msg.textContent=old.name+L(' · Esportazione verificata',' · Export verified');return
     }
     const i=selected;
     await version();
@@ -1623,11 +1691,11 @@ ui();tab(false);
       try{await query(j)}catch(e){ps[j]='!';throw Error(label(j)+' · '+e.message)}
       presetGrid()
      }
-     msg.textContent=ps.filter(x=>x===true).length+' / 32';return
+     const n=ps.filter(x=>x===true).length;msg.textContent=n+' / 32'+L(' occupati · ',' used · ')+(32-n)+L(' vuoti',' empty');return
     }
     if(write==='pExport'){
      const b=await readPreset(i);if(!b)throw Error('EmPt');
-     download(label(i)+'.mtxtpreset',b)
+     offer61(label(i)+'.mtxtpreset',b)
     }else if(write==='pLoad'){
      if(!confirm(L('Sostituire il suono attivo con ','Replace current sound with ')+label(i)+'?'))return;
      await select(i);await job(81);ps[i]=true
