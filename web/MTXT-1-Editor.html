@@ -112,7 +112,13 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 #unitHint,#blend{margin-top:12px}#unitHint button{padding:5px 9px;min-height:30px;font-size:13px}
 #keyStrip{border-top:1px solid var(--line);margin:18px 0 12px;padding-top:12px;gap:8px}
 #keyStrip label,#blend{display:flex;align-items:center;gap:8px;font:13px var(--font)}
-#voicePanel input{accent-color:var(--accent)}#blend input{width:60%}
+#voicePanel input{accent-color:var(--accent)}#blend{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:12px 14px;background:#13171b;border-radius:9px}
+#blend output{font-size:14px;color:var(--accent)}
+#blend label{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+#blend input{flex:1;min-width:60px;width:100%;margin:0;cursor:pointer}
+#blend button{min-height:29px;font-size:12px;padding:4px 10px}
+#blend b{font-weight:500;color:var(--soft)}
+#blend .row{gap:7px}
 #strength{min-width:3ch}#monitor{max-width:100%}
 #keybed{position:relative;display:flex;isolation:isolate;height:clamp(115px,14vw,164px);touch-action:none;user-select:none;-webkit-user-select:none}
 #keybed button{border:2px solid #121619;color:#30383e;background:#e6e9e3;flex:1;min-width:0;display:grid;align-content:end;justify-items:center;gap:4px;padding:0 0 9px;border-radius:5px 5px 9px 9px;box-shadow:inset 0 -4px #0003;touch-action:none;font:600 14px var(--font)}
@@ -161,7 +167,11 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
  <div id="modules"></div>
  <div class="row spread" id="layers"><h3 id="modName"></h3><div class="row"><button id="mainLayer"></button><button id="secondLayer"></button></div></div>
  <div id="rotors"></div>
- <label id="blend" hidden>Mix <input type="range" min="0" max="127"><output></output></label>
+ <div id="blend" hidden>
+  <strong>Dry / Wet</strong>
+  <div class="row"><output for="wetLevel"></output><button id="balanced">50 / 50</button></div>
+  <label><b>Dry</b><input id="wetLevel" aria-label="Dry / Wet" type="range" min="0" max="127"><b>Wet</b></label>
+ </div>
  <div class="row" id="unitHint"><small></small><button id="readTypes"></button></div>
  <div id="arps" hidden>
  <div class="row"><button id="clockToggle"></button><small id="tempoHint"></small></div>
@@ -571,6 +581,11 @@ const panel=(()=>{
  }
  const mix=$('blend').querySelector('input');
  mix.oninput=()=>set(modules[page].mix,+mix.value,true);
+ $('balanced').onclick=mix.ondblclick=()=>{
+  const cc=modules[page].mix;
+  if(!cc||mix.disabled)return;
+  if(values[cc]===64)emit(cc);else set(cc,64,true)
+ };
  $('mainLayer').onclick=()=>{second=false;layout()};
  $('secondLayer').onclick=()=>{second=true;layout()};
  $('readTypes').onclick=()=>{$('libTab').click();$('scanUnits').click()};
@@ -615,7 +630,14 @@ const panel=(()=>{
    };
    face.position=v
   });
-  if(m.mix){mix.disabled=inactive;mix.value=values[m.mix];$('blend').querySelector('output').value=mix.value}
+  if(m.mix){
+   mix.disabled=$('balanced').disabled=inactive;
+   mix.value=values[m.mix];
+   const offset=depth100(+mix.value);
+   const name=inactive?'OFF':offset===0?T('Bilanciato','Balanced'):(offset<0?'Dry ':'Wet ')+Math.abs(offset);
+   $('blend').querySelector('output').value=name;
+   mix.setAttribute('aria-valuetext',name)
+  }
   const a=Math.min(23,Math.floor(values[118]/5));
   $('arpLatch').value=Math.floor(values[85]/32);$('arpScale').value=a%12;$('arpMode').value=+(a>=12);
   $('arpHelp').textContent=a<12?T('ONE · Un tasto traspone la figura.','ONE · One key transposes the pattern.'):a===18?T('FREE · CHRO segue le note suonate.','FREE · CHRO follows the notes you play.'):T('FREE · La prima nota fissa la tonica.','FREE · The first note sets the root.');

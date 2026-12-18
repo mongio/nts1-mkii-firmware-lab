@@ -22,11 +22,13 @@ Installazione USB della 6.1 RC2 confermata su NTS-1 mkII fisico. I test automati
 
 In OSC → LFO, B regola Pitch a sinistra e Shape a destra. In FILTER → Sweep, B regola la salita a sinistra e la discesa a destra. L’editor mostra la profondità di ciascun lato su scala 0–100, arrotondata dai valori MIDI. Azzera o un doppio clic sulla manopola invia il valore centrale 64.
 
+In DELAY e REVERB, Dry / Wet regola il bilanciamento tra segnale diretto ed effetto. Il cursore va da Dry 100 a Wet 100. Premi 50 / 50 per tornare al centro. La manopola B regola separatamente Depth. In MOD usa B secondo l’algoritmo scelto.
+
 ## Sequencer e pannello
 
 Con la 6.1 RC2 ferma il sequencer. Premi Leggi dal synth per conservare i passi che non vuoi modificare. Attiva almeno un passo, modifica la griglia e premi Scrivi 8 passi. L’editor verifica ogni campo e rilegge l’intera sequenza. Premi SEQ per ascoltare. Salva il suono in uno slot per conservarlo.
 
-Swing e ratchet di ARP e SEQ sono indipendenti. Usa i rispettivi comandi di invio dalla schermata normale o da ARP1, ARP2, SEQ1 e SEQ2. Esci dai menu LP e SP prima di scrivere. Con firmware 060 apri ARP2 per gli otto passi e per il ritmo ARP, oppure SEQ2 per il ritmo SEQ.
+Swing e ratchet di ARP e SEQ sono indipendenti. Usa i rispettivi comandi di invio dalla schermata normale o da ARP1, ARP2, SEQ1 e SEQ2. Esci dai menu LP e SP prima di scrivere.
 
 ### Protocollo MIDI RC2
 

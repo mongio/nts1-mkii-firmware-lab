@@ -1,5 +1,2 @@
-b9353b0a4b35b8833e51d76c9983be2d8f098e5e6fb657460c80b9f4f3dd155f  downloads/NTS1-Rev3-Lab.zip
-12262b4dcc93d75cb8b76fdca1fcee8518ed2f59f10430b6c5ef26fd6334bb0b  firmware/rev3/NTS1-Lab.html
-1ead22030c0a926dd2647843344f089fc6b12320e4a15cc6f7c1306339176756  firmware/rev3/NTS1-Rev3-raw.bps
-dab29cba82daaa2cc8dd061068aae312a4f28e32f34c82b252405ad160d009ef  firmware/rev3/NTS1-Rev3-vsb.bps
-8a2ec6058cd55d897af98133690434804cc2d68b4f8145c55ba9fe5078077699  firmware/rev4c/NTS-1_mkII_v1_3_Rev4c_KEYS.vsb
+d07f298cd622dcc89ff54a9e3dd04cc519a98ea716af2e0c27a85807d0e087f1  firmware/rev5/MTXT-1-v6.1-rc2.vsb
+631c41a8bd02cbfa01149b87551479e89ad693f624250fe623a31cdfae749b92  web/MTXT-1-Editor.html

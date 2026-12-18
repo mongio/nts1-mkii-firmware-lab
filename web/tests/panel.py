@@ -66,6 +66,22 @@ with sync_playwright() as pw:
         dial.press('ArrowLeft')
         p.click('.centerDepth')
         assert messages()==[[178,cc,63],[178,cc,64]]
+    for page,cc in [('DELAY',33),('REVERB',36)]:
+        p.click('#page'+page)
+        slider=p.locator('#wetLevel')
+        display=p.locator('#blend output')
+        slider.press('Home')
+        expect(display).to_have_text('Dry 100')
+        p.click('#balanced')
+        expect(display).to_have_text('Bilanciato')
+        slider.press('End')
+        expect(display).to_have_text('Wet 100')
+        assert messages()==[[178,cc,0],[178,cc,64],[178,cc,127]]
+        p.evaluate(f'receive([178,{cc},64])')
+        expect(slider).to_have_value('64')
+        assert not messages()
+    p.click('#pageMOD')
+    expect(p.locator('#blend')).to_be_hidden()
     p.click('#pageOSC')
     p.evaluate("panel.catalog('o',{4:[{id:1,name:'Wave'},null,{id:5,name:'Grain'}]})")
     p.select_option('#panelType',label='03 · Grain')
