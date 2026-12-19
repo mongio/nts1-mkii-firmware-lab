@@ -1,12 +1,16 @@
 """Playwright + ARM integration. Simulates only USB and the hardware peripherals."""
-from test5 import board,build,Path,sys
+from test5 import board,build,Path,sys,BASE,UC_HOOK_CODE
 from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[3]
 img,sym=build(Path(sys.argv[1]).read_bytes())
 b=board(img,sym)
 for t in (1,350,540,730,920,1110,1300):b.timer(t)
+for address in [0x1a088,0x1a0e0]:
+    b.m.hook_add(UC_HOOK_CODE,b.mock,begin=BASE+address,end=BASE+address)
 def send(msg):
-    b.cc(*msg[1:])
+    for i in range(0,len(msg),3):
+        b.cc(*msg[i+1:i+3])
+    if len(msg)==9:b.timer(1800)
     if b.answers:
         data=b.answers.pop()
         return [list(data[:3]),list(data[3:])]
@@ -30,11 +34,11 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    expect(p.locator('#fwBadge')).to_contain_text('6.2 · ID 062')
+    expect(p.locator('#fwBadge')).to_contain_text('6.2 RC2 · ID 062')
     status=p.locator('#deviceStatus')
     assert p.locator('#detect5').count()==0
-    p.click("#probe54");expect(status).to_contain_text("P01–P32")
-    p.click('#seqTab')
+    p.click('#libTab');p.click('#bPreset');p.click('#probe54');expect(p.locator('#libMsg')).to_contain_text('P01–P32');p.click('#leaveLib')
+    p.click('#pageSEQ')
     assert p.locator('#grid .cell').count()==8
     assert not p.locator('#play,#stop,#capture,#bpm,#division,#length,#seqSlot,#pages,[data-key=rat]').count()
     p.locator('.cell button').first.click()
@@ -47,6 +51,13 @@ with sync_playwright() as pw:
     b.w(0x2400f725,0)
     p.click('#write5')
     expect(status).to_contain_text('8 passi verificati')
+    assert not b.r(0x2400f724)
+    p.click('#seqStart')
+    expect(p.locator('#transportState')).to_have_text('In riproduzione')
+    assert b.r(0x2400f725)==1
+    p.click('#seqStop')
+    expect(p.locator('#transportState')).to_have_text('Fermo')
+    assert b.r(0x2400f725)==0
     p.click('#seqClear');p.click('#read5')
     expect(status).to_contain_text('8 passi letti')
     assert p.locator('.cell button').first.get_attribute('aria-pressed')=='true'
@@ -58,7 +69,7 @@ with sync_playwright() as pw:
     p.select_option('#pat5',index=5);p.fill('#prob5','67');p.click('#rhythm5')
     expect(status).to_contain_text('ARP · OK')
     p.fill('#prob5','0');p.click('#pull5');expect(p.locator('#prob5')).to_have_value('67')
-    p.click('#seqTab')
+    p.click('#pageSEQ')
     p.select_option('#pat6',index=5);p.fill('#prob6','82');p.click('#rhythm6')
     expect(status).to_contain_text('SEQ · OK')
     p.fill('#prob6','0');p.click('#pull6');expect(p.locator('#prob6')).to_have_value('82')

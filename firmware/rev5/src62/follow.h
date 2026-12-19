@@ -4,10 +4,12 @@
    The timer consumes the newest value only. Never write slot state. */
 static void focus_rx(u32 cc,u32 v){
  u32 p=S.pending;
- if(R.page||DOWN||S.job||(p&&p<32))return;
+ if(R.page>=5||DOWN||S.job||(p&&p<32)||p==93)return;
  if(cc==111&&v==126){S.pad=now();S.pending=32;return;}
  if(p>=32&&p<64&&(u8)(now()-S.pad)>=8){S.pending=0;return;}
- if(cc==111&&p==32&&v<29){S.pending=33+v;return;}
+ if(cc==111&&p==32&&v==29){S.pending=62;return;}
+ if(cc==112&&p==62&&v<=1){S.pending=93+v;return;}
+ if(cc==111&&p==32&&v<29&&!R.page){S.pending=33+v;return;}
  if(cc==112&&p>=33&&p<62){S.pad=v;S.pending=p+31;return;}
  if(p<64)S.pending=0;
 }
@@ -18,7 +20,20 @@ static void follow(void){
     Eight panel clock units are approximately 33 ms. */
  if(p<64 && (u8)(now()-v)<8)return;
  S.pending=0;
- if(p<64||p>=93||DOWN||S.job||R.page||section()>6)return;
+ /* Transport belongs to the panel task. Use the same initialisation
+    as the physical button. Source 2 prevents a MIDI transport echo. */
+ if(DOWN||S.job||R.page>=5||section()>6)return;
+ if(p==93||p==94){
+  u32 playing=B(0x2400f725);
+  if(p==93){if(playing)CALL(0x1f988,2);return;}
+  if(!playing&&(B(0x2400f6e0)&15)&&!(B(0x24001e44)&3)){
+   if(RUN)stop4();
+   F(0x1f910)();
+   CALL(0x1f92c,1,2);
+  }
+  return;
+ }
+ if(p<64||p>=93||R.page)return;
  u32 n=p-64;
  if(n>=26)n=18+(n-26)*2;
  /* 0..5 base, 6..17 main A/B, 18..23 secondary A/B, 24..25 mix */

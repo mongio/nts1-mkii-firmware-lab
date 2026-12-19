@@ -1,4 +1,4 @@
-# MTXT-1 6.2 RC1 · ID 062
+# MTXT-1 6.2 RC2 · ID 062
 
 Build sperimentale per NTS-1 mkII, base Korg 1.03.
 
@@ -6,9 +6,9 @@ Build sperimentale per NTS-1 mkII, base Korg 1.03.
 
 Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. In accensione normale scegli Connetti MIDI. Verifica KNOB in ingresso, SOUND in uscita e il canale. In alto, Editor 6.2 indica la versione del file e Firmware indica quella ricevuta dal synth. Il trattino indica che manca una risposta.
 
-Fai un backup completo e salva il file sul computer. In Installer USB usa Abilita MIDI e rileva prima di spegnere. Scegli Usa MTXT-1 6.2 · ID 062. L’immagine integrata coincide con [MTXT-1-v6.2-rc1.vsb](MTXT-1-v6.2-rc1.vsb). Il pulsante prepara e verifica il file. Per installarlo accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine della scrittura prima di riavviare normalmente.
+Fai un backup completo e salva il file sul computer. In Installer USB usa Abilita MIDI e rileva prima di spegnere. Scegli Usa MTXT-1 6.2 RC2 · ID 062. L’immagine integrata coincide con [MTXT-1-v6.2-rc2.vsb](MTXT-1-v6.2-rc2.vsb). Il pulsante prepara e verifica il file. Per installarlo accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine della scrittura prima di riavviare normalmente.
 
-L’installer USB ha funzionato su NTS-1 mkII fisico con la 6.1. La 6.2 RC1 è stata provata in emulazione. Dopo il riavvio controlla che il firmware rilevato sia 6.2 · ID 062.
+L’installer USB ha funzionato su NTS-1 mkII fisico con la 6.1. La 6.2 RC2 è stata provata in emulazione. Dopo il riavvio controlla che il firmware rilevato sia 6.2 RC2 · ID 062. Se hai la RC1, scegli Reinstalla perché il numero 062 è invariato.
 
 ## Prova del pannello
 
@@ -40,11 +40,13 @@ In DELAY e REVERB, Dry / Wet regola il bilanciamento tra segnale diretto ed effe
 
 ## Sequencer e pannello
 
-Con la 6.2 RC1 ferma il sequencer. Premi Leggi dal synth per conservare i passi che non vuoi modificare. Attiva almeno un passo, modifica la griglia e premi Scrivi 8 passi. L’editor verifica ogni campo e rilegge l’intera sequenza. Premi SEQ per ascoltare. Salva il suono in uno slot per conservarlo.
+Apri **Editor MIDI → SEQ** e premi **Ferma**. Premi Leggi dal synth per conservare i passi che non vuoi modificare. Attiva almeno un passo, modifica la griglia e premi Scrivi 8 passi. L’editor verifica ogni campo e rilegge l’intera sequenza. Premi **Avvia** per ascoltare la sequenza interna e **Ferma** per arrestarla. Questi comandi lasciano intatte le modifiche locali ancora da inviare. Prima di avviare esci da LP e SP e rilascia i pulsanti del synth. Salva il suono in uno slot per conservarlo.
 
 Swing e ratchet di ARP e SEQ sono indipendenti. Usa i rispettivi comandi di invio dalla schermata normale o da ARP1, ARP2, SEQ1 e SEQ2. Esci dai menu LP e SP prima di scrivere.
 
-### Protocollo MIDI RC1
+### Protocollo MIDI RC2
+
+Dopo ID 062, la risposta 62 a CC105 con valore 76 abilita il trasporto diretto. Il campo 29 del protocollo del pannello accetta 1 per avviare e 0 per fermare. L’editor verifica lo stato dopo il comando. Se manca il supporto diretto, usa MIDI Start e Stop standard. In emulazione la RC1 richiede di attivare prima il sequencer sul synth.
 
 La richiesta CC105 con valore 79 restituisce 61 quando il dispositivo è pronto, 1 durante la riproduzione e 2 se occupato. Ogni modifica invia CC104 con valore 116, CC104 con il campo 0–37 e CC106 con il valore. La rilettura usa CC105 con il campo. I campi 0–31 sono gli otto passi, 32–34 il ritmo ARP e 35–37 il ritmo SEQ. Un trasferimento interrotto può lasciare modifiche parziali. Rileggi prima di riprovare.
 
@@ -56,8 +58,8 @@ La ricompilazione facoltativa richiede il VSB Korg 1.03 originale per Mac, Pytho
 
 In alternativa, con dipendenze installate, usa Python.
 
-    python3 firmware/rev5/src62/build5.py originale.vsb --out MTXT-1-v6.2-rc1.vsb
+    python3 firmware/rev5/src62/build5.py originale.vsb --out MTXT-1-v6.2-rc2.vsb
 
-SHA-256 atteso 7a2eaf0d82158595f08d67c13cc6c811e90374a5c1b498a2b9c095b1c6e22734
+SHA-256 atteso 01c289ebeb345fae88859be89815f7407675974523a2ac114d6e7181617ae225
 
 L’aggiornamento è sperimentale. Mantieni alimentazione stabile e copie indipendenti. Nessuna garanzia di recupero. Il ripristino non annulla le scritture già completate.

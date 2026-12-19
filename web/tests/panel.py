@@ -28,6 +28,21 @@ with sync_playwright() as pw:
     assert p.locator('#keybed button').count()==18
     assert p.locator('#rotors .dial').count()==3
     assert not messages()
+    assert p.locator('nav button').all_inner_texts()==['Editor MIDI','Librarian','Global','Installer USB']
+    p.click('#pageSEQ')
+    p.click('#seqStart')
+    p.click('#seqStop')
+    assert messages()==[[250],[252]]
+    p.click('#globalTab')
+    expect(p.locator('#globalDialog')).to_be_visible()
+    expect(p.locator('#library')).to_be_hidden()
+    assert not p.locator('#globalDialog #bPreset,#globalDialog #probe54,#globalDialog #uBackup').count()
+    p.click('#leaveGlobal')
+    p.click('#libTab')
+    expect(p.locator('#globalDialog')).to_be_hidden()
+    p.click('#bPreset')
+    expect(p.locator('#probe54')).to_be_visible()
+    p.click('#leaveLib')
     for page,name,cc,value in [('OSC','VPM',53,84),('FILTER','HP 4',42,90),('EG','AR Loop',14,75),
                                ('MOD','Fuzz',88,112),('DELAY','Doubling',89,108),('REVERB','Horror',90,110),
                                ('ARP','DOWN',117,10)]:
@@ -125,8 +140,8 @@ with sync_playwright() as pw:
     p.click('#fwTab')
     p.click('#builtIn62')
     expect(p.locator('#fileStatus')).to_contain_text('512')
-    expect(p.locator('#dest')).to_have_text('MTXT-1 6.2 · ID 062')
-    expect(p.locator('#digest')).to_have_text('7a2eaf0d82158595f08d67c13cc6c811e90374a5c1b498a2b9c095b1c6e22734')
+    expect(p.locator('#dest')).to_have_text('MTXT-1 6.2 RC2 · ID 062')
+    expect(p.locator('#digest')).to_have_text('01c289ebeb345fae88859be89815f7407675974523a2ac114d6e7181617ae225')
     expect(p.locator('#install')).to_be_disabled()
     assert not messages()
     p.set_input_files('#vsb',dict(name='broken.vsb',mimeType='application/octet-stream',buffer=b'bad'))

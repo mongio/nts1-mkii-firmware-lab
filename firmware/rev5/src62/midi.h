@@ -87,7 +87,8 @@ ENTRY void receive5(u32 cc,u32 v){
  if(cc==111||cc==112){focus_rx(cc,v);return;}
  u32 field;
  /* Explicit storage and sequencer transactions take priority over screen refresh. */
- if(S.pending>=32)S.pending=0;
+ if(cc==105&&v==76){reply5(76,62);return;}
+ if(S.pending>=32 && S.pending<93)S.pending=0;
  if(cc==105 && v==79){
   reply5(v,(S.job||(BUS&3)||R.page>=5||S.pending)?2:B(0x2400f725)?1:61);
   return;

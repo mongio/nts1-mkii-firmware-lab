@@ -68,7 +68,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     """)
     page.goto((root/'web/MTXT-1-Editor.html').as_uri())
     click=page.click
-    def status(text):expect(page.locator('#libMsg')).to_contain_text(text,timeout=10000)
+    def status(text):expect(page.locator('dialog[open] [role=status]').first).to_contain_text(text,timeout=10000)
     def download(id,name):
         click('#'+id)
         print(id,flush=True)
@@ -83,8 +83,8 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     page.select_option('#gl11',index=5);page.select_option('#gl16','1')
     click('#gWrite');status('CH 6')
     assert sim.flash[15]==5 and sim.flash[27]==3
-    click('#leaveLib')
-    click('#presetTab')
+    click('#leaveGlobal')
+    click('#libTab');click('#bPreset')
     click('#pRead');status('0 / 32')
     click('#pSave');status('OK')
     item=download('pExport','one.mtxtpreset')
