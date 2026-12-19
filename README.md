@@ -1,10 +1,10 @@
 # NTS-1 mkII firmware lab
 
-## MTXT-1 6.1 RC2 · ID 061 · Experimental
+## MTXT-1 6.2 RC1 · ID 062 · Experimental
 
-[Editor 6.1](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/main/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src61) · [Guida e compilazione locale](firmware/rev5/MTXT-1-v6.1.md)
+[Editor 6.2](https://raw.githubusercontent.com/mongio/nts1-mkii-firmware-lab/mtxt-6.2-panel/web/MTXT-1-Editor.html) · [Sorgenti e test](firmware/rev5/src62) · [Guida e compilazione locale](firmware/rev5/MTXT-1-v6.2.md)
 
-La 6.1 RC2 è incorporata nell’editor ed è disponibile anche come [VSB separato](firmware/rev5/MTXT-1-v6.1-rc2.vsb). L’editor mostra la versione rilevata in accensione normale su KNOB e SOUND. Con la RC2 puoi scrivere gli otto passi a sequencer fermo e inviare swing e ratchet di ARP e SEQ dalla schermata normale. Installazione USB della 6.1 RC2 confermata su NTS-1 mkII fisico.
+Questa versione di prova collega le sei sezioni dell’editor al pannello fisico del synth. Il firmware è incluso nel file HTML ed è disponibile anche come [VSB separato](firmware/rev5/MTXT-1-v6.2-rc1.vsb). La 6.2 è stata verificata in emulazione. La [6.1](https://github.com/mongio/nts1-mkii-firmware-lab/tree/main) resta sul ramo principale.
 
 ## Uso
 
@@ -12,11 +12,11 @@ Scarica [MTXT-1-Editor.html](web/MTXT-1-Editor.html) con **Download raw file** e
 
 ## Sviluppo
 
-Il codice della versione attuale e i test sono in [src61](firmware/rev5/src61). Le cartelle rev3 e rev4 contengono le dipendenze condivise necessarie per compilare e provare la 6.1. Le istruzioni per generare il VSB partendo da Korg 1.03 sono nella [guida](firmware/rev5/MTXT-1-v6.1.md). Le impronte dei file sono in [SHA256SUMS.txt](SHA256SUMS.txt).
+Il codice della versione attuale e i test sono in [src62](firmware/rev5/src62). Le cartelle rev3 e rev4 contengono le dipendenze condivise necessarie per compilare e provare la 6.2. Le istruzioni per generare il VSB partendo da Korg 1.03 sono nella [guida](firmware/rev5/MTXT-1-v6.2.md). Le impronte dei file sono in [SHA256SUMS.txt](SHA256SUMS.txt).
 
 ## Archivio
 
-[Versioni precedenti, strumenti e note di ricerca](https://github.com/mongio/nts1-mkii-firmware-lab/tree/archive/pre-cleanup-6.1)
+[Versioni precedenti, strumenti e note di ricerca](https://github.com/mongio/nts1-mkii-firmware-lab/tree/archive/pre-cleanup-6.2)
 
 Independent research project, unaffiliated with Korg.
 

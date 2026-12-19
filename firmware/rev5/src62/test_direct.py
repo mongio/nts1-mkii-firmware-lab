@@ -34,7 +34,7 @@ for page in [5,6]:
     assert get(1)==67
 b.w(ST-8,0)
 b.cc(104,116);b.cc(104,1)
-assert get(77)==61
+assert get(77)==62
 b.cc(106,93)
 assert get(1)==67
 for field,v in [(32,26),(35,66),(37,8),(36,4),(33,101),(3,101)]:

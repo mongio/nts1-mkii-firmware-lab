@@ -1,4 +1,4 @@
-"""Reproducible, offline MTXT-1 v6.1 preset builder. Requires the exact original VSB and rev3/src."""
+"""Reproducible, offline MTXT-1 v6.2 preset builder. Requires the exact original VSB and rev3/src."""
 import sys, tempfile, subprocess, argparse, struct
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
@@ -161,7 +161,8 @@ def build(raw,user=DEFAULT,revision='5'):
     check(r3[0x4c5fc:0x4c600]==bytes.fromhex("b02bd3d1") and r3[0x4c77c:0x4c784]==bytes.fromhex("aff30080"*2),"ITCM PC dispatch")
     jump(0x4c5fc,0x4c77c)
     write(0x4c77c,bytes.fromhex("dff800f0")+struct.pack("<I",BASE+sym["dispatch59"]+1))
-    for cc in (104,105,106):
+    for cc in (104,105,106,111,112):
+        check(struct.unpack_from("<H",r3,0x4413c+cc*2)[0]==65535,"unexpected mapped CC")
         slot=0x4e3e8+4*(cc-96)
         check(prev.u32(r3,slot)==0x4e3d3-0x47d88,"CC route")
         write(slot,struct.pack("<I",BASE+sym["cc_hook"]+1))
@@ -178,7 +179,7 @@ def build(raw,user=DEFAULT,revision='5'):
     check(result[:256+PAGE]==raw[:256+PAGE] and result[256+3*PAGE:]==raw[256+3*PAGE:],'protected sectors')
     sys.path.insert(0,str(HERE.parents[1]/'tools'))
     from stamp_revision import stamp
-    return stamp(result,61),sym
+    return stamp(result,62),sym
 
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__)

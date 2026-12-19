@@ -1,4 +1,4 @@
-# MTXT-1 Editor 6.1
+# MTXT-1 Editor 6.2
 
 Usare Chrome o Edge con Web MIDI e autorizzare SysEx. Il Librarian funziona in accensione normale. Collegare un solo NTS-1 mkII, scegliere il canale del synth e premere **Leggi unità installate**. La coppia KNOB e SOUND viene cercata automaticamente. Non serve selezionare un file per leggere l’inventario.
 
@@ -12,4 +12,4 @@ Dopo la conferma l’editor rilegge lo slot e blocca l’invio se l’identifica
 
 Prima di sostituire le unità, scegli il backup completo per includere i 48 slot delle unità e i 32 slot dei preset. Al termine salva il file sul computer. Conserva anche gli originali delle unità. Se cambia il contenuto di uno slot, i preset che lo usano possono suonare diversamente.
 
-La versione del firmware viene letta in accensione normale. Per aggiornare il synth segui la [guida della 6.1](../firmware/rev5/MTXT-1-v6.1.md).
+La versione del firmware viene letta in accensione normale. Per aggiornare il synth segui la [guida della 6.2](../firmware/rev5/MTXT-1-v6.2.md).

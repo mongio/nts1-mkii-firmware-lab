@@ -3,6 +3,7 @@ static u8 now(void){
  u32 t=*(volatile u32*)0x24001994;
  return t?(*(volatile u32*)(t+36)>>12):0;
 }
+#include "follow.h"
 static void base61(u32 n){
  if(n && n<=4)((void (*)(const char*,u32,u32,u32))0x0801959d)(
    n==1?"ArP1":n==2?"ArP2":n==3?"SEq2":"SEq1",4,0,0);
@@ -27,6 +28,7 @@ static void leaveSlot(void){
 }
 ENTRY void timer5(void){
  old_timer();
+ if(S.pending>=32){follow();return;}
  if(S.job>=128){
   u32 x=S.job;
   if(x==128 && R.page==5)panelPC(S.pad);
@@ -42,7 +44,7 @@ ENTRY void timer5(void){
   if(S.pending==10 || elapsed>=(S.pending==11?82:44)){
    u32 i=S.pending-10;
    if(i<6)display(&"MTXT-1    "[i]);
-   else display("r6.1");
+   else display("r6.2");
    S.pad=time;
    S.pending=i>=6?0:S.pending+1;
   }
@@ -59,6 +61,7 @@ ENTRY void timer5(void){
  }
 }
 ENTRY void button5(u32 a,u32 k,u32 down){
+ if(down)R.reserved=0;
  if(S.pending>=10)S.pending=0;
  if(S.job)return;
  if(R.page>=5){
@@ -132,6 +135,7 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
  ((void(*)(u32,u32,int))old_type)(a,k,delta);
 }
 ENTRY void pot5(u32 a,u32 k,u32 value){
+ if(!S.job&&secondary(k,value))return;
  if(R.page>=5 || S.job)return;
  if(R.page && (k==1||k==2)){
   u32 v=value>16383?16383:value;

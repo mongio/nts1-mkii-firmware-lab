@@ -6,7 +6,7 @@ input=${1:-}
 if [[ -z "$input" ]]; then
   input=$(osascript -e 'POSIX path of (choose file with prompt "Seleziona il VSB Korg originale 1.03 per NTS-1 mkII")')
 fi
-out="$HOME/Downloads/MTXT-1-v6.1-rc2.vsb"
+out="$HOME/Downloads/MTXT-1-v6.2-rc1.vsb"
 if [[ -e "$out" ]]; then
   echo "Esiste già $out. Spostalo prima di continuare."
   exit 1
@@ -17,6 +17,6 @@ trap 'rm -rf "$tmp"' EXIT
 python3 -m venv "$tmp/env"
 "$tmp/env/bin/python" -m pip install pyelftools ziglang==0.13.0
 "$tmp/env/bin/python" build5.py "$input" --out "$tmp/mtxt.vsb"
-echo "d07f298cd622dcc89ff54a9e3dd04cc519a98ea716af2e0c27a85807d0e087f1  $tmp/mtxt.vsb" | shasum -a 256 -c -
+echo "7a2eaf0d82158595f08d67c13cc6c811e90374a5c1b498a2b9c095b1c6e22734  $tmp/mtxt.vsb" | shasum -a 256 -c -
 cp -n "$tmp/mtxt.vsb" "$out"
 echo "VSB verificato in $out. Nessun aggiornamento avviato."

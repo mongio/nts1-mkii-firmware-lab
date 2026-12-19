@@ -84,7 +84,10 @@ ENTRY void receive5(u32 cc,u32 v){
     One field per prefix. Never use S.pad (panel timers and preset index)
     or touch the flash buffer during a job. Retain the old page protocol. */
  if(v>127)return;
+ if(cc==111||cc==112){focus_rx(cc,v);return;}
  u32 field;
+ /* Explicit storage and sequencer transactions take priority over screen refresh. */
+ if(S.pending>=32)S.pending=0;
  if(cc==105 && v==79){
   reply5(v,(S.job||(BUS&3)||R.page>=5||S.pending)?2:B(0x2400f725)?1:61);
   return;
@@ -109,7 +112,7 @@ ENTRY void receive5(u32 cc,u32 v){
  }
  if(link58(cc,v))return;
  if(cc==105){
-  if(v==77){reply5(77,61);return;}
+  if(v==77){reply5(77,62);return;}
   if(v==78){reply5(78,R.page);return;}
   if(v>=32 && v<=37){
    volatile Settings *s=v<35?&R.arp:&R.seq;

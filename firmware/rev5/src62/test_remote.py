@@ -36,7 +36,7 @@ def upload(slot,data):
         if i%16==15:assert q(86)==(i+1)%128
     return q(84)
 assert q(82)==None
-assert q(77)==61
+assert q(77)==62
 b.w(p+0x121,72)
 assert request(9,82)==0
 data=read(9)
