@@ -6,7 +6,7 @@ input=${1:-}
 if [[ -z "$input" ]]; then
   input=$(osascript -e 'POSIX path of (choose file with prompt "Seleziona il VSB Korg originale 1.03 per NTS-1 mkII")')
 fi
-out="$HOME/Downloads/MTXT-1-v6.2-rc2.vsb"
+out="$HOME/Downloads/MTXT-1-v6.2.vsb"
 if [[ -e "$out" ]]; then
   echo "Esiste già $out. Spostalo prima di continuare."
   exit 1

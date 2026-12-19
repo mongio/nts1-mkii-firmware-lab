@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    expect(p.locator('#fwBadge')).to_contain_text('6.2 RC2 · ID 062')
+    expect(p.locator('#fwBadge')).to_contain_text('6.2 · ID 062')
     status=p.locator('#deviceStatus')
     assert p.locator('#detect5').count()==0
     p.click('#libTab');p.click('#bPreset');p.click('#probe54');expect(p.locator('#libMsg')).to_contain_text('P01–P32');p.click('#leaveLib')

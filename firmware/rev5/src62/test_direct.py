@@ -1,4 +1,4 @@
-"""6.1 RC2 direct edits through the actual ARM short-message dispatcher."""
+"""6.2 direct edits through the actual ARM short-message dispatcher."""
 from test5 import board,build,Path,sys,ST
 img,sym=build(Path(sys.argv[1]).read_bytes())
 b=board(img,sym)

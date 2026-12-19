@@ -224,8 +224,8 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 </div></section>
 <section id="firmware" hidden>
 <div class="box intro">
- <div class="row spread"><h2>Installa via USB</h2><span class="tag warn">SPERIMENTALE · 1.03</span></div>
- <p>Procedura locale per il solo <strong>NTS-1 digital kit mkII</strong>. Installer USB provato su NTS-1 mkII con la 6.1. Firmware 6.2 RC2 in prova. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.</p>
+ <div class="row spread"><h2>Installa via USB</h2><span class="tag warn">BASE KORG · 1.03</span></div>
+ <p>Procedura locale per il solo <strong>NTS-1 digital kit mkII</strong>. MTXT-1 6.2 provato su NTS-1 mkII fisico. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.</p>
 </div>
 <div class="box"><h3>MTXT-1 · ID</h3>
 <p>Prima di riavviare con OSC, accendi normalmente il synth e abilita MIDI qui. La lettura automatica usa KNOB e SOUND sul canale selezionato. In modalità update è disponibile solo la versione Korg 1.03.</p>
@@ -235,7 +235,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
   <h3><span class="step">01</span> Scegli il firmware</h3>
   <p>Scegli MTXT-1 6.2 integrato oppure apri un VSB esterno. La verifica locale controlla modello, contenuto, impronta e tutti i 512 blocchi MIDI. Puoi farla a synth spento.</p>
   <input id="vsb" type="file" accept=".vsb,.VSB" hidden>
-  <div class="row"><button id="builtIn62" class="primary">Usa MTXT-1 6.2 RC2 · ID 062</button><button id="pick">Apri VSB…</button></div>
+  <div class="row"><button id="builtIn62" class="primary">Usa MTXT-1 6.2 · ID 062</button><button id="pick">Apri VSB…</button></div>
   <output id="fileStatus">Nessun file selezionato</output>
   <details><summary>File accettati e impronta SHA-256</summary>
    <p>Accetta i VSB di riferimento Korg 1.03, Rev. 3, 4, 4b e 4c e le nuove build 1.03 con identificativo NTS1REV1. Il nome del file non viene usato per stabilire la revisione.</p>
@@ -258,7 +258,7 @@ progress::-webkit-progress-bar{background:#333c42}progress::-webkit-progress-val
 <div><small>DESTINAZIONE · LETTA DAL VSB</small><p id="dest">Nessun file</p><output id="route"></output></div></div>
 <p id="target">Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.</p>
  <label id="trustRow" hidden><input type="checkbox" id="trust" autocomplete="off"> Questa build ha un identificativo interno, senza firma d’origine. Ho confrontato la sua impronta SHA-256 con quella pubblicata da una fonte attendibile.</label>
-<label id="consent"><input type="checkbox" id="agree" autocomplete="off" disabled> Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura sperimentale.</label>
+<label id="consent"><input type="checkbox" id="agree" autocomplete="off" disabled> Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura del firmware.</label>
  <div class="row"><button id="install" disabled>Installa firmware…</button><p class="warning" id="safety">Durante l’installazione lascia la scheda aperta e attiva. Mantieni alimentazione e USB collegate, evita lo stop del computer.</p></div>
  <div class="meter"><div class="row spread"><span>Invio alla RAM</span><output id="sent">0 / 512</output></div><progress id="transfer" max="512" value="0"></progress></div>
  <div class="meter"><div class="row spread"><span>Memoria flash</span><output id="flashText">In attesa</output></div><progress id="flash" max="128" value="0"></progress></div>
@@ -278,7 +278,7 @@ const dictionary=new Map(Object.entries({
  "Avvio non confermato. Verifica la sequenza e il clock.":"Start unconfirmed. Check the sequence and clock.",
  "Stop non confermato. Controlla il synth.":"Stop unconfirmed. Check the synth.",
  "Stato non confermato. Controlla il synth.":"Status unconfirmed. Check the synth.",
- "Usa MTXT-1 6.2 RC2 · ID 062":"Use MTXT-1 6.2 RC2 · ID 062",
+ "Usa MTXT-1 6.2 · ID 062":"Use MTXT-1 6.2 · ID 062",
  "Firmware integrato non valido.":"Invalid built-in firmware.",
  "Per il firmware integrato aggiorna Chrome o apri il VSB esterno.":"Update Chrome for built-in firmware or open the external VSB.",
  "Sezioni": "Sections",
@@ -310,9 +310,9 @@ const dictionary=new Map(Object.entries({
  "Invia parametri": "Send parameters",
  "Le posizioni iniziali sono di esempio. Il richiamo modifica solo il pannello. Invia parametri trasmette i valori di tutte le pagine, inclusi quelli di esempio.": "Knob values are examples. Recall changes the editor only. Send parameters transmits values from all pages, including examples.",
  "Installa via USB": "Install over USB",
- "SPERIMENTALE · 1.03": "EXPERIMENTAL · 1.03",
+ "BASE KORG · 1.03": "KORG BASE · 1.03",
  "Procedura locale per il solo": "Run locally with the",
- ". Installer USB provato su NTS-1 mkII con la 6.1. Firmware 6.2 RC2 in prova. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.": " only. USB installer tested on an NTS-1 mkII with 6.1. Firmware 6.2 RC2 is experimental. A failed write may leave the synth unusable. Hardware recovery is unverified.",
+ ". MTXT-1 6.2 provato su NTS-1 mkII fisico. Una scrittura fallita può rendere inutilizzabile il synth. Il ripristino fisico è ancora da verificare.": " only. MTXT-1 6.2 tested on a physical NTS-1 mkII. A failed write may leave the synth unusable. Hardware recovery is unverified.",
  "Scegli il firmware": "Select firmware",
  "Scegli MTXT-1 6.2 integrato oppure apri un VSB esterno. La verifica locale controlla modello, contenuto, impronta e tutti i 512 blocchi MIDI. Puoi farla a synth spento.": "Choose the built-in MTXT-1 6.2 or open an external VSB. Local checks cover the model, contents, hash and all 512 MIDI blocks. The synth can stay off.",
  "Apri VSB…": "Open VSB…",
@@ -337,7 +337,7 @@ const dictionary=new Map(Object.entries({
  "Nessun file": "No file",
  "Prima seleziona un VSB e verifica il collegamento. La versione 1.03 è comune a più revisioni e non identifica quella già installata.": "Choose a VSB and check the connection first. Version 1.03 is shared by several revisions and cannot identify the installed build.",
  "Questa build ha un identificativo interno, senza firma d’origine. Ho confrontato la sua impronta SHA-256 con quella pubblicata da una fonte attendibile.": "This build has an internal ID but no signature authenticating its origin. I have compared its SHA-256 hash with one published by a trusted source.",
- "Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura sperimentale.": "I have backed up my data, connected only one mkII in update mode and accept the risks of experimental flashing.",
+ "Ho salvato i dati, ho collegato un solo mkII in modalità update e accetto il rischio della scrittura del firmware.": "I have backed up my data, connected only one mkII in update mode and accept the risks of flashing the firmware.",
  "Installa firmware…": "Install firmware…",
  "Durante l’installazione lascia la scheda aperta e attiva. Mantieni alimentazione e USB collegate, evita lo stop del computer.": "Keep this tab open and active during installation. Keep power and USB connected and prevent the computer from sleeping.",
  "Invio alla RAM": "RAM transfer",
@@ -875,11 +875,11 @@ function syncPorts(){
      badge(data[2]);
      if(followTarget&&directPort!==followTarget){
       try{followTarget.send([176+channel(),105,76])}catch{}
-     }else if(directPort)$('fwBadge').textContent='Firmware · 6.2 RC2 · ID 062';
+     }else if(directPort)$('fwBadge').textContent='Firmware · 6.2 · ID 062';
     }
     if(tag===76&&data[2]===62&&followTarget){
      directPort=followTarget;
-     $('fwBadge').textContent='Firmware · 6.2 RC2 · ID 062';
+     $('fwBadge').textContent='Firmware · 6.2 · ID 062';
     }
    }
   }
@@ -1079,7 +1079,7 @@ async function transfer5(action){
   let state;
   try{state=await get(79)}catch(e){
    check();
-   throw Error(it?'Nessuna risposta al controllo 6.2. Verifica le porte e la build 6.2 RC2.':'No 6.2 handshake. Check ports and the 6.2 RC2 build.')
+   throw Error(it?'Nessuna risposta al controllo 6.2. Verifica le porte e la build 6.2.':'No 6.2 handshake. Check ports and the 6.2 build.')
   }
   if(state===1&&notes)throw Error(it?'Ferma il sequencer prima di scrivere.':'Stop the sequencer before writing.');
   if(state!==61&&state!==1)throw Error(it?'Synth occupato. Esci da LP/SP e riprova.':'Synth busy. Exit LP/SP and retry.');
@@ -1215,7 +1215,7 @@ async function revision(bytes,hash){
  for(const [a,b,ref] of parts)ensure(await digest(bytes.slice(a,b))===ref,'Intestazione o settori protetti diversi dalla base Korg 1.03.');
  const normalized=bytes.slice();normalized.fill(255,start+30,start+64);
  ensure(await digest(normalized)===hex(bytes.slice(start+30,start+62)).replaceAll(' ',''),'Impronta interna non valida.');
- if(hash===embeddedSHA&&id===62)return {id,label:'MTXT-1 6.2 RC2 · ID 062',reference:true};
+ if(hash===embeddedSHA&&id===62)return {id,label:'MTXT-1 6.2 · ID 062',reference:true};
  return {id,label:'Firmware Lab · ID '+fmt(id),reference:false};
 }
 let installed=null;
@@ -1404,7 +1404,7 @@ $('builtIn62').onclick=()=>selectFile(async()=>{
  const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
  ensure(bytes.length===SIZE&&await digest(bytes)===embeddedSHA,'Firmware integrato non valido.');
  return bytes
-},'MTXT-1-v6.2-rc2.vsb');
+},'MTXT-1-v6.2.vsb');
 $('pick').onclick=()=>$('vsb').click();
 async function selectFile(load,name){
  if(busy||locked)return;

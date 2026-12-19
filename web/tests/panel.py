@@ -140,7 +140,7 @@ with sync_playwright() as pw:
     p.click('#fwTab')
     p.click('#builtIn62')
     expect(p.locator('#fileStatus')).to_contain_text('512')
-    expect(p.locator('#dest')).to_have_text('MTXT-1 6.2 RC2 · ID 062')
+    expect(p.locator('#dest')).to_have_text('MTXT-1 6.2 · ID 062')
     expect(p.locator('#digest')).to_have_text('01c289ebeb345fae88859be89815f7407675974523a2ac114d6e7181617ae225')
     expect(p.locator('#install')).to_be_disabled()
     assert not messages()

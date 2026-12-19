@@ -1,14 +1,14 @@
-# MTXT-1 6.2 RC2 · ID 062
+# MTXT-1 6.2 · ID 062
 
-Build sperimentale per NTS-1 mkII, base Korg 1.03.
+Versione ufficiale del progetto MTXT-1 per NTS-1 mkII, basata su Korg 1.03. Firmware indipendente, non affiliato a Korg.
 
 ## Editor e installazione
 
 Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. In accensione normale scegli Connetti MIDI. Verifica KNOB in ingresso, SOUND in uscita e il canale. In alto, Editor 6.2 indica la versione del file e Firmware indica quella ricevuta dal synth. Il trattino indica che manca una risposta.
 
-Fai un backup completo e salva il file sul computer. In Installer USB usa Abilita MIDI e rileva prima di spegnere. Scegli Usa MTXT-1 6.2 RC2 · ID 062. L’immagine integrata coincide con [MTXT-1-v6.2-rc2.vsb](MTXT-1-v6.2-rc2.vsb). Il pulsante prepara e verifica il file. Per installarlo accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine della scrittura prima di riavviare normalmente.
+Fai un backup completo e salva il file sul computer. In Installer USB usa Abilita MIDI e rileva prima di spegnere. Scegli Usa MTXT-1 6.2 · ID 062. L’immagine integrata coincide con [MTXT-1-v6.2.vsb](MTXT-1-v6.2.vsb). Il pulsante prepara e verifica il file. Per installarlo accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine della scrittura prima di riavviare normalmente.
 
-L’installer USB ha funzionato su NTS-1 mkII fisico con la 6.1. La 6.2 RC2 è stata provata in emulazione. Dopo il riavvio controlla che il firmware rilevato sia 6.2 RC2 · ID 062. Se hai la RC1, scegli Reinstalla perché il numero 062 è invariato.
+La 6.2 è stata provata su NTS-1 mkII fisico. Dopo il riavvio controlla che il firmware rilevato sia 6.2 · ID 062. Se hai già installato la RC2, il firmware è identico e puoi usare direttamente il nuovo editor. Se hai la RC1, scegli Reinstalla perché il numero 062 è invariato.
 
 ## Prova del pannello
 
@@ -44,7 +44,7 @@ Apri **Editor MIDI → SEQ** e premi **Ferma**. Premi Leggi dal synth per conser
 
 Swing e ratchet di ARP e SEQ sono indipendenti. Usa i rispettivi comandi di invio dalla schermata normale o da ARP1, ARP2, SEQ1 e SEQ2. Esci dai menu LP e SP prima di scrivere.
 
-### Protocollo MIDI RC2
+### Protocollo MIDI 6.2
 
 Dopo ID 062, la risposta 62 a CC105 con valore 76 abilita il trasporto diretto. Il campo 29 del protocollo del pannello accetta 1 per avviare e 0 per fermare. L’editor verifica lo stato dopo il comando. Se manca il supporto diretto, usa MIDI Start e Stop standard. In emulazione la RC1 richiede di attivare prima il sequencer sul synth.
 
@@ -58,8 +58,8 @@ La ricompilazione facoltativa richiede il VSB Korg 1.03 originale per Mac, Pytho
 
 In alternativa, con dipendenze installate, usa Python.
 
-    python3 firmware/rev5/src62/build5.py originale.vsb --out MTXT-1-v6.2-rc2.vsb
+    python3 firmware/rev5/src62/build5.py originale.vsb --out MTXT-1-v6.2.vsb
 
 SHA-256 atteso 01c289ebeb345fae88859be89815f7407675974523a2ac114d6e7181617ae225
 
-L’aggiornamento è sperimentale. Mantieni alimentazione stabile e copie indipendenti. Nessuna garanzia di recupero. Il ripristino non annulla le scritture già completate.
+Mantieni alimentazione stabile e copie indipendenti. Nessuna garanzia di recupero. Il ripristino non annulla le scritture già completate.
