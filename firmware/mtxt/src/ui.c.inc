@@ -33,17 +33,11 @@ static u32 egPressed(u32 p){return p==EG_FIRST||p==EG_SECOND;}
 static void cancelEG(void){
  if(egPressed(S.pending)||S.pending==EG_WAIT)S.pending=0;
 }
-/* Stock EG long-press event. A/B movements cancel the arm before
-   this point, so the original Tremolo overlay remains available. */
+/* A sustained EG press belongs to Tremolo. Cancel the click pair,
+   preserving the native overlay unless HOLD was just selected. */
 ENTRY void egLong(u32 text,u32 size,u32 scroll,u32 duration){
- if(egPressed(S.pending)){
-  S.pending=0;
-  if(DOWN==4 && !R.page && !RUN && !B(0x2400f725)){
-   hold63(!S.hold);display(S.hold?"HOLD":"OFF ");
-   return;
-  }
- }
- CALL(0x1959c,text,size,scroll,duration);
+ cancelEG();
+ if(!S.egTurn)CALL(0x1959c,text,size,scroll,duration);
 }
 ENTRY void timer5(void){
  old_timer();
@@ -90,6 +84,7 @@ ENTRY void timer5(void){
  }
 }
 ENTRY void button5(u32 a,u32 k,u32 down){
+ if(k==2 && !down)S.egTurn=0;
  u32 prior=S.pending;
  u32 second=k==2 && down && !DOWN && prior==EG_WAIT && (u8)(now()-S.pad)<EG_WINDOW;
  u32 tap=k==2 && !down && DOWN==4 && egPressed(prior);
@@ -157,6 +152,18 @@ ENTRY void button5(u32 a,u32 k,u32 down){
 ENTRY void encoder5(u32 a,u32 k,int delta){
  cancelEG();
  if(S.job)return;
+ /* Only steal the negative turn with EG alone. Consume additional
+    detents in either direction until release, preserving EG type. */
+ if(!R.page && DOWN==4 && section()<=6){
+  if(S.egTurn)return;
+  if(delta<0){
+   S.egTurn=1;
+   if(RUN || B(0x2400f725)){display("buSY");return;}
+   hold63(!S.hold);
+   display(S.hold?"HOLD":"OFF ");
+   return;
+  }
+ }
  if(R.page>=5){S.pad=(S.pad+(delta<0?31:1))&31;slotLabel();return;}
  if(S.pending==6||S.pending==7)S.pending=0;
  if(R.page==4){CALL(0x5977c,0x2100,delta,0,1);return;}

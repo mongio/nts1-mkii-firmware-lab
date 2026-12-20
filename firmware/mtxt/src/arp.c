@@ -13,7 +13,7 @@ typedef unsigned int u32;
 #define N 24
 /* Upper 40 bytes of the original 64-byte list reserved by limiting both
    input routes. No allocation, no dependence on unverified free SRAM. */
-struct state { u8 notes[N], count, root, selection, add:1, hold:1, deferred:1, local:1, legato:2, tx, pending:7, fast:1, job, pad; };
+struct state { u8 notes[N], count, root, selection, add:1, hold:1, deferred:1, local:1, legato:2, egTurn:1, tx, pending:7, fast:1, job, pad; };
 _Static_assert(sizeof(struct state)==32,"space");
 #define S (*(volatile struct state *)(0x2400f564+32))
 #define FREE (S.selection>=12)

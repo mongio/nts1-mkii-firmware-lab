@@ -1,10 +1,11 @@
 # MTXT-1 6.3 · Rapporto di verifica
 
-Build di prova ID 063. Le 15 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulate, memoria virtuale e Chromium con porte Web MIDI simulate. Non è stato eseguito un aggiornamento USB fisico con questa build.
+Build di prova ID 063. Le 16 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulate, memoria virtuale e Chromium con porte Web MIDI simulate. Non è stato eseguito un aggiornamento USB fisico con questa build.
 
 | Area | Esito |
 |---|---|
-| HOLD | Soglia di EG a circa 400 ms, secondo tocco lungo per disattivare, priorità di A/B, note locali e MIDI, ripetizioni, rilascio, panic, passaggio ad ARP e SEQ |
+| HOLD | EG + TYPE indietro, uno scatto o più per pressione, inviluppo conservato, note locali e MIDI, ripetizioni, rilascio, panic, passaggio ad ARP e SEQ |
+| Tremolo | Verificati i comandi nativi di velocità e profondità dopo 50, 820 e 2.300 ms con EG premuto |
 | EG Legato | Doppio clic EG, LEG1 e LEG0, intervallo scaduto, secondo clic prolungato, pagine protette e sequencer in riproduzione. Soglia CC68 fra 63 e 64, note sovrapposte, controllo delle scritture in RAM sul blocco Global, ritorno al valore iniziale dopo reinizializzazione |
 | Arpeggiatore | LATC e ATCH, ADD, 25 scelte da pannello, 4.608 quantizzazioni FREE e 7.200 passi su 12 pattern |
 | Sequencer | Lettura e scrittura degli otto passi, protezione in riproduzione, trasporto, 48 casi ritmici |
@@ -14,7 +15,7 @@ Build di prova ID 063. Le 15 suite sono passate con codice ARM eseguito in Unico
 
 ## Spazio e manutenzione
 
-La patch Thumb compilata con Zig 0.13.0 e -Oz occupa 14.238 byte contro 13.533 nella 6.2. I blocchi del ciclo di rilascio, del servizio di memoria e del menu Global sono stati spostati verso la fine del settore, lasciando 3.042 byte contigui fra la patch e il primo blocco, contro 419. La dimensione del VSB resta 524.544 byte. La struttura di stato da 32 byte comprende anche le nuove opzioni. Nessuna modifica al clock e nessun dato di benchmark della CPU audio.
+La patch Thumb compilata con Zig 0.13.0 e -Oz occupa 14.330 byte contro 13.533 nella 6.2. I blocchi del ciclo di rilascio, del servizio di memoria e del menu Global sono stati spostati verso la fine del settore, lasciando 2.950 byte contigui fra la patch e il primo blocco, contro 419. La dimensione del VSB resta 524.544 byte. La struttura di stato da 32 byte comprende anche le nuove opzioni. Nessuna modifica al clock e nessun dato di benchmark della CPU audio.
 
 La mappa in firmware/base e il modulo relocate.py sono necessari per la ricompilazione. Il vecchio compilatore Rev. 4 è stato rimosso e i suoi test ora usano il firmware corrente. L’editor conserva le impronte delle versioni storiche per il riconoscimento di VSB esterni e il controllo del downgrade.
 

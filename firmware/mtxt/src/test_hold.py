@@ -16,6 +16,8 @@ for k in (1,2):
 b.key(2,1);b.timer(3400)
 assert status()==2
 b.timer(3640)
+assert b.events[-1][1].startswith(b'TREM') and status()==2
+b.enc(-1)
 assert b.events[-1]==('display',b'HOLD') and status()==3
 b.timer(3700);b.key(2,0)
 assert status()==3
@@ -55,11 +57,13 @@ for legato in (0,127):
     b.cc(64,0);held()
     for evt in ('on','off'):
         assert [x[1] for x in b.events if x[0]==evt]==[54,57,57],b.events
-b.key(2,1);b.timer(4300);assert status()&1;b.key(2,0)
-b.key(2,1);b.timer(4800);assert not status()&1
+b.key(2,1);b.enc(-1);b.enc(-1);b.enc(1);b.timer(4300)
+assert status()&1 and b.events[-1]==('display',b'HOLD')
+b.key(2,0)
+b.key(2,1);b.timer(4800);assert status()&1;b.enc(-1);assert not status()&1
 assert b.events[-1]==('display',b'OFF ')
 b.key(2,0)
-print('PASS balanced local TX and second EG long press')
+print('PASS balanced local TX and EG + TYPE, detent guard')
 
 # EG double click uses the same volatile flag as CC68. A single tap
 # must still select EG without waiting for the double-click window.
@@ -74,8 +78,8 @@ assert b.events[-1]==('display',b'LEG0') and status()==0
 tap();b.timer(5350);tap();assert status()==0
 b.timer(5450);b.key(2,1);b.pot(1,8000);b.key(2,0);assert status()==0
 tap();b.timer(5530);b.key(2,1);b.timer(5980)
-assert b.events[-1]==('display',b'HOLD') and status()==1
-b.key(2,0);assert status()==1
+assert b.events[-1][1].startswith(b'TREM') and status()==0
+b.key(2,0);assert status()==0
 b.cc(64,0);b.cc(68,127);tap();tap()
 assert b.events[-1]==('display',b'LEG0') and status()==0
 assert not writes
@@ -88,3 +92,8 @@ for page in range(1,7):
 b.cc(68,0);b.w(0x2400f725,1);tap();tap()
 assert status()==2 and b.r(0x2400f725)==1
 print('PASS protected pages and sequencer playback')
+
+b.key(2,1);b.enc(-1);b.key(2,0);assert status()==2
+b.w(0x2400f725,0);b.call('start4')
+b.key(2,1);b.enc(-1);b.key(2,0);assert status()==2
+print('PASS HOLD blocked during playback')
