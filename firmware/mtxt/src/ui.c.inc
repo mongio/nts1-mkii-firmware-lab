@@ -26,12 +26,22 @@ static void leaveSlot(void){
  R.page=0;S.pending=0;S.pad=0;
  CALL(0x199bc,((u32(*)(void))0x0801a1f1)());
 }
+/* The first click reaches the stock handler immediately. Only two
+   unmodified short EG presses can toggle live legato. */
+enum { EG_FIRST=17, EG_WAIT=19, EG_SECOND=20, EG_WINDOW=61 };
+static u32 egPressed(u32 p){return p==EG_FIRST||p==EG_SECOND;}
+static void cancelEG(void){
+ if(egPressed(S.pending)||S.pending==EG_WAIT)S.pending=0;
+}
 /* Stock EG long-press event. A/B movements cancel the arm before
    this point, so the original Tremolo overlay remains available. */
 ENTRY void egLong(u32 text,u32 size,u32 scroll,u32 duration){
- if(S.pending==17 && DOWN==4 && !R.page && !RUN && !B(0x2400f725)){
-  S.pending=0;hold63(!S.hold);display(S.hold?"HOLD":"OFF ");
-  return;
+ if(egPressed(S.pending)){
+  S.pending=0;
+  if(DOWN==4 && !R.page && !RUN && !B(0x2400f725)){
+   hold63(!S.hold);display(S.hold?"HOLD":"OFF ");
+   return;
+  }
  }
  CALL(0x1959c,text,size,scroll,duration);
 }
@@ -50,7 +60,11 @@ ENTRY void timer5(void){
  if(R.page>=5)return;
  if(!S.pending || S.pending==3 || S.pending==5)return;
  u8 time=now(), elapsed=time-S.pad;
- if(S.pending==17)return;
+ if(egPressed(S.pending))return;
+ if(S.pending==EG_WAIT){
+  if(elapsed>=EG_WINDOW)S.pending=0;
+  return;
+ }
  if(S.pending==18){
   if(elapsed>=55){S.pending=0;display("ATCH");}
   return;
@@ -76,6 +90,9 @@ ENTRY void timer5(void){
  }
 }
 ENTRY void button5(u32 a,u32 k,u32 down){
+ u32 prior=S.pending;
+ u32 second=k==2 && down && !DOWN && prior==EG_WAIT && (u8)(now()-S.pad)<EG_WINDOW;
+ u32 tap=k==2 && !down && DOWN==4 && egPressed(prior);
  if(down)R.reserved=0;
  if(S.pending>=10 && !(S.pending==18&&k==6&&!down))S.pending=0;
  if(S.job)return;
@@ -124,12 +141,21 @@ ENTRY void button5(u32 a,u32 k,u32 down){
  u8 arm=k<=1 && !down && DOWN==(1u<<k) && !R.page && !S.pending &&
     ((u32(*)(void))0x0801a1f1)()!=0x16;
  ((void(*)(u32,u32,u32))old_key)(a,k,down);
- if(k==2 && down && DOWN==4 && !RUN && !S.pending && !B(0x2400f725) && section()<=6){S.pending=17;}
+ if(k==2 && !S.pending && section()<=6){
+  if(down && DOWN==4)S.pending=second?EG_SECOND:EG_FIRST;
+  if(tap && !DOWN){
+   if(prior==EG_SECOND){
+    u32 enabled=!legato63();
+    S.legato=1+enabled;
+    display(enabled?"LEG1":"LEG0");
+   }else{S.pad=now();S.pending=EG_WAIT;}
+  }
+ }
  if(arm){S.pad=now();S.pending=6+k;}
  if(k==7 && !down && R.page==4){base61(4);display("SEq1");}
 }
 ENTRY void encoder5(u32 a,u32 k,int delta){
- if(S.pending==17)S.pending=0;
+ cancelEG();
  if(S.job)return;
  if(R.page>=5){S.pad=(S.pad+(delta<0?31:1))&31;slotLabel();return;}
  if(S.pending==6||S.pending==7)S.pending=0;
@@ -152,7 +178,7 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
  ((void(*)(u32,u32,int))old_type)(a,k,delta);
 }
 ENTRY void pot5(u32 a,u32 k,u32 value){
- if(S.pending==17)S.pending=0;
+ cancelEG();
  if(!S.job&&secondary(k,value))return;
  if(R.page>=5 || S.job)return;
  if(R.page && (k==1||k==2)){

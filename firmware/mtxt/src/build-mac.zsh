@@ -17,6 +17,6 @@ trap 'rm -rf "$tmp"' EXIT
 python3 -m venv "$tmp/env"
 "$tmp/env/bin/python" -m pip install pyelftools ziglang==0.13.0
 "$tmp/env/bin/python" build.py "$input" --out "$tmp/mtxt.vsb"
-echo "59539f8ed1a9a32badaa23f2e708bcc3f58d3a7f77ef546f7f4aa33325a1e129  $tmp/mtxt.vsb" | shasum -a 256 -c -
+echo "caf325ccf4a0c5a28c400ff086ba751e4e6fec08e1acc637e78fd8dbe0203ccd  $tmp/mtxt.vsb" | shasum -a 256 -c -
 cp -n "$tmp/mtxt.vsb" "$out"
 echo "VSB verificato in $out. Nessun aggiornamento avviato."

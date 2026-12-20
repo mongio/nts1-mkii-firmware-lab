@@ -8,14 +8,14 @@ Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. I
 
 Fai un backup completo e salva il file sul computer. In Installer USB usa Abilita MIDI e rileva prima di spegnere. Scegli Usa MTXT-1 6.3 · ID 063. L’immagine integrata coincide con [MTXT-1-v6.3.vsb](MTXT-1-v6.3.vsb). Il pulsante prepara e verifica il file. Per installarlo accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine della scrittura prima di riavviare normalmente.
 
-Dopo l’installazione riaccendi normalmente e controlla che l’editor rilevi 6.3 · ID 063. Questa build è stata verificata in emulazione. Il collaudo hardware riguarda la 6.2.
+L’installer aggiornato riporta **EG ×2**. Se hai già installato la prima build 6.3, scegli **Reinstalla** perché l’ID è ancora 063. Dopo l’installazione riaccendi normalmente e controlla che l’editor rilevi 6.3 · ID 063. Questa build è stata verificata in emulazione. Il collaudo hardware riguarda la 6.2.
 
 ## Prove specifiche della 6.3
 
 1. **HOLD**. Ferma SEQ e ARP. Tieni premuto EG per circa 400 ms. Aspetta la scritta HOLD prima di rilasciare. Premi e rilascia una nota e poi una seconda. Deve restare l’ultima. Disattiva con un’altra pressione lunga. Ripeti mentre stai ancora suonando una nota. Questa deve suonare fino al rilascio del tasto. Un inviluppo che decade fino al silenzio può esaurirsi anche col gate aperto.
 2. **Tremolo**. Tieni EG e muovi A o B prima della soglia. Verifica che il tremolo cambi senza attivare HOLD. Controlla anche il clic breve. Avviando ARP o SEQ termina la tenuta manuale.
 3. **LATCH**. Con ARP attivo, controlla il passaggio da LATC ad ATCH una volta sola. Prova ADD e il ritorno a ON. Verifica il rilascio delle note via MIDI.
-4. **EG dal vivo**. Apri Editor MIDI → EG. Prova HOLD (CC64) e Legato (CC68). Valori 0–63 disattivano e 64–127 attivano. Usa ↻ per rileggere lo stato. Per sentire il legato sovrapponi due note con attacco lento. Il comando modifica il comportamento delle note successive. Verifica che dopo il riavvio torni il Legato salvato in Global. I due comandi dal vivo non modificano i preset.
+4. **EG dal vivo**. Dalla schermata normale fai due clic brevi su EG. Inizia il secondo entro circa 250 ms dal rilascio del primo. Il display mostra LEG1 quando attivi Legato e LEG0 quando lo disattivi. Un solo clic seleziona subito EG. Se tieni premuto il secondo clic prevale HOLD con ARP e SEQ fermi. Apri Editor MIDI → EG. Prova HOLD (CC64) e Legato (CC68). Valori 0–63 disattivano e 64–127 attivano. Usa ↻ per rileggere lo stato. Per sentire il legato sovrapponi due note con attacco lento. Il comando modifica il comportamento delle note successive. Verifica che dopo il riavvio torni il Legato salvato in Global. I due comandi dal vivo non modificano i preset.
 5. **Global**. Leggi i valori e annota canale, PC.r e PC.t. Ferma sequencer e arpeggiatore, disattiva HOLD e rilascia i tasti. Cambia una sola impostazione e salva. Lascia aperta la pagina. Riavvia il synth, seleziona il canale salvato e premi Leggi Global. Verifica anche dal pannello che PC.r e PC.t siano invariati. Prova poi a modificarli, riavvia e prova ricezione e trasmissione di Program Change. Ripristina le impostazioni iniziali.
 6. **Regressioni**. Prova il richiamo di due preset con sequenze differenti, la scrittura degli otto passi da fermo, Avvia e Ferma, e la lettura delle unità logue. Controlla che non rimangano note sospese.
 
@@ -75,6 +75,6 @@ In alternativa, con dipendenze installate, usa Python.
 
     python3 firmware/mtxt/src/build.py originale.vsb --out MTXT-1-v6.3.vsb
 
-SHA-256 atteso 59539f8ed1a9a32badaa23f2e708bcc3f58d3a7f77ef546f7f4aa33325a1e129
+SHA-256 atteso caf325ccf4a0c5a28c400ff086ba751e4e6fec08e1acc637e78fd8dbe0203ccd
 
 Mantieni alimentazione stabile e copie indipendenti. Nessuna garanzia di recupero. Il ripristino non annulla le scritture già completate.

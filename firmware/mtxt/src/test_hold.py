@@ -60,3 +60,31 @@ b.key(2,1);b.timer(4800);assert not status()&1
 assert b.events[-1]==('display',b'OFF ')
 b.key(2,0)
 print('PASS balanced local TX and second EG long press')
+
+# EG double click uses the same volatile flag as CC68. A single tap
+# must still select EG without waiting for the double-click window.
+def tap():
+    b.key(2,1);b.key(2,0)
+b.cc(68,0);b.events.clear();tap()
+assert any(x[0]=='display' for x in b.events) and status()==0
+b.timer(4900);tap()
+assert b.events[-1]==('display',b'LEG1') and status()==2
+b.timer(4950);tap();b.timer(5030);tap()
+assert b.events[-1]==('display',b'LEG0') and status()==0
+tap();b.timer(5350);tap();assert status()==0
+b.timer(5450);b.key(2,1);b.pot(1,8000);b.key(2,0);assert status()==0
+tap();b.timer(5530);b.key(2,1);b.timer(5980)
+assert b.events[-1]==('display',b'HOLD') and status()==1
+b.key(2,0);assert status()==1
+b.cc(64,0);b.cc(68,127);tap();tap()
+assert b.events[-1]==('display',b'LEG0') and status()==0
+assert not writes
+b.call('init4');assert status()==2
+print('PASS single EG, LEG1/LEG0, timeout, Tremolo, second long press, CC68 and reboot')
+for page in range(1,7):
+    b.w(ST-8,page);tap();tap()
+    assert status()==2
+    b.w(ST-8,0);b.timer(7000+page*350)
+b.cc(68,0);b.w(0x2400f725,1);tap();tap()
+assert status()==2 and b.r(0x2400f725)==1
+print('PASS protected pages and sequencer playback')

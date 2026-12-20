@@ -6,9 +6,11 @@
 
 Scarica il file HTML con **Download raw file** e aprilo in Chrome. Collega un solo mkII, scegli KNOB in ingresso e SOUND in uscita. Prima di installare, esegui un [backup](web/LIBRARIAN.md) e salva il file sul computer.
 
+La dicitura **EG ×2** nell’installer identifica questa build. Se usi già la prima 6.3, scegli **Reinstalla** dopo il backup. Le due build condividono ID 063.
+
 ## Cosa cambia
 
-- **EG** · Tieni premuto EG finché appare HOLD. Suona una nota e rilascia il tasto. Un’altra pressione lunga disattiva HOLD. Per regolare il tremolo muovi A o B prima della soglia.
+- **EG** · Doppio clic per attivare o disattivare Legato. Il display mostra LEG1 o LEG0. Tieni premuto EG finché appare HOLD. Suona una nota e rilascia il tasto. Un’altra pressione lunga disattiva HOLD. Per regolare il tremolo muovi A o B prima della soglia.
 - **ARP** · Il precedente HOLD si chiama LATCH. ADD resta invariato.
 - **Editor MIDI → EG** · HOLD e Legato sono comandi temporanei, accessibili anche con CC64 e CC68. Il sequencer interno rimane in Editor MIDI → SEQ.
 - **Global** · Lettura e salvataggio tramite SysEx Korg con confronto di 32 byte. Dopo il riavvio verifica i valori salvati con Leggi Global. Controlla in particolare PC.r e PC.t.
@@ -16,6 +18,6 @@ Scarica il file HTML con **Download raw file** e aprilo in Chrome. Collega un so
 
 ## English
 
-Test build for NTS-1 mkII only. Hardware validation is pending. Open the downloaded HTML file in Chrome, allow SysEx and select KNOB for input and SOUND for output. Back up your data before installing. Hold EG until HOLD appears to sustain the last note. Move A or B before the threshold for Tremolo. ARP latch now scrolls LATCH. CC64 controls manual hold and CC68 overrides EG legato until restart. Both use 0–63 for off and 64–127 for on. Read Global again after restarting to verify both Program Change flags.
+Test build for NTS-1 mkII only. Hardware validation is pending. Open the downloaded HTML file in Chrome, allow SysEx and select KNOB for input and SOUND for output. Back up your data before installing. Double-tap EG to toggle Legato (LEG1 or LEG0). Hold EG until HOLD appears to sustain the last note. Move A or B before the threshold for Tremolo. ARP latch now scrolls LATCH. CC64 controls manual hold and CC68 overrides EG legato until restart. Both use 0–63 for off and 64–127 for on. Read Global again after restarting to verify both Program Change flags.
 
 Independent project, unaffiliated with Korg.

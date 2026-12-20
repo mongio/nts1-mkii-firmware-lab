@@ -141,7 +141,7 @@ with sync_playwright() as pw:
     p.click('#builtIn63')
     expect(p.locator('#fileStatus')).to_contain_text('512')
     expect(p.locator('#dest')).to_have_text('MTXT-1 6.3 · ID 063')
-    expect(p.locator('#digest')).to_have_text('59539f8ed1a9a32badaa23f2e708bcc3f58d3a7f77ef546f7f4aa33325a1e129')
+    expect(p.locator('#digest')).to_have_text('caf325ccf4a0c5a28c400ff086ba751e4e6fec08e1acc637e78fd8dbe0203ccd')
     expect(p.locator('#install')).to_be_disabled()
     assert not messages()
     p.set_input_files('#vsb',dict(name='broken.vsb',mimeType='application/octet-stream',buffer=b'bad'))

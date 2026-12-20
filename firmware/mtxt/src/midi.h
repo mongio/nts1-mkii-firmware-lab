@@ -63,6 +63,7 @@ ENTRY void receive5(u32 cc,u32 v){
     One field per prefix. Never use S.pad (panel timers and preset index)
     or touch the flash buffer during a job. Retain the old page protocol. */
  if(v>127)return;
+ if(S.pending==EG_WAIT && !(cc==105 && v==75))S.pending=0;
  if(cc==111||cc==112){focus_rx(cc,v);return;}
  u32 field;
  /* Explicit storage and sequencer transactions take priority over screen refresh. */
