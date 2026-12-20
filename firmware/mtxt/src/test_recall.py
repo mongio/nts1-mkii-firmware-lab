@@ -1,6 +1,7 @@
 """RAM-only tests. Synthetic records are never sent to a device."""
-from test5 import *
-from test4 import SP,UC_ARM_REG_SP,UC_ARM_REG_R1
+from test_core import *
+from build import STORAGE_TASK
+from test_arp import SP,UC_ARM_REG_SP,UC_ARM_REG_R1
 img,sym=build(Path(sys.argv[1]).read_bytes())
 b=board(img,sym)
 m=b.m
@@ -30,7 +31,7 @@ def service(m,pc,size,user):
     m.reg_write(UC_ARM_REG_PC,m.reg_read(UC_ARM_REG_LR))
 for a in [0xbb00,0x1ae80,0x11310,0x1133c,0x11360]:hook(a,service)
 m.reg_write(UC_ARM_REG_SP,SP)
-m.emu_start(BASE+0x5ef81,BASE+0x7f000,count=10000)
+m.emu_start(BASE+STORAGE_TASK+1,BASE+0x7f000,count=10000)
 assert events==['autosave'] and m.reg_read(UC_ARM_REG_PC)==BASE+0xbb00
 for a in [0x19b80,0x16828,0x14988,0x14018,0x1431c,0x14634]:hook(move(a),b.mock)
 def dsp(m,pc,size,user):

@@ -16,13 +16,10 @@ static u32 link58(u32 cc,u32 v){
  /* Allow only reads while playing or touching controls. The storage
     task still serializes flash access. Never consume a page edit CC. */
  if(S.job)return 0;
- if(cc==105 && W.tag==LINK58 && !W.state && W.mode==69 && v>=44 && v<=60){
-  reply5(v,GDATA[v-44]);return 1;
- }
  if(cc==105 && W.tag==LINK58 && !W.state && W.mode==65 && v>=90 && v<=121)goto snapshot;
  if((BUS&3)||R.page>=5||S.pending>=10)return 0;
  if((R.page||S.pending)&&!(cc==104&&(v==119||v==120||(v<32&&W.tag==0x5a39)))&&
-    !(cc==105&&(v==87||v==40||v==80)))return 0;
+    !(cc==105&&(v==87||v==80)))return 0;
  if(cc==104){
   if(v==119){W.tag=0x5a38;return 1;}
   if(v==120&&W.tag==0x5a38){W.tag=0x5a39;return 1;}
@@ -33,24 +30,6 @@ static u32 link58(u32 cc,u32 v){
   return 1;
  }
  if(W.tag!=LINK58||W.slot>=32)return 0;
- if(W.slot==0 && cc==105 && v==40 && W.mode==0){
-  W.mode=69;W.state=9;S.job=69;reply5(v,9);return 1;
- }
- if(W.mode==69&&!W.state){
-  if(cc==105 && v>=44 && v<=60){reply5(v,GDATA[v-44]);return 1;}
-  if(cc==105 && v==41){W.mode=62;W.pos=0;reply5(v,8);return 1;}
- }
- if(W.mode==62){
-  if(cc==106){
-   if(W.pos>=17||v>cap59(W.pos))W.mode=61;
-   else {GDATA[W.pos]=v;W.pos++;}
-   return 1;
-  }
-  if(cc==105&&v>=44&&v<=60){reply5(v,GDATA[v-44]);return 1;}
-  if(cc==105&&v==42&&W.pos==17){
-   W.mode=70;W.state=9;S.job=70;reply5(v,9);return 1;
-  }
- }
  if(cc==105&&v==87){reply5(v,W.mode==0?W.slot:127);return 1;}
  if(cc==105&&v>=80&&v<=84){
   if(v==83&&W.mode==0){W.mode=63;W.pos=0;reply5(v,8);return 1;}
@@ -87,6 +66,7 @@ ENTRY void receive5(u32 cc,u32 v){
  if(cc==111||cc==112){focus_rx(cc,v);return;}
  u32 field;
  /* Explicit storage and sequencer transactions take priority over screen refresh. */
+ if(cc==105&&v==75){reply5(75,S.hold|(legato63()<<1));return;}
  if(cc==105&&v==76){reply5(76,62);return;}
  if(S.pending>=32 && S.pending<93)S.pending=0;
  if(cc==105 && v==79){
@@ -113,7 +93,7 @@ ENTRY void receive5(u32 cc,u32 v){
  }
  if(link58(cc,v))return;
  if(cc==105){
-  if(v==77){reply5(77,62);return;}
+  if(v==77){reply5(77,63);return;}
   if(v==78){reply5(78,R.page);return;}
   if(v>=32 && v<=37){
    volatile Settings *s=v<35?&R.arp:&R.seq;
@@ -158,4 +138,19 @@ apply:;
 }
 TAIL void cc_hook(void){
  __asm volatile("add.w r0,r4,#96\n mov r1,r7\n bl receive5\n add sp,#4\n pop.w {r4-r11,pc}");
+}
+
+/* Only previously unmapped CCs reach this ITCM dispatch. Continue the
+   original 6/7, 38/39 and 96+ paths with the original registers. */
+ENTRY void live63(u32 cc,u32 value){
+ if(value>127)return;
+ if(cc==64){
+  if(value<64 || (!RUN && !B(0x2400f725)))hold63(value>=64);
+ }else if(cc==68)S.legato=1+(value>=64);
+}
+TAIL void unmapped63(void){
+ __asm volatile(
+ "cmp r2,#95\n bhi 1f\n cmp r4,#38\n beq 2f\n blo 3f\n cmp r4,#39\n beq 4f\n"
+ "mov r0,r4\n mov r1,r7\n bl live63\n ldr pc,=0x664b\n"
+ "1: ldr pc,=0x6655\n 2: ldr pc,=0x6ae1\n 3: ldr pc,=0x6731\n 4: ldr pc,=0x66fb\n .ltorg");
 }

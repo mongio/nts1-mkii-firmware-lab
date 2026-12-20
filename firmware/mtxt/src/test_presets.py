@@ -1,6 +1,6 @@
 """Execute the built ARM code. All external storage calls target a bytearray."""
-from test5 import *
-from test4 import SP,UC_ARM_REG_SP,END
+from test_core import *
+from test_arp import SP,UC_ARM_REG_SP,END
 import zlib
 img,sym=build(Path(sys.argv[1]).read_bytes())
 if __name__=="__main__" and len(sys.argv)>2:assert img==Path(sys.argv[2]).read_bytes()
@@ -98,14 +98,14 @@ run(1,4,130)
 b.w(0x2400f725,1);run(1,7,132)
 assert not ops
 print('PASS 32 panel slots, restart, overwrite, CRC, partial write fallback, foreign data and playback guards')
-# Capture display duration at the same mock boundary as test4.
+# Capture display duration at the same mock boundary as test_arp.
 from unicorn.arm_const import UC_ARM_REG_R3
 class Panel(Board):
     def mock(self,m,pc,size,user):
         if pc==BASE+0x1959c:self.duration=m.reg_read(UC_ARM_REG_R3)
         super().mock(m,pc,size,user)
-import test5
-test5.Board=Panel
+import test_core
+test_core.Board=Panel
 init()
 for key,label in [(0,b'LP'),(1,b'SP')]:
     click(key);click(key)

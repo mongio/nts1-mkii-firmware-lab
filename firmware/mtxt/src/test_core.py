@@ -1,9 +1,8 @@
-"""Offline v5 regression. USB boundary is mocked, no real device required."""
+"""Offline firmware regression. USB boundary is mocked, no real device required."""
 import sys
 from pathlib import Path
-from build5 import build, move, BASE, sha
-sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'rev4/src'))
-from test4 import Board, A, G, ST, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_PC, UC_ARM_REG_LR
+from build import build, move, BASE, sha
+from test_arp import Board, A, G, ST, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_PC, UC_ARM_REG_LR
 
 def board(img,sym):
     b=Board(img,sym)
@@ -65,17 +64,19 @@ def transport(img,sym,rhythm):
 def run(img,sym):
     for enabled in (False,True):transport(img,sym,enabled)
     b=board(img,sym)
-    for t,name in list(zip((1,350,540,730,920,1110,1300),[b'MTXT',b'TXT-',b'XT-1',b'T-1 ',b'-1  ',b'1   ',b'r6.2'])):
+    for t,name in list(zip((1,350,540,730,920,1110,1300),[b'MTXT',b'TXT-',b'XT-1',b'T-1 ',b'-1  ',b'1   ',b'r6.3'])):
         b.timer(t)
         assert b.events[-1]==('display',name)
-    for i,(state,name) in enumerate([(2,b'HOLD'),(3,b'ADD '),(1,b'ON  ')]):
+    for i,(state,name) in enumerate([(2,b'LATC'),(3,b'ADD '),(1,b'ON  ')]):
         b.key(6,1)
-        b.timer(1750+1100*i)
-        b.timer(2400+1100*i)
+        b.timer(1750+1450*i)
+        b.timer(2400+1450*i)
         assert b.events[-1]==('display',name)
         assert b.r(G+6)+b.r(ST+27)==state
         b.key(6,0)
         assert b.r(G+6)+b.r(ST+27)==state
+        if i==0:
+            b.timer(2650); assert b.events[-1]==('display',b'ATCH')
     b.key(6,1);b.enc(-1);b.key(6,0)
     assert b.r(ST-8)==1
     for mode in [12,6,18,24,0]:
@@ -88,7 +89,7 @@ def run(img,sym):
     click()
     assert b.r(ST-8)==0 and b.r(G+6)==1
     b.cc(105,77)
-    assert b.answers.pop()==bytes([176,111,77,176,112,62])
+    assert b.answers.pop()==bytes([176,111,77,176,112,63])
     b.cc(104,65);b.cc(106,64)
     assert b.r(0x2400f6e1)==0
     click();click()
@@ -147,7 +148,7 @@ def run(img,sym):
             expected.extend((n//2*144+108*(n%2)+j*(36 if n%2 else 108)//k,60+n) for j in range(k))
         assert notes==expected,(notes,expected)
     for pct in [0,100]:
-        from test4 import SP
+        from test_arp import SP
         result=set()
         for i in range(128):
             b.m.mem_write(SP,i.to_bytes(4,'little'))

@@ -36,6 +36,16 @@ def bridge(msg):
         v=send(*msg[1:])
         if v is not None:return [[176,111,msg[2]],[176,112,v]]
         return []
+    if msg[6]==14:
+        assert len(msg)==8
+        return [msg[:6]+[81]+pack(sim.flash[:32])+[247]]
+    if msg[6]==81:
+        assert len(msg)==45
+        body=msg[7:-1]
+        data=bytes(v+((body[i]>>j&1)<<7) for i in range(0,37,8) for j,v in enumerate(body[i+1:i+8]))
+        assert data[:15]==sim.flash[:15] and data[16:24]==sim.flash[16:24] and data[28:]==sim.flash[28:32]
+        sim.flash[:32]=data
+        return [msg[:6]+[35,247]]
     cmd,k,i=msg[6:9]
     prefix=msg[:6]
     if cmd==25:return [prefix+[73,k,i]+([0]+pack(header(k,'New')) if installed and (k,i)==(4,3) else [])+[247]]
@@ -77,12 +87,26 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
         dl.value.save_as(path)
         return path
     from test_global import seed
-    seed()
+    seed();sim.flash[19:24]=bytes([128,234,254,1,7])
     click('#globalTab');click('#gRead');status('CH 1')
     assert page.locator('#gGrid select').count()==17
     page.select_option('#gl11',index=5);page.select_option('#gl16','1')
     click('#gWrite');status('CH 6')
     assert sim.flash[15]==5 and sim.flash[27]==3
+    # Simulate reboot, use the saved channel and confirm both PC flags.
+    m.mem_write(0x240001b8,bytes(sim.flash[:32]))
+    page.select_option('#globalCh','6')
+    click('#gRead');status('CH 6')
+    assert page.locator('#gl16').evaluate('el=>el.selectedIndex')==1
+    assert page.locator('#gl15').evaluate('el=>el.selectedIndex')==1
+    status('PC.r e PC.t verificati')
+    page.select_option('#gl16','0')
+    sim.flash[21]^=1
+    click('#gWrite');status('Rileggi Global')
+    assert sim.flash[27]==3
+    sim.flash[21]^=1
+    sim.flash[15]=0
+    m.mem_write(0x240001b8,bytes(sim.flash[:32]))
     click('#leaveGlobal')
     click('#libTab');click('#bPreset')
     click('#pRead');status('0 / 32')

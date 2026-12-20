@@ -1,5 +1,5 @@
 """Playwright + ARM integration. Simulates only USB and the hardware peripherals."""
-from test5 import board,build,Path,sys,BASE,UC_HOOK_CODE
+from test_core import board,build,Path,sys,BASE,UC_HOOK_CODE
 from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[3]
 img,sym=build(Path(sys.argv[1]).read_bytes())
@@ -34,10 +34,15 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    expect(p.locator('#fwBadge')).to_contain_text('6.2 · ID 062')
+    expect(p.locator('#fwBadge')).to_contain_text('6.3 · ID 063')
+    b.call('stop4')
+    p.click('#pageEG')
+    for cc,on,expected in [(64,127,'HOLD ON'),(68,0,'LEGATO OFF'),(64,0,'HOLD OFF'),(68,127,'LEGATO ON')]:
+        p.click(f'#egLive [data-live="{cc}"][value="{on}"]')
+        expect(p.locator('#egState')).to_contain_text(expected)
     status=p.locator('#deviceStatus')
     assert p.locator('#detect5').count()==0
-    p.click('#libTab');p.click('#bPreset');p.click('#probe54');expect(p.locator('#libMsg')).to_contain_text('P01–P32');p.click('#leaveLib')
+    p.click('#libTab');p.click('#bPreset');p.click('#presetHelp');expect(p.locator('#libMsg')).to_contain_text('P01–P32');p.click('#leaveLib')
     p.click('#pageSEQ')
     assert p.locator('#grid .cell').count()==8
     assert not p.locator('#play,#stop,#capture,#bpm,#division,#length,#seqSlot,#pages,[data-key=rat]').count()

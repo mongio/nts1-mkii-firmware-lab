@@ -26,8 +26,18 @@ static void leaveSlot(void){
  R.page=0;S.pending=0;S.pad=0;
  CALL(0x199bc,((u32(*)(void))0x0801a1f1)());
 }
+/* Stock EG long-press event. A/B movements cancel the arm before
+   this point, so the original Tremolo overlay remains available. */
+ENTRY void egLong(u32 text,u32 size,u32 scroll,u32 duration){
+ if(S.pending==17 && DOWN==4 && !R.page && !RUN && !B(0x2400f725)){
+  S.pending=0;hold63(!S.hold);display(S.hold?"HOLD":"OFF ");
+  return;
+ }
+ CALL(0x1959c,text,size,scroll,duration);
+}
 ENTRY void timer5(void){
  old_timer();
+ if(S.hold && B(0x2400f725))hold63(0);
  if(S.pending>=32){follow();return;}
  if(S.job>=128){
   u32 x=S.job;
@@ -40,11 +50,16 @@ ENTRY void timer5(void){
  if(R.page>=5)return;
  if(!S.pending || S.pending==3 || S.pending==5)return;
  u8 time=now(), elapsed=time-S.pad;
+ if(S.pending==17)return;
+ if(S.pending==18){
+  if(elapsed>=55){S.pending=0;display("ATCH");}
+  return;
+ }
  if(S.pending>=10){
   if(S.pending==10 || elapsed>=(S.pending==11?82:44)){
    u32 i=S.pending-10;
    if(i<6)display(&"MTXT-1    "[i]);
-   else display("r6.2");
+   else display("r6.3");
    S.pad=time;
    S.pending=i>=6?0:S.pending+1;
   }
@@ -62,7 +77,7 @@ ENTRY void timer5(void){
 }
 ENTRY void button5(u32 a,u32 k,u32 down){
  if(down)R.reserved=0;
- if(S.pending>=10)S.pending=0;
+ if(S.pending>=10 && !(S.pending==18&&k==6&&!down))S.pending=0;
  if(S.job)return;
  if(R.page>=5){
   if(down){
@@ -109,10 +124,12 @@ ENTRY void button5(u32 a,u32 k,u32 down){
  u8 arm=k<=1 && !down && DOWN==(1u<<k) && !R.page && !S.pending &&
     ((u32(*)(void))0x0801a1f1)()!=0x16;
  ((void(*)(u32,u32,u32))old_key)(a,k,down);
+ if(k==2 && down && DOWN==4 && !RUN && !S.pending && !B(0x2400f725) && section()<=6){S.pending=17;}
  if(arm){S.pad=now();S.pending=6+k;}
  if(k==7 && !down && R.page==4){base61(4);display("SEq1");}
 }
 ENTRY void encoder5(u32 a,u32 k,int delta){
+ if(S.pending==17)S.pending=0;
  if(S.job)return;
  if(R.page>=5){S.pad=(S.pad+(delta<0?31:1))&31;slotLabel();return;}
  if(S.pending==6||S.pending==7)S.pending=0;
@@ -135,6 +152,7 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
  ((void(*)(u32,u32,int))old_type)(a,k,delta);
 }
 ENTRY void pot5(u32 a,u32 k,u32 value){
+ if(S.pending==17)S.pending=0;
  if(!S.job&&secondary(k,value))return;
  if(R.page>=5 || S.job)return;
  if(R.page && (k==1||k==2)){

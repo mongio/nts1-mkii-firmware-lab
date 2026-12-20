@@ -1,5 +1,5 @@
 """Execute the built VSB as Thumb-2. No device or USB. Mock boundaries listed below."""
-from build4 import *
+from build import BASE, move, build, sha, Path, sys
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE
 from unicorn.arm_const import *
 A=0x2400f540
@@ -85,10 +85,10 @@ def test(raw):
  print('OK 384 incoming CC values through Korg ITCM and dispatch')
  for key in range(6):
     b.call('scale4',key,0)
-    for expected in [12+key,6+key,18+key,key]:
+    for expected in [12+key,6+key,18+key,*([24] if not key else []),key]:
         b.call('panel',0x2500,key,0,1)
         assert b.r(ST+26)==expected and b.events[-1][0]=='display'
- print('OK 24 panel choices')
+ print('OK 25 panel choices')
  b=board()
  limits=[0,6,11,16,22,27,32,38,43,48,54,59,64,70,76,81,86,92,97,102,108,113,118,124]
  for v in range(128):
@@ -98,7 +98,7 @@ def test(raw):
  b.w(0x24000187,1)
  p=BASE+move(0x17ebc)
  b.call(p,0,6,1)
- for expected in [12,6,18,0]:
+ for expected in [12,6,18,24,0]:
     b.call(p,0,0,1)
     b.call(p,0,0,0)
     assert b.r(ST+26)==expected
@@ -137,10 +137,10 @@ def test(raw):
  b.call('cycle4',0)
  assert b.r(G+6)==1 and not b.r(ST+24)
  for note in range(50):b.note(note)
- assert b.r(G+7)==32 and b.r(ST+24)==24 and b.r(ST+26)==13
+ assert b.r(G+7)==24 and b.r(ST+24)==24 and b.r(ST+26)==13
  b.call('panic4')
  assert not b.r(ST+24) and not b.r(G+7)
- print('OK touch, MIDI, collision, tonic, HOLD, ADD, capacity, panic')
+ print('OK touch, MIDI, collision, tonic, LATCH, ADD, capacity, panic')
  for mode in range(12):
     b=board();b.enter(18,mode,6)
     for n in (60,63,69):b.note(n)

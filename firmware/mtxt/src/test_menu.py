@@ -1,8 +1,8 @@
 """ARM tests of the Global callbacks and relocated native loop."""
 import test_presets as sim
 from test_presets import *
-from build5 import decode_branch
-from test4 import Board
+from build import decode_branch
+from test_arp import Board
 orig=Board.mock
 def setup(self,m,pc,size,user):
     orig(self,m,pc,size,user)

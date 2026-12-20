@@ -1,4 +1,4 @@
-/* MTXT-1 v5.0 experimental */
+/* MTXT-1 6.3 · Korg 1.03 */
 /* NTS-1 mkII 1.03 only. All callback addresses are Thumb pointers. */
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -13,7 +13,7 @@ typedef unsigned int u32;
 #define N 24
 /* Upper 40 bytes of the original 64-byte list reserved by limiting both
    input routes. No allocation, no dependence on unverified free SRAM. */
-struct state { u8 notes[N], count, root, selection, add, tx, pending:7, fast:1, job, pad; };
+struct state { u8 notes[N], count, root, selection, add:1, hold:1, deferred:1, local:1, legato:2, tx, pending:7, fast:1, job, pad; };
 _Static_assert(sizeof(struct state)==32,"space");
 #define S (*(volatile struct state *)(0x2400f564+32))
 #define FREE (S.selection>=12)
@@ -113,13 +113,52 @@ static void toggle(u32 note){
  }
  append(note);
 }
+/* The mono voice retains only the last released note. Its entry stays
+   in the native key list until replacement or explicit release. */
+static u32 legato63(void){return S.legato?S.legato-1:B(0x240001c9);}
+static void releaseHeld(void){
+ if(!S.deferred)return;
+ S.deferred=0;
+ if(!RUN && HELD==1){
+  u32 n=KEYS[0];
+  if(S.local)CALL(0x1cfd8,n);else CALL(0x1cd08,n);
+ }
+}
+static void hold63(u32 enable){
+ S.hold=enable;
+ if(!enable)releaseHeld();
+}
+/* Reproduce the native overlapping-note prologue only when overriding
+   legato. press() already bounds pitch to 127 and key count to 24.
+   Both continuations return through the original 8-register frame. */
+TAIL void overlap63(u32 n,u32 v,u32 legato){
+ __asm volatile(
+ "push {r0,r1,r2,r4,r5,r6,r7,lr}\n mov r4,r0\n mov r5,r1\n"
+ "ldr r3,=0x2400f5a4\n ldr r7,=0x2400f564\n ldrb r6,[r3,#7]\n"
+ "cmp r6,#24\n bhs 2f\n adds r0,r6,#1\n strb r0,[r3,#7]\n mov r0,r4\n"
+ "cbz r6,1f\n cbz r2,1f\n ldr pc,=0x0801cc53\n"
+ "1: ldr pc,=0x0801cc87\n 2: add sp,#12\n pop {r4,r5,r6,r7,pc}\n .ltorg");
+}
+static void note63(u32 n,u32 v,u32 local){
+ u32 mode=S.legato;
+ if(mode && HELD){
+  overlap63(n,v,mode-1);
+  if(local)CALL(0x3bd2c,n,v);
+ }else if(local)CALL(0x1cfc0,n,v);
+ else CALL(0x1cc34,n,v);
+}
 static void press(u32 note,u32 velocity,u32 local){
  if(note>127 || HELD>=LIMIT)return;
  u32 before=HELD;
  u32 active=RUN;
  if(!active){
-  if(local)CALL(0x1cfc0,note,velocity);
-  else CALL(0x1cc34,note,velocity);
+  u32 prior=S.deferred && before==1, last=KEYS[0],send=S.local;
+  if(prior && (last==note || !legato63())){releaseHeld();prior=0;}
+  note63(note,velocity,local);
+  if(prior){
+   S.deferred=0;
+   if(send)CALL(0x1cfd8,last);else CALL(0x1cd08,last);
+  }
   return;
  }
  /* With a latched chord the clock is already running. Update the
@@ -128,8 +167,8 @@ static void press(u32 note,u32 velocity,u32 local){
   KEYS[before]=note;
   HELD=before+1;
  }else{
-  if(!before || B(0x240001b8+17)!=1)release_tx();
-  CALL(0x1cc34,note,velocity);
+  if(!before || legato63()!=1)release_tx();
+  note63(note,velocity,0);
  }
  if(active==2 && S.add){
   u32 empty=!S.count;
@@ -146,6 +185,10 @@ static void press(u32 note,u32 velocity,u32 local){
 }
 static void lift(u32 note,u32 local){
  if(note>127)return;
+ if(!RUN && S.hold && HELD==1 && KEYS[0]==note){
+  if(!S.deferred){S.local=local;S.deferred=1;}
+  return;
+ }
  if(!RUN && local){CALL(0x1cfd8,note);return;}
  if(RUN==2 && S.count){
   u32 n=HELD;
@@ -165,6 +208,7 @@ ENTRY void key_off(u32 n){lift(n,1);}
 ENTRY void midi_on(u32 n,u32 v){if(v)press(n,v,0);else lift(n,0);}
 ENTRY void midi_off(u32 n){lift(n,0);}
 ENTRY void start4(void){
+ hold63(0);
  if(!RUN){
   clear();
   u32 n=HELD;
@@ -178,19 +222,23 @@ ENTRY void stop4(void){
  F(0x1cf60)();
 }
 ENTRY void panic4(void){
+ S.hold=S.deferred=0;
  clear();
  F(0x1cff4)();
  HELD=0;
  if(RUN)mute();
 }
 static void set_latch(u32 mode);
+static u8 now(void);
 static void advance(void){
  set_latch(RUN!=2?1:(S.add?0:2));
 }
 ENTRY void cycle4(u32 ignored){
  (void)ignored;
  advance();
- display(RUN==2?(S.add?"ADD ":"HOLD"):"ON  ");
+ if(RUN==2&&!S.add){
+  display("LATC");S.pending=18;S.pad=now();
+ }else display(RUN==2?"ADD ":"ON  ");
 }
 #define PERIOD (*(volatile unsigned short*)0x2400e294)
 #define PHASE (*(volatile unsigned short*)0x2400e2f4)

@@ -1,4 +1,4 @@
-/* MTXT-1 v5.6. Two 4 KiB sectors per slot. Only the storage task
+/* MTXT-1 preset storage. Two 4 KiB sectors per slot. Only the storage task
    owns this buffer, reused from stock sector read/modify/write. */
 typedef struct {
  u32 magic,slot,gen,prog[128],rhythm,crc,done;
@@ -102,25 +102,25 @@ static u32 operate(u32 job,u32 remote){
  if(err||READ(a,verify,sizeof *p)||!valid(verify,slot)||verify->gen!=p->gen)return IOERR;
  return OK;
 }
-#include "settings.h"
+
 ENTRY void work55(void){
  u32 job=S.job;
  if(!job||job>71)return;
  u32 remote=job>64?job:0;
  if(remote==71){if(S.pad>=32){S.job=0;return;}job=S.pad+1;}else if(remote){
   if(W.tag!=LINK58||W.slot>=32||W.mode!=job||W.state!=9){S.job=0;return;}
-  if(remote<69)job=1+W.slot+(remote>=67?32:0);
+  if(remote>68){S.job=0;return;}
+  job=1+W.slot+(remote>=67?32:0);
  }
  u32 ipsr,pri,mask;
  __asm volatile("mrs %0,ipsr\n mrs %1,basepri\n mrs %2,primask":"=r"(ipsr),"=r"(pri),"=r"(mask));
  if(ipsr||pri||mask||*(volatile u32*)0x24001a58!=0x0803c174||
     (*(volatile u32*)0x24001e3c&0x61000)!=0x61000||(BUS&3)||
-    ((remote!=65&&remote!=69)&&(RUN||HELD||B(0x2400f725)))){
+    ((remote!=65)&&(RUN||HELD||B(0x2400f725)))){
   if(remote==71)S.job=0;else if(remote){W.state=BUSY-OK;S.job=0;}else S.job=BUSY;
   return;
  }
  BUS|=3;
- if(remote>=69&&remote<=70){u32 x=globalJob(remote);BUS&=~3;W.state=x-OK;W.pos=0;S.job=0;return;}
  u32 result=operate(job,remote);
  if(remote==65 || job>32 || (result!=OK && result!=134))BUS&=~3;
  if(remote){

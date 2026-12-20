@@ -1,9 +1,9 @@
 """Playwright + ARM integration. Simulates only USB and the hardware peripherals."""
-from test5 import board,build,Path,sys
+from test_core import board,build,Path,sys
 from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[3]
 img,sym=build(Path(sys.argv[1]).read_bytes())
-from test5 import Board,BASE,ST,UC_HOOK_CODE,UC_ARM_REG_R0
+from test_core import Board,BASE,ST,UC_HOOK_CODE,UC_ARM_REG_R0
 # Keep the real mode getter, including its page stack.
 mock=Board.mock
 def native(self,m,pc,size,user):
@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    expect(p.locator('#fwBadge')).to_contain_text('6.2 · ID 062')
+    expect(p.locator('#fwBadge')).to_contain_text('6.3 · ID 063')
     t=1500
     def tick():
         global t

@@ -1,7 +1,7 @@
 """Integration with ARM/virtual flash from test_presets. No hardware."""
 from test_presets import *
 import test_presets as sim
-from test4 import UC_ARM_REG_LR,UC_ARM_REG_PC,SP,UC_ARM_REG_SP,END
+from test_arp import UC_ARM_REG_LR,UC_ARM_REG_PC,SP,UC_ARM_REG_SP,END
 sim.init()
 b=sim.b
 m=b.m
@@ -36,7 +36,7 @@ def upload(slot,data):
         if i%16==15:assert q(86)==(i+1)%128
     return q(84)
 assert q(82)==None
-assert q(77)==62
+assert q(77)==63
 b.w(p+0x121,72)
 assert request(9,82)==0
 data=read(9)

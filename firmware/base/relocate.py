@@ -1,10 +1,9 @@
-"""NTS-1 mkII • Revisione 3. Generatore offline per Python 3.9+.
+"""NTS-1 mkII • relocation stage. Output hash pins the intermediate image.
 
 Tutti gli offset escludono l'intestazione di 256 byte. La mappa, ottenuta
 seguendo il flusso Thumb-2, elenca solo istruzioni e puntatori verificati.
-Il file di ingresso è sempre la versione Korg per Mac 1.3, mai la Rev 2.
+Il file di ingresso è sempre la versione Korg per Mac 1.03.
 """
-import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -16,7 +15,6 @@ OUTPUT_SHA = '31f34b3256f78819a916c5ba447c336c2ae52bfaaec185f08e94768b03ad5102'
 BASE = 0x08000000
 PAGE = 0x20000
 ENTRY, DESC, BALANCE, START = 0x57000, 0x57100, 0x571fc, 0x57200
-NAME = 'NTS-1_mkII_v1_3_UP2_RIP_Rev3.vsb'
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
@@ -147,13 +145,3 @@ def build(raw):
     result = raw[:256]+out
     check(not OUTPUT_SHA or sha(result)==OUTPUT_SHA,'Impronta finale imprevista')
     return result
-
-if __name__=='__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('originale',type=Path)
-    parser.add_argument('--output',type=Path,default=Path(NAME))
-    args = parser.parse_args()
-    image = build(args.originale.read_bytes())
-    with args.output.open('xb') as f:
-        f.write(image)
-    print(sha(image),args.output)
