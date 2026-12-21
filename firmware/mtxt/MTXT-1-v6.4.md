@@ -1,6 +1,6 @@
 # MTXT-1 6.4 · ID 064
 
-Build sperimentale su base Korg 1.03. La versione stabile collaudata su hardware resta la 6.3. Progetto indipendente.
+Versione ufficiale e consigliata di MTXT-1 su base Korg 1.03, provata su NTS-1 mkII fisico. Progetto indipendente da Korg.
 
 ## Editor e installazione
 

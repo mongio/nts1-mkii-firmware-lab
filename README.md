@@ -1,8 +1,8 @@
 # MTXT-1 6.4 · NTS-1 mkII
 
-**Build sperimentale · Glide e Legato nei preset · ID 064**
+**Versione ufficiale e consigliata · Glide e Legato nei preset · ID 064**
 
-La [6.3 su main](https://github.com/mongio/nts1-mkii-firmware-lab) resta la versione ufficiale verificata sullo strumento. Questa 6.4 richiede una prova fisica.
+MTXT-1 6.4 è stata provata con esito positivo su un Korg NTS-1 digital kit mkII fisico.
 
 [Editor e installer USB con firmware incluso](web/MTXT-1-Editor.html) · [Guida e installazione](firmware/mtxt/MTXT-1-v6.4.md) · [Firmware separato](firmware/mtxt/MTXT-1-v6.4.vsb) · [Sorgenti](firmware/mtxt/src) · [Rapporto di verifica](TESTS.md)
 
@@ -20,6 +20,6 @@ Tieni EG e gira TYPE verso destra. Rilascia EG e scegli con TYPE fra OFF, ON e A
 
 ## English
 
-Experimental 6.4 build. The hardware-tested 6.3 remains on main. Download the HTML, open it in Chrome and select KNOB input and SOUND output. Back up before flashing. Hold EG and turn TYPE right, release EG, then turn TYPE to select OFF, ON or AUTO (overlapping notes). A selects LIN or EXP, B sets time. Tap EG to exit. Presets store Legato and Glide. HOLD stays live. Refresh with ↻ after recall. Older presets select Global Legato and disable Glide.
+MTXT-1 6.4 is the official recommended version, tested on a physical Korg NTS-1 digital kit mkII. Download the HTML, open it in Chrome and select KNOB input and SOUND output. Back up before flashing. Hold EG and turn TYPE right, release EG, then turn TYPE to select OFF, ON or AUTO (overlapping notes). A selects LIN or EXP, B sets time. Tap EG to exit. Presets store Legato and Glide. HOLD stays live. Refresh with ↻ after recall. Older presets select Global Legato and disable Glide.
 
 Independent project, unaffiliated with Korg.

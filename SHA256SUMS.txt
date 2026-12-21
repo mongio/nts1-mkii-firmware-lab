@@ -1,2 +1,2 @@
 a6353d20ca1bd3574ba6dad0b3451e57be6e9ebdbbfa932651c642e0ff6bb813  firmware/mtxt/MTXT-1-v6.4.vsb
-6289576193f9be4b7cb6e0222e8f205473e482e552caf371aa09cea8df47bb86  web/MTXT-1-Editor.html
+88483326c6547239b064d17b0277d4d6abe25727aaadcfee381f23d260d2775d  web/MTXT-1-Editor.html

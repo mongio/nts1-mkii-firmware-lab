@@ -1,6 +1,6 @@
 # MTXT-1 6.4 · Rapporto di verifica
 
-6.4 in attesa di prova sullo strumento. Il collaudo fisico riguarda la 6.3 su main.
+Il responsabile del progetto ha confermato il collaudo con esito positivo della 6.4 (ID 064) su NTS-1 mkII fisico.
 
 **Verifiche automatiche**
 
@@ -20,7 +20,7 @@ Le 17 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulat
 
 ## Spazio e manutenzione
 
-La patch Thumb occupa 15.591 byte. Restano 1.689 byte prima di 0x5fc00. Il Glide usa 16 byte di padding ITCM controllato durante la compilazione. Il collaudo hardware deve confermare la scrittura in ITCM, la cadenza ipotizzata di 64 campioni a 48 kHz e il margine CPU. Il clock resta invariato.
+La patch Thumb occupa 15.591 byte. Restano 1.689 byte prima di 0x5fc00. Il Glide usa 16 byte di padding ITCM controllato durante la compilazione. Il calcolo del tempo assume 64 campioni a 48 kHz. Non sono disponibili misure del margine CPU. Il clock resta invariato.
 
 La mappa in firmware/base e il modulo relocate.py sono necessari per la ricompilazione. Il vecchio compilatore Rev. 4 è stato rimosso e i suoi test ora usano il firmware corrente. L’editor conserva le impronte delle versioni storiche per il riconoscimento di VSB esterni e il controllo del downgrade.
 
