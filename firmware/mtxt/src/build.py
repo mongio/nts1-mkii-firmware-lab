@@ -1,4 +1,4 @@
-"""Reproducible, offline MTXT-1 v6.3 preset builder. Requires the exact original VSB and base."""
+"""Reproducible, offline MTXT-1 v6.4 preset builder. Requires the exact original VSB and base."""
 import sys, tempfile, subprocess, argparse, struct
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
@@ -52,6 +52,13 @@ def build(raw,user=DEFAULT):
         check(prev.u32(rom,at)==BASE+old+1,'pointer')
         write(at,struct.pack('<I',BASE+sym[name]+1))
     write(START,blob)
+    for at in (0x4f708,0x4f7b8):
+        check(r3[at:at+8]==bytes.fromhex('aff30080')*2,'ITCM padding')
+        write(at,bytes(8))
+    for at,name,expected in [(0x52f10,'capture64','6949b1f8d22091f8e530'),
+                             (0x53020,'pitch64','b0f8d6300398fdeee77a1844')]:
+        check(r3[at:at+len(expected)//2]==bytes.fromhex(expected),'DSP hook')
+        write(at,bytes.fromhex("dff800f0")+struct.pack("<I",BASE+sym[name]+1))
     # Relocate the stock Global loop, retaining the native exit, save,
     # cancel and calibration. Replace only its fixed-size label lookup.
     origin=0x1a444
@@ -176,7 +183,7 @@ def build(raw,user=DEFAULT):
     check(result[:256+PAGE]==raw[:256+PAGE] and result[256+3*PAGE:]==raw[256+3*PAGE:],'protected sectors')
     sys.path.insert(0,str(HERE.parents[1]/'tools'))
     from stamp_revision import stamp
-    return stamp(result,63),sym
+    return stamp(result,64),sym
 
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__)

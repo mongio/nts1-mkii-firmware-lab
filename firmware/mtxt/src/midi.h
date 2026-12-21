@@ -67,6 +67,8 @@ ENTRY void receive5(u32 cc,u32 v){
  if(cc==111||cc==112){focus_rx(cc,v);return;}
  u32 field;
  /* Explicit storage and sequencer transactions take priority over screen refresh. */
+ if(cc==105&&v==73){reply5(v,GD.mode|(GD.curve<<2));return;}
+ if(cc==105&&v==74){reply5(v,GD.time);return;}
  if(cc==105&&v==75){reply5(75,S.hold|(legato63()<<1));return;}
  if(cc==105&&v==76){reply5(76,62);return;}
  if(S.pending>=32 && S.pending<93)S.pending=0;
@@ -94,7 +96,7 @@ ENTRY void receive5(u32 cc,u32 v){
  }
  if(link58(cc,v))return;
  if(cc==105){
-  if(v==77){reply5(77,63);return;}
+  if(v==77){reply5(77,64);return;}
   if(v==78){reply5(78,R.page);return;}
   if(v>=32 && v<=37){
    volatile Settings *s=v<35?&R.arp:&R.seq;
@@ -145,13 +147,17 @@ TAIL void cc_hook(void){
    original 6/7, 38/39 and 96+ paths with the original registers. */
 ENTRY void live63(u32 cc,u32 value){
  if(value>127)return;
- if(cc==64){
+ if(cc==5)GD.time=value;
+ else if(cc==65)GD.mode=value>=64;
+ else if(cc==80)GD.mode=2;
+ else if(cc==81)GD.curve=value>=64;
+ else if(cc==64){
   if(value<64 || (!RUN && !B(0x2400f725)))hold63(value>=64);
  }else if(cc==68)S.legato=1+(value>=64);
 }
 TAIL void unmapped63(void){
  __asm volatile(
- "cmp r2,#95\n bhi 1f\n cmp r4,#38\n beq 2f\n blo 3f\n cmp r4,#39\n beq 4f\n"
- "mov r0,r4\n mov r1,r7\n bl live63\n ldr pc,=0x664b\n"
+ "cmp r2,#95\n bhi 1f\n cmp r4,#5\n beq 5f\n cmp r4,#38\n beq 2f\n blo 3f\n cmp r4,#39\n beq 4f\n"
+ "5: mov r0,r4\n mov r1,r7\n bl live63\n ldr pc,=0x664b\n"
  "1: ldr pc,=0x6655\n 2: ldr pc,=0x6ae1\n 3: ldr pc,=0x6731\n 4: ldr pc,=0x66fb\n .ltorg");
 }

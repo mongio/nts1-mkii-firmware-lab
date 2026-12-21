@@ -72,12 +72,16 @@ for i in range(32):
     b.w(p+0x121,48+i)
     b.w(ST-4,i%26)
     b.w(ST+26,i%25)
+    b.cc(68,127*(i%2));b.cc(5,i*4);b.cc(65,127);b.cc(81,127*((i//2)%2))
     run(1,i)
     a=0x30000+i*8192
     assert zlib.crc32(flash[a:a+528])==int.from_bytes(flash[a+528:a+532],'little')
 init()
 for i in reversed(range(32)):
     run(0,i)
+    b.cc(105,75);assert b.answers.pop()[-1]==2*(i%2)
+    b.cc(105,74);assert b.answers.pop()[-1]==i*4
+    b.cc(105,73);assert b.answers.pop()[-1]==1+4*((i//2)%2)
     assert b.r(p+0x121)==48+i and b.r(ST-4)==i%26
     assert b.r(ST+26)==i%25
 for n in [81,82,83]:
@@ -118,3 +122,19 @@ for key,label in [(0,b'LP'),(1,b'SP')]:
     assert b.events[-1]==('display',b'End ') and b.duration==1000
     assert b.r(ST-8)&7==0 and not b.r(job) and not ops
 print('PASS LP/SP base display duration, 60s menu state and cancel via MOD')
+if __name__=='__main__':
+    flash[:]=b'\xff'*len(flash)
+    init()
+    b.cc(64,127);b.cc(68,127);b.cc(80,127);run(1,0)
+    b.cc(64,0);b.cc(68,0);b.cc(65,0);run(0,0)
+    b.cc(105,75);assert b.answers.pop()[-1]==2
+    b.cc(105,73);assert b.answers.pop()[-1]==2
+    # Prior records do not carry the GL extension.
+    a=0x30000
+    flash[a+520:a+524]=bytes(4)
+    flash[a+528:a+532]=zlib.crc32(flash[a:a+528]).to_bytes(4,'little')
+    b.cc(64,127);run(0,0)
+    b.cc(105,75);assert b.answers.pop()[-1]&1
+    b.cc(105,73);assert b.answers.pop()[-1]==0
+    assert b.r(ST+27)&48==0
+    print('PASS Auto, live HOLD independent, legacy record defaults')

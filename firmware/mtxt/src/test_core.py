@@ -64,7 +64,7 @@ def transport(img,sym,rhythm):
 def run(img,sym):
     for enabled in (False,True):transport(img,sym,enabled)
     b=board(img,sym)
-    for t,name in list(zip((1,350,540,730,920,1110,1300),[b'MTXT',b'TXT-',b'XT-1',b'T-1 ',b'-1  ',b'1   ',b'r6.3'])):
+    for t,name in list(zip((1,350,540,730,920,1110,1300),[b'MTXT',b'TXT-',b'XT-1',b'T-1 ',b'-1  ',b'1   ',b'r6.4'])):
         b.timer(t)
         assert b.events[-1]==('display',name)
     for i,(state,name) in enumerate([(2,b'LATC'),(3,b'ADD '),(1,b'ON  ')]):
@@ -89,7 +89,7 @@ def run(img,sym):
     click()
     assert b.r(ST-8)==0 and b.r(G+6)==1
     b.cc(105,77)
-    assert b.answers.pop()==bytes([176,111,77,176,112,63])
+    assert b.answers.pop()==bytes([176,111,77,176,112,64])
     b.cc(104,65);b.cc(106,64)
     assert b.r(0x2400f6e1)==0
     click();click()

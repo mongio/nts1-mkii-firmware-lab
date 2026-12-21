@@ -1,4 +1,4 @@
-/* MTXT-1 6.3 · Korg 1.03 */
+/* MTXT-1 6.4 · Korg 1.03 */
 /* NTS-1 mkII 1.03 only. All callback addresses are Thumb pointers. */
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -42,6 +42,7 @@ ENTRY void gate(void){
  F(0x3bde4)();
 }
 #include "ui.h"
+#include "glide.h"
 static void clear(void){
  R.step=0;R.hits=0;
  S.count=0;
@@ -49,6 +50,7 @@ static void clear(void){
 }
 ENTRY void init4(void){
  for(u32 i=0;i<40;i++) KEYS[24+i]=0;
+ GD.mode=GD.curve=GR.gate=GR.valid=0;GD.time=32;
  S.pending=10;
  HELD=0;
  F(0x1ce68)();

@@ -57,12 +57,16 @@ static u32 operate(u32 job,u32 remote){
    return OK;
   }
   /* Never import the autosave generation or its reserved field. */
+  u32 ext=last->prog[127];
   last->prog[126]=PROG[126];last->prog[127]=PROG[127];
   u32 rhythm=last->rhythm;
   BUS&=~3; /* Match native load before DSP dispatch. */
 
   if(((u32(*)(void*,u32))0x0805972d)(last->prog,2))return 134;
   *(volatile u32*)0x2400f580=rhythm;
+  if((ext>>11)==(0x474c5000u>>11) && (ext&3)<3){
+   GD.time=(ext>>3)&127;GD.curve=(ext>>2)&1;S.legato=1+((ext>>10)&1);GD.mode=ext&3;
+  }else{GD.mode=GD.curve=S.legato=0;GD.time=32;}
   return OK;
  }
  if((!vx&&!erased(x,sizeof *x))||(!vy&&!erased(y,sizeof *y)))return LOCK;
@@ -86,6 +90,7 @@ static u32 operate(u32 job,u32 remote){
  for(u32 i=0;i<128;i++)if(p->prog[i]!=PROG[i])return BUSY;
  /* Store KEYS even when panel selection bypassed Korg dispatch. */
  ((u8*)p->prog)[0x142]=S.selection;
+ p->prog[127]=0x474c5000u|GD.mode|(GD.curve<<2)|(GD.time<<3)|(legato63()<<10);
  }
  p->done=DONE;
  p->crc=checksum(p);

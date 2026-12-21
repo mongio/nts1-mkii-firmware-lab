@@ -1,4 +1,4 @@
-"""6.3 direct edits through the actual ARM short-message dispatcher."""
+"""6.4 direct edits through the actual ARM short-message dispatcher."""
 from test_core import board,build,Path,sys,ST
 img,sym=build(Path(sys.argv[1]).read_bytes())
 b=board(img,sym)
@@ -34,7 +34,7 @@ for page in [5,6]:
     assert get(1)==67
 b.w(ST-8,0)
 b.cc(104,116);b.cc(104,1)
-assert get(77)==63
+assert get(77)==64
 b.cc(106,93)
 assert get(1)==67
 for field,v in [(32,26),(35,66),(37,8),(36,4),(33,101),(3,101)]:

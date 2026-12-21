@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    expect(p.locator('#fwBadge')).to_contain_text('6.3 · ID 063')
+    expect(p.locator('#fwBadge')).to_contain_text('6.4 · ID 064')
     t=1500
     def tick():
         global t

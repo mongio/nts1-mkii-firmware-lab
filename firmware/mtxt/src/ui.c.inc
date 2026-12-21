@@ -67,7 +67,7 @@ ENTRY void timer5(void){
   if(S.pending==10 || elapsed>=(S.pending==11?82:44)){
    u32 i=S.pending-10;
    if(i<6)display(&"MTXT-1    "[i]);
-   else display("r6.3");
+   else display("r6.4");
    S.pad=time;
    S.pending=i>=6?0:S.pending+1;
   }
@@ -84,6 +84,15 @@ ENTRY void timer5(void){
  }
 }
 ENTRY void button5(u32 a,u32 k,u32 down){
+ if(R.page==7){
+  if(k==2&&!down){
+   if(S.egTurn){
+    S.egTurn=0;((void(*)(u32,u32,u32))old_key)(a,k,0);
+    CALL(0x1959c,(u32)"GLId",4,0,0);glideLabel();
+   }else leaveSlot();
+  }
+  return;
+ }
  if(k==2 && !down)S.egTurn=0;
  u32 prior=S.pending;
  u32 second=k==2 && down && !DOWN && prior==EG_WAIT && (u8)(now()-S.pad)<EG_WINDOW;
@@ -156,6 +165,7 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
     detents in either direction until release, preserving EG type. */
  if(!R.page && DOWN==4 && section()<=6){
   if(S.egTurn)return;
+  if(delta>0){S.egTurn=1;R.page=7;S.pending=0;display("GLId");return;}
   if(delta<0){
    S.egTurn=1;
    if(RUN || B(0x2400f725)){display("buSY");return;}
@@ -164,6 +174,7 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
    return;
   }
  }
+ if(R.page==7){if(!S.egTurn){GD.mode=(GD.mode+(delta<0?2:1))%3;glideLabel();}return;}
  if(R.page>=5){S.pad=(S.pad+(delta<0?31:1))&31;slotLabel();return;}
  if(S.pending==6||S.pending==7)S.pending=0;
  if(R.page==4){CALL(0x5977c,0x2100,delta,0,1);return;}
@@ -186,6 +197,16 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
 }
 ENTRY void pot5(u32 a,u32 k,u32 value){
  cancelEG();
+ if(R.page==7){
+  if(k==1){GD.curve=value>=8192;display(GD.curve?"EXP ":"Lin ");}
+  if(k==2){
+   GD.time=value>16383?127:value>>7;
+   u32 ms=(blocks(GD.time)*4+1)/3;char label[5]={0};
+   for(int i=3;i>=0;i--){label[i]='0'+ms%10;ms/=10;}
+   display(label);
+  }
+  return;
+ }
  if(!S.job&&secondary(k,value))return;
  if(R.page>=5 || S.job)return;
  if(R.page && (k==1||k==2)){
