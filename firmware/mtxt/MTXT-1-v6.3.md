@@ -1,6 +1,6 @@
 # MTXT-1 6.3 · ID 063
 
-Build di prova del progetto MTXT-1 per NTS-1 mkII, basata su Korg 1.03. Firmware indipendente, non affiliato a Korg.
+Versione ufficiale e consigliata del progetto MTXT-1, basata su Korg 1.03 e provata su NTS-1 mkII fisico. Firmware indipendente, non affiliato a Korg.
 
 ## Editor e installazione
 
@@ -8,7 +8,7 @@ Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. I
 
 Fai un backup completo e salva il file sul computer. In Installer USB usa Abilita MIDI e rileva prima di spegnere. Scegli Usa MTXT-1 6.3 · ID 063. L’immagine integrata coincide con [MTXT-1-v6.3.vsb](MTXT-1-v6.3.vsb). Il pulsante prepara e verifica il file. Per installarlo accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine della scrittura prima di riavviare normalmente.
 
-L’installer aggiornato riporta **EG + TYPE ←**. Se hai già installato una build 6.3 precedente, scegli **Reinstalla** perché l’ID è ancora 063. Dopo l’installazione riaccendi normalmente e controlla che l’editor rilevi 6.3 · ID 063. Questa build è stata verificata in emulazione. Il collaudo hardware riguarda la 6.2.
+L’installer aggiornato riporta **EG + TYPE ←**. Se hai già installato questa variante, non occorre reinstallare. Se hai una 6.3 precedente, scegli **Reinstalla** perché l’ID è ancora 063. Dopo l’installazione riaccendi normalmente e controlla che l’editor rilevi 6.3 · ID 063.
 
 ## Prove specifiche della 6.3
 

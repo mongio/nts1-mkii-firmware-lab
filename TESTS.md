@@ -1,6 +1,10 @@
 # MTXT-1 6.3 · Rapporto di verifica
 
-Build di prova ID 063. Le 16 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulate, memoria virtuale e Chromium con porte Web MIDI simulate. Non è stato eseguito un aggiornamento USB fisico con questa build.
+Il responsabile del progetto ha confermato il collaudo della 6.3 (ID 063, EG + TYPE ←) su NTS-1 mkII fisico. Il firmware pubblicato su main è identico a quello provato.
+
+**Verifiche automatiche**
+
+Le 16 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulate, memoria virtuale e Chromium con porte Web MIDI simulate.
 
 | Area | Esito |
 |---|---|
@@ -30,4 +34,4 @@ Per ricompilare serve il VSB Korg 1.03 originale. Per le suite di test servono U
     python3 -m pip install ziglang==0.13.0 pyelftools unicorn playwright
     python3 firmware/tools/verify.py /percorso/originale.vsb /percorso/chromium
 
-Per il collaudo sullo strumento segui la [guida della 6.3](firmware/mtxt/MTXT-1-v6.3.md). La verifica dei Global usa una simulazione del trasporto SysEx. Restano da verificare la risposta reale del dispositivo, la persistenza dopo un ciclo di alimentazione, l’assenza di note sospese e il comportamento sonoro con logue di terze parti.
+La [guida della 6.3](firmware/mtxt/MTXT-1-v6.3.md) descrive le prove ripetibili sullo strumento. Nei test automatici il trasporto SysEx è simulato. Il collaudo su hardware non copre tutte le combinazioni di unità logue di terze parti.

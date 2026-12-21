@@ -1,12 +1,14 @@
 # MTXT-1 6.3 · NTS-1 mkII
 
-**Build di prova · ID 063** per NTS-1 digital kit mkII, base Korg 1.03. La [6.2 stabile](https://github.com/mongio/nts1-mkii-firmware-lab/tree/main) è stata provata su hardware. Per la 6.3 manca il collaudo sullo strumento.
+**Versione ufficiale e consigliata del progetto MTXT-1 · ID 063**
 
-[Editor e installer USB con firmware incluso](web/MTXT-1-Editor.html) · [Guida e prove](firmware/mtxt/MTXT-1-v6.3.md) · [Firmware separato](firmware/mtxt/MTXT-1-v6.3.vsb) · [Sorgenti](firmware/mtxt/src) · [Rapporto di verifica](TESTS.md)
+La 6.3 è l’ultima versione stabile, provata su un Korg NTS-1 digital kit mkII fisico. È basata sul firmware Korg 1.03. MTXT-1 è un progetto indipendente.
+
+[Editor e installer USB con firmware incluso](web/MTXT-1-Editor.html) · [Guida e installazione](firmware/mtxt/MTXT-1-v6.3.md) · [Firmware separato](firmware/mtxt/MTXT-1-v6.3.vsb) · [Sorgenti](firmware/mtxt/src) · [Rapporto di verifica](TESTS.md)
 
 Scarica il file HTML con **Download raw file** e aprilo in Chrome. Collega un solo mkII, scegli KNOB in ingresso e SOUND in uscita. Prima di installare, esegui un [backup](web/LIBRARIAN.md) e salva il file sul computer.
 
-La dicitura **EG + TYPE ←** nell’installer identifica questa build. Se usi già una precedente 6.3, scegli **Reinstalla** dopo il backup. Le build condividono ID 063.
+Se hai già installato la 6.3 **EG + TYPE ←**, il firmware è identico e puoi usare direttamente l’editor. Se hai una 6.3 precedente, scegli **Reinstalla** dopo il backup. Tutte le varianti 6.3 riportano ID 063.
 
 ## Cosa cambia
 
@@ -18,6 +20,6 @@ La dicitura **EG + TYPE ←** nell’installer identifica questa build. Se usi g
 
 ## English
 
-Test build for NTS-1 mkII only. Hardware validation is pending. Open the downloaded HTML file in Chrome, allow SysEx and select KNOB for input and SOUND for output. Back up your data before installing. Double-tap EG to toggle Legato (LEG1 or LEG0). With ARP and SEQ stopped, hold EG and turn TYPE left to toggle HOLD once per press. Hold EG and adjust A or B at any time for Tremolo. Release EG before selecting the envelope with TYPE. ARP latch now scrolls LATCH. CC64 controls manual hold and CC68 overrides EG legato until restart. Both use 0–63 for off and 64–127 for on. Read Global again after restarting to verify both Program Change flags.
+**MTXT-1 6.3 is the latest recommended stable version, tested on a physical Korg NTS-1 mkII.** If you already installed the EG + TYPE ← build, you have the same firmware. Open the downloaded HTML file in Chrome, allow SysEx and select KNOB for input and SOUND for output. Back up your data before installing. Double-tap EG to toggle Legato (LEG1 or LEG0). With ARP and SEQ stopped, hold EG and turn TYPE left to toggle HOLD once per press. Hold EG and adjust A or B at any time for Tremolo. Release EG before selecting the envelope with TYPE. ARP latch now scrolls LATCH. CC64 controls manual hold and CC68 overrides EG legato until restart. Both use 0–63 for off and 64–127 for on. Read Global again after restarting to verify both Program Change flags.
 
 Independent project, unaffiliated with Korg.
