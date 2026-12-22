@@ -56,8 +56,8 @@ with sync_playwright() as pw:
     const port=(name,id)=>Object.assign(new EventTarget(),{name,id,state:'connected',open:async()=>{},close:async()=>{}});
     const rx=port('NTS-1 mkII KNOB','i'),tx=port('NTS-1 mkII SOUND','o');
     tx.send=async msg=>{
-      if(msg.length===3){
-        if(!window.silence)for(const d of [[176,111,77],[176,112,56]])rx.dispatchEvent(Object.assign(new Event('midimessage'),{data:Uint8Array.from(d)}));
+      if(msg.length===3||msg[1]===125){
+        if(!window.silence)for(const d of [[240,125,77,84,88,65,0,77,56,65^77^56,247]])rx.dispatchEvent(Object.assign(new Event('midimessage'),{data:Uint8Array.from(d)}));
         return
       }
       const reply=await device(msg);

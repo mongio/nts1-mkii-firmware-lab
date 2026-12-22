@@ -57,7 +57,18 @@ class Board:
         raise
     assert m.reg_read(UC_ARM_REG_PC)==END and m.reg_read(UC_ARM_REG_SP)==SP,(fn,args)
     return m.reg_read(UC_ARM_REG_R0)
- def cc(self,n,v):self.call(0x4e304-IT,0,0,n,v)
+ def rawcc(self,n,v):self.call(0x4e304-IT,0,0,n,v)
+ def wire(self,msg):
+    self.w(0x20004000,3)
+    for x in msg:self.call(0x4c394-IT,1,x)
+ def cc(self,n,v):
+    # Test operation IDs from 6.4 fixtures. Never send these as CC in 6.5.
+    ops=[104,105,106,111,112,80,81,85]
+    if n not in ops:return self.rawcc(n,v)
+    op=ops.index(n)
+    self.sx(op,v)
+ def sx(self,op,v):
+    self.wire([240,125,77,84,88,1,0,op,v,1^op^v,247])
  def ticks(self,num):
     start=len(self.events)
     for i in range(num):self.call(BASE+move(0x1c878),0)
@@ -82,7 +93,7 @@ def test(raw):
         got=b.r(addr)
         if cc==85 and got==2:got+=b.r(ST+27)
         assert got==min(v//(128//count),count-1),(cc,v,got)
- print('OK 384 incoming CC values through Korg ITCM and dispatch')
+ print('OK 256 incoming CC + 128 SysEx values through Korg ITCM and dispatch')
  for key in range(6):
     b.call('scale4',key,0)
     for expected in [12+key,6+key,18+key,*([24] if not key else []),key]:
@@ -154,7 +165,7 @@ def test(raw):
     if mode==10:assert out==exp[::2]*4
     if mode==11:assert out==[60,60,63,63,69,69,72,72,75,75,81,81]
  print('OK real tick loop, 12 patterns x 12 events, matching MIDI on/off')
- for cc,control,size in ((117,36,12),(118,37,24),(85,39,4)):
+ for cc,control,size in ((117,36,12),(118,37,24)):
     b=board()
     for i in range(size):
         m=b.m
@@ -165,7 +176,7 @@ def test(raw):
         m.emu_start((0x4d894-IT)|1,0x4da2e-IT,count=500)
         v=m.reg_read(UC_ARM_REG_R6)
         assert m.reg_read(UC_ARM_REG_PC)==0x4da2e-IT and min(v//(128//size),size-1)==i
- print('OK 40 reverse MIDI conversions before transmission')
+ print('OK 36 reverse MIDI conversions before transmission')
  # Scale arithmetic checked against an independent nearest-note search.
  intervals=[[0],[0,4,7],[0,5,7],[0,4,8],[0,3,7],[0,3,6],
      list(range(12)),[0,2,4,7,9],[0,2,3,5,7,9,10],[0,2,4,6,8,10],[0,3,5,7,10],[0,2,3,7,9]]

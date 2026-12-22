@@ -1,25 +1,19 @@
-# MTXT-1 6.4 · NTS-1 mkII
+# MTXT-1 6.5 · ID 065 · NTS-1 mkII
 
-**Versione ufficiale e consigliata · Glide e Legato nei preset · ID 064**
+**Versione di prova.** La [6.4 su main](https://github.com/mongio/nts1-mkii-firmware-lab/tree/main) resta la versione ufficiale verificata sullo strumento. Progetto indipendente da Korg.
 
-MTXT-1 6.4 è stata provata con esito positivo su un Korg NTS-1 digital kit mkII fisico.
+[Editor e installer 6.5](web/MTXT-1-Editor.html) · [Guida e test sul synth](firmware/mtxt/MTXT-1-v6.5.md) · [VSB](firmware/mtxt/MTXT-1-v6.5.vsb) · [MIDI IT/EN](MIDI.md) · [Test e CPU](TESTS.md) · [Sorgenti](firmware/mtxt/src)
 
-[Editor e installer USB con firmware incluso](web/MTXT-1-Editor.html) · [Guida e installazione](firmware/mtxt/MTXT-1-v6.4.md) · [Firmware separato](firmware/mtxt/MTXT-1-v6.4.vsb) · [Sorgenti](firmware/mtxt/src) · [Rapporto di verifica](TESTS.md)
+1. Prima di aggiornare salva il backup completo con [Editor 6.4](https://mongio.github.io/Editor-Lab/mtxt-1/6.4/). Chiudi poi la scheda.
+2. Scarica l’HTML 6.5 con Download raw file. Aprilo in Chrome, autorizza MIDI e SysEx, usa KNOB in ingresso e SOUND in uscita. Il nuovo protocollo rileva la 6.5 in accensione normale. La versione può risultare sconosciuta sulla 6.4.
+3. Per la prova usa l’installer integrato. Dopo il riavvio controlla ID 065. Leggi Global, seleziona la risposta di A/B, salva e riavvia. Jump è il valore iniziale.
 
-Scarica il file HTML con **Download raw file** e aprilo in Chrome. Collega un solo mkII, scegli KNOB in ingresso e SOUND in uscita. Prima di installare, esegui un [backup](web/LIBRARIAN.md) e salva il file sul computer.
-
-Tieni EG e gira TYPE verso destra. Rilascia EG e scegli con TYPE fra OFF, ON e AUTO (solo note sovrapposte). A seleziona LIN o EXP, B regola il tempo fra circa 5 ms e 5 s. Premi EG per uscire.
-
-## Cosa cambia
-
-- **EG** · Doppio clic per attivare o disattivare Legato. Il display mostra LEG1 o LEG0. Con ARP e SEQ fermi tieni EG e gira TYPE di uno scatto a sinistra per alternare HOLD e OFF. Rilascia EG fra due cambi. Per il Tremolo tieni premuto EG e regola A (velocità) e B (profondità) quando vuoi. Per scegliere l’inviluppo gira TYPE dopo aver rilasciato EG.
-- **ARP** · Il precedente HOLD si chiama LATCH. ADD resta invariato.
-- **Editor MIDI → EG** · Il preset memorizza Legato e Glide. HOLD resta dal vivo. Dopo il richiamo premi ↻ per rileggere i valori. Il sequencer interno rimane in Editor MIDI → SEQ.
-- **Global** · Lettura e salvataggio tramite SysEx Korg con confronto di 32 byte. Dopo il riavvio verifica i valori salvati con Leggi Global. Controlla in particolare PC.r e PC.t.
-- **Librarian** · Preset e Logue Units restano separati dai Global.
+Il protocollo privato viaggia su SysEx USB. Non viene inviata alcuna richiesta di compatibilità tramite i vecchi CC. Usa l’editor corrispondente al firmware installato per il Librarian. Chiudi la pagina Glide prima di gestire le memorie. Prima di un eventuale ritorno alla 6.4 ripristina Jump e salva i Global per mantenere leggibili i flag Program Change precedenti.
 
 ## English
 
-MTXT-1 6.4 is the official recommended version, tested on a physical Korg NTS-1 digital kit mkII. Download the HTML, open it in Chrome and select KNOB input and SOUND output. Back up before flashing. Hold EG and turn TYPE right, release EG, then turn TYPE to select OFF, ON or AUTO (overlapping notes). A selects LIN or EXP, B sets time. Tap EG to exit. Presets store Legato and Glide. HOLD stays live. Refresh with ↻ after recall. Older presets select Global Legato and disable Glide.
+**Test build awaiting hardware checks.** The hardware-tested 6.4 remains on main. Save a full backup with the 6.4 editor before upgrading. Close that tab, download the 6.5 HTML via Download raw file, open in Chrome and allow MIDI and SysEx. Select KNOB input and SOUND output. Firmware 6.4 may show as unknown because this editor never probes using legacy CCs.
 
-Independent project, unaffiliated with Korg.
+Use the built-in installer with one mkII connected. Power on holding OSC for update mode. Check the target before confirming and keep power connected until completion. Restart normally and check ID 065. Read Global, select Jump, Catch or Soft for A/B, save and power cycle. Before attempting a downgrade, save Jump in Global so the 6.4 firmware can read the original Program Change flags. Recovery is not guaranteed.
+
+Use the same patch with the same logue units for A/B tests. Recall a preset with cutoff above the physical knob position. Jump takes effect immediately, Catch waits for the current value and Soft scales travel until an endpoint. Check each direction and reload a preset. TYPE, tempo and discrete selectors retain their own behavior. See [MIDI](MIDI.md) for controller assignments.

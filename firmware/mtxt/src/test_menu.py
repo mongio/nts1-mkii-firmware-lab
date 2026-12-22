@@ -34,16 +34,21 @@ turn(1);show(b'PC.r1')
 knob(0);show(b'PC.r0')
 turn(1);show(b'PC.t0')
 knob(16383);show(b'PC.t1')
+turn(1);show(b'JUMP')
+knob(6000);show(b'CtCH')
+knob(16000);show(b'Soft')
+knob(0);show(b'JUMP')
 turn(1);show(b'CAl\0\0')
+turn(-1);show(b'JUMP')
 turn(-1);show(b'PC.t1')
 turn(-1);show(b'PC.r0')
 turn(-1);show(b'APO.1')
 turn(1);key(5);assert b.call(worker)==1
 assert bytes(m.mem_read(g,32))==sector and sim.flash[:32]==sector
-turn(15);knob(0);turn(1);knob(8192);key(6)
+turn(15);knob(0);turn(1);knob(8192);turn(1);knob(16000);key(6)
 assert b.call(worker)==1
-assert sim.flash[:32]==sector[:24]+b'MT\1\2GLED'
-turn(17);key(6);assert b.r(menu+3)&4 and not b.r(menu+3)&0x30
+assert sim.flash[:32]==sector[:24]+b'MT\1\x0aGLED'
+turn(18);key(6);assert b.r(menu+3)&4 and not b.r(menu+3)&0x30
 assert b.call(worker)==0
 b.call(BASE+0x1a668)
 turn(-1);show(b'APO.1')

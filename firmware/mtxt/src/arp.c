@@ -1,4 +1,4 @@
-/* MTXT-1 6.4 · Korg 1.03 */
+/* MTXT-1 6.5 · Korg 1.03 */
 /* NTS-1 mkII 1.03 only. All callback addresses are Thumb pointers. */
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -50,6 +50,7 @@ static void clear(void){
 }
 ENTRY void init4(void){
  for(u32 i=0;i<40;i++) KEYS[24+i]=0;
+ B(0x4a6a)=B(0x4a60)=B(0x4ad0)=B(0x4af0)=0;
  GD.mode=GD.curve=GR.gate=GR.valid=0;GD.time=32;
  S.pending=10;
  HELD=0;
@@ -266,6 +267,7 @@ ENTRY void finish_release(u32 arg){
  if(R.page==1){base61(1);display("ArP1");}
 }
 #include "global.h"
+#include "knob.h"
 #include "ui.c.inc"
 __attribute__((naked,used)) void release_hook(void){
  __asm volatile(

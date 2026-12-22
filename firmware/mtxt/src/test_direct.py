@@ -1,4 +1,4 @@
-"""6.4 direct edits through the actual ARM short-message dispatcher."""
+"""6.5 atomic edits through the ARM SysEx decoder."""
 from test_core import board,build,Path,sys,ST
 img,sym=build(Path(sys.argv[1]).read_bytes())
 b=board(img,sym)
@@ -8,9 +8,7 @@ def get(n):
     assert msg[:5]==bytes([176,111,n,176,112])
     return msg[-1]
 def write(n,v):
-    b.cc(104,116)
-    b.cc(104,n)
-    b.cc(106,v)
+    b.sx(48+n,v)
 assert get(79)==2  # startup
 for t in (1,350,540,730,920,1110,1300):b.timer(t)
 for page in range(5):
@@ -34,7 +32,7 @@ for page in [5,6]:
     assert get(1)==67
 b.w(ST-8,0)
 b.cc(104,116);b.cc(104,1)
-assert get(77)==64
+assert get(77)==65
 b.cc(106,93)
 assert get(1)==67
 for field,v in [(32,26),(35,66),(37,8),(36,4),(33,101),(3,101)]:

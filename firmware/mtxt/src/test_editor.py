@@ -8,12 +8,17 @@ for t in (1,350,540,730,920,1110,1300):b.timer(t)
 for address in [0x1a088,0x1a0e0]:
     b.m.hook_add(UC_HOOK_CODE,b.mock,begin=BASE+address,end=BASE+address)
 def send(msg):
-    for i in range(0,len(msg),3):
-        b.cc(*msg[i+1:i+3])
-    if len(msg)==9:b.timer(1800)
+    assert not (len(msg)==3 and msg[0]&240==176 and msg[1] in (80,81,85,104,105,106,111,112))
+    if len(msg)==1:
+        b.w(0x240001c3,1);b.w(0x20004278,1);b.wire(msg);b.timer(1800);return []
+    if msg[0]==240:
+        b.wire(msg)
+        if msg[7]==4:b.timer(1800)
+    else:
+        for i in range(0,len(msg),3):b.rawcc(*msg[i+1:i+3])
     if b.answers:
-        data=b.answers.pop()
-        return [list(data[:3]),list(data[3:])]
+        b.answers.pop()
+        return [list(b.packets.pop())]
     return []
 with sync_playwright() as pw:
     br=pw.chromium.launch(executable_path=sys.argv[2] if len(sys.argv)>2 else None)
@@ -34,7 +39,7 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    expect(p.locator('#fwBadge')).to_contain_text('6.4 · ID 064')
+    expect(p.locator('#fwBadge')).to_contain_text('6.5 · ID 065')
     b.call('stop4')
     p.click('#pageEG')
     for cc,on,expected in [(64,127,'HOLD ON'),(68,0,'LEGATO OFF'),(64,0,'HOLD OFF'),(68,127,'LEGATO ON')]:

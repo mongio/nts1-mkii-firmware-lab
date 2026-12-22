@@ -1,13 +1,15 @@
-# MTXT-1 6.4 · Rapporto di verifica
+# MTXT-1 6.5 · Rapporto di verifica
 
-Il responsabile del progetto ha confermato il collaudo con esito positivo della 6.4 (ID 064) su NTS-1 mkII fisico.
+Verifiche automatiche su ID 065. Il collaudo fisico riguarda la 6.4. La 6.5 richiede ancora verifica su hardware.
 
 **Verifiche automatiche**
 
-Le 17 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulate, memoria virtuale e Chromium con porte Web MIDI simulate.
+Le 20 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulate, memoria virtuale e Chromium con porte Web MIDI simulate.
 
 | Area | Esito |
 |---|---|
+| MIDI | Decoder USB byte per byte, 1024 valori sui CC ritirati, canale e checksum errati, eco, clock intercalato, inoltro Korg e pacchettizzazione USB nativa della risposta ID |
+| Manopole | Salvataggio Global, Catch bidirezionale, Soft, fine corsa, modifiche remote, Glide e swing |
 | HOLD | EG + TYPE indietro, uno scatto o più per pressione, inviluppo conservato, note locali e MIDI, ripetizioni, rilascio, panic, passaggio ad ARP e SEQ |
 | Glide | Due punti di intervento nel DSP verificati separatamente, pitch bend, AUTO, durata in blocchi, curve, CC, pannello, editor, preset precedenti simulati e HOLD indipendente |
 | Tremolo | Verificati i comandi nativi di velocità e profondità dopo 50, 820 e 2.300 ms con EG premuto |
@@ -19,14 +21,25 @@ Le 17 suite sono passate con codice ARM eseguito in Unicorn, periferiche simulat
 | Editor | Collegamento editor–ARM, pannello, controlli dal vivo, tastiera, interfaccia mobile, italiano e inglese, VSB integrato |
 
 ## Spazio e manutenzione
+La patch compilata con Zig 0.13.0 occupa 16.702 byte. Restano 578 byte contigui prima di 0x5fc00. Il VSB resta di 524.544 byte. In ITCM il builder verifica 36 byte di padding aggiuntivi per decoder USB e manopole. Il clock resta invariato.
 
-La patch Thumb occupa 15.591 byte. Restano 1.689 byte prima di 0x5fc00. Il Glide usa 16 byte di padding ITCM controllato durante la compilazione. Il calcolo del tempo assume 64 campioni a 48 kHz. Non sono disponibili misure del margine CPU. Il clock resta invariato.
+### Istruzioni ARM per chiamata alla routine Glide
+
+| Caso | 6.4 | 6.5 |
+|---|---:|---:|
+| OFF, nota ferma | 29 | 14 |
+| ON, nota ferma | 38 | 14 |
+| Rampa EXP | 69 | 53 |
+
+Media di 100 chiamate in Unicorn, conteggio dinamico via UC_HOOK_CODE in test_cost.py. Eseguito il medesimo carico sulla 6.4. La routine esce prima quando pitch e gate sono invariati a rampa conclusa. I valori escludono gli altri stadi DSP, il costo delle periferiche e i tempi di attesa della memoria. Non sono cicli CPU né percentuali di carico complessivo.
+
+Per il test fisico confrontare lo stesso preset e le stesse unità logue nelle due versioni. Registrare 60 secondi con Glide OFF, ON/EXP e ratchet, ripetere durante la lettura dei preset. Annotare click, interruzioni, note sospese e latenza. Nessuna misura hardware del margine CPU è disponibile.
 
 La mappa in firmware/base e il modulo relocate.py sono necessari per la ricompilazione. Il vecchio compilatore Rev. 4 è stato rimosso e i suoi test ora usano il firmware corrente. L’editor conserva le impronte delle versioni storiche per il riconoscimento di VSB esterni e il controllo del downgrade.
 
 ## Riproduzione
 
-Dalla radice del progetto, con Python 3 e i file del ramo 6.4, esegui il controllo di integrità.
+Dalla radice del progetto, con Python 3 e i file del ramo 6.5, esegui il controllo di integrità.
 
     python3 firmware/tools/verify.py
 
@@ -35,4 +48,4 @@ Per ricompilare serve il VSB Korg 1.03 originale. Per le suite di test servono U
     python3 -m pip install ziglang==0.13.0 pyelftools unicorn playwright
     python3 firmware/tools/verify.py /percorso/originale.vsb /percorso/chromium
 
-La [guida della 6.4](firmware/mtxt/MTXT-1-v6.4.md) descrive le prove ripetibili sullo strumento. Nei test automatici il trasporto SysEx è simulato. Il collaudo su hardware non copre tutte le combinazioni di unità logue di terze parti.
+La [guida](firmware/mtxt/MTXT-1-v6.5.md) descrive le prove sul synth. Browser e flash usano periferiche simulate. Il test USB si ferma prima del trasferimento fisico.

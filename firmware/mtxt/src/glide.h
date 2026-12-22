@@ -8,16 +8,21 @@ typedef struct {U16 start,step,length;u8 gate,valid;} Ramp;
 static u32 blocks(u32 t){return 4+(1873*t*t*t+512095)/1024191;}
 /* 64 samples per block at 48 kHz. Q8.8 pitch, Q15 interpolation. */
 ENTRY u32 glide64(u32 target){
- u32 e=GD.events, mode=GD.mode;
- u32 overlap=GR.gate && !(e&2);
- if(e&3)GR.gate=e&1;
- if(!mode || !GR.valid || (mode==2 && !overlap && ((e&1)||target!=GD.last))){
-  GR.valid=GR.gate; GR.length=0;
- }else if(target!=GD.last){
-  GR.start=GD.position; GR.step=0; GR.length=blocks(GD.time);
+ u32 e=GD.events, n=GR.length;
+ /* Most audio blocks have neither a new pitch nor a gate edge. */
+ if(!(e&3)&&GD.last==target){
+  if(!n)return target;
+  if(!GD.mode)GR.length=n=0;
+ }else{
+  u32 mode=GD.mode,overlap=GR.gate && !(e&2);
+  if(e&3)GR.gate=e&1;
+  if(!mode || !GR.valid || (mode==2 && !overlap && ((e&1)||target!=GD.last))){
+   GR.valid=GR.gate; GR.length=n=0;
+  }else if(target!=GD.last){
+   GR.start=GD.position; GR.step=0; GR.length=n=blocks(GD.time);
+  }
+  GD.last=target;
  }
- GD.last=target;
- u32 n=GR.length;
  if(n){
   u32 i=GR.step+1;GR.step=i;
   if(i>=n)GR.length=0;

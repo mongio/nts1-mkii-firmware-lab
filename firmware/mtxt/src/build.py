@@ -1,4 +1,4 @@
-"""Reproducible, offline MTXT-1 v6.4 preset builder. Requires the exact original VSB and base."""
+"""Reproducible, offline MTXT-1 v6.5 preset builder. Requires the exact original VSB and base."""
 import sys, tempfile, subprocess, argparse, struct
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
@@ -145,10 +145,10 @@ def build(raw,user=DEFAULT):
     jump(move(0x1cbc0),move(0x1ca7c))
     write(move(0x1ca86),bytes.fromhex('60460399049a')+bytes.fromhex('00bf')*8)
     hook(0x1ca9c,0x3bb0c,'play4')
-    # CC117 patterns, CC118 mode/scale, CC85 off/on/latch/add
+    # CC117 patterns, CC118 mode/scale, ARP state via SysEx only
     for p,old,new in [(0x4411e,9,11),(0x487d0,9,11),(0x44124,5,23),
-                      (0x487e4,5,23),(0x4412e,0x3fff,85),(0x44130,2,3),
-                      (0x4880c,2,3),(0x441e6,65535,0x2700)]:
+                      (0x487e4,5,23),
+                      (0x4880c,2,3)]:
         check(struct.unpack_from('<H',r3,p)[0]==old,'descriptor '+hex(p))
         write(p,struct.pack('<H',new))
     write(move(0x1bcca),bytes.fromhex('e0b2')) # uxtb r0,r4
@@ -165,11 +165,15 @@ def build(raw,user=DEFAULT):
     for n in (64,68):
         check(r3[0x4413c+2*n:0x4413e+2*n]==b'\xff'*2,'live CC collision')
     write(0x4e472,bytes.fromhex("00bfdff800f0")+struct.pack("<I",BASE+sym["unmapped63"]+1))
-    for cc in (104,105,106,111,112):
-        check(struct.unpack_from("<H",r3,0x4413c+cc*2)[0]==65535,"unexpected mapped CC")
-        slot=0x4e3e8+4*(cc-96)
-        check(prev.u32(r3,slot)==0x4e3d3-0x47d88,"CC route")
-        write(slot,struct.pack("<I",BASE+sym["cc_hook"]+1))
+    check(r3[0x4c3dc:0x4c3e6]==bytes.fromhex('f72e1fd9aa4f97f8a650'),'USB realtime')
+    write(0x4c3dc,bytes.fromhex("dff800f0")+struct.pack("<I",BASE+sym["real65"]+1))
+    check(r3[0x4c420:0x4c428]==bytes.fromhex('9c4b1b78002bc3d1'),'USB RX')
+    write(0x4c420,bytes.fromhex("dff800f0")+struct.pack("<I",BASE+sym["stream65"]+1))
+    for it in (0x4a60,0x4ad0,0x4af0):
+        at=0x47d88+it
+        check(r3[at:at+12]==bytes.fromhex('aff30080')*3,'ITCM reserved')
+        write(at,bytes(12))
+    hook(0x185fe,0x1b794,'knob65',False)
     # Remove the stock scrolling title without touching boot code or USB strings.
     check(r3[0x442d8:0x442e2]==b'NTS-1 NTS\x00','Unexpected title')
     write(0x442d8,b' '*9)
@@ -183,7 +187,7 @@ def build(raw,user=DEFAULT):
     check(result[:256+PAGE]==raw[:256+PAGE] and result[256+3*PAGE:]==raw[256+3*PAGE:],'protected sectors')
     sys.path.insert(0,str(HERE.parents[1]/'tools'))
     from stamp_revision import stamp
-    return stamp(result,64),sym
+    return stamp(result,65),sym
 
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__)

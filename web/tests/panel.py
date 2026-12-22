@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     const port=(name,id)=>Object.assign(new EventTarget(),{name,id,state:'connected',open:async()=>{},close:async()=>{}});
     const rx=port('KNOB','i'),tx=port('SOUND','o');
     window.sent=[];
-    tx.send=(data,t)=>{if(data[1]===105&&data[2]===77){receive([data[0],111,77]);receive([data[0],112,60])}else sent.push([Array.from(data),t])};
+    tx.send=(data,t)=>{if(data[0]===240&&data[8]===77){receive([240,125,77,84,88,65,data[6],77,60,65^data[6]^77^60,247])}else sent.push([Array.from(data),t])};
     window.receive=data=>rx.onmidimessage({data});
     Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>({inputs:new Map([['i',rx]]),outputs:new Map([['o',tx]])})});
     """)
@@ -138,10 +138,10 @@ with sync_playwright() as pw:
         p.click('#page'+page)
         assert p.locator('#voicePanel').evaluate('el=>el.scrollWidth<=el.clientWidth')
     p.click('#fwTab')
-    p.click('#builtIn64')
+    p.click('#builtIn65')
     expect(p.locator('#fileStatus')).to_contain_text('512')
-    expect(p.locator('#dest')).to_have_text('MTXT-1 6.4 · ID 064')
-    expect(p.locator('#digest')).to_have_text('a6353d20ca1bd3574ba6dad0b3451e57be6e9ebdbbfa932651c642e0ff6bb813')
+    expect(p.locator('#dest')).to_have_text('MTXT-1 6.5 · ID 065')
+    expect(p.locator('#digest')).to_have_text('1fee5bdbe07fb7df209b5be6a5daf2b2585a6d3a074ba24fc7916fd216a21a3a')
     expect(p.locator('#install')).to_be_disabled()
     assert not messages()
     p.set_input_files('#vsb',dict(name='broken.vsb',mimeType='application/octet-stream',buffer=b'bad'))

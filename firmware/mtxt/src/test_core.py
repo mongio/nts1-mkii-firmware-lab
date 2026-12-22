@@ -15,9 +15,15 @@ def board(img,sym):
         b.m.mem_write(0x24030000+36,(t*1000).to_bytes(4,'little'))
         b.call(BASE+move(0x17bb0))
     b.timer=timer
-    b.answers=[]
+    b.answers=[];b.packets=[]
     def rx(m,pc,size,user):
-        b.answers.append(bytes(m.mem_read(m.reg_read(UC_ARM_REG_R0),6)))
+        packet=bytes(m.mem_read(m.reg_read(UC_ARM_REG_R0),m.reg_read(UC_ARM_REG_R0+1)))
+        b.packets.append(packet)
+        if packet[0]==240:
+            assert len(packet)==11 and packet[:6]==bytes([240,125,77,84,88,65]) and packet[-1]==247
+            ch,id,v,c=packet[6:10];assert c==65^ch^id^v
+            packet=bytes([176+ch,111,id,176+ch,112,v])
+        b.answers.append(packet)
         m.reg_write(UC_ARM_REG_PC,m.reg_read(UC_ARM_REG_LR))
     b.m.hook_add(UC_HOOK_CODE,rx,begin=0x5a9c,end=0x5a9c)
     return b
@@ -64,7 +70,7 @@ def transport(img,sym,rhythm):
 def run(img,sym):
     for enabled in (False,True):transport(img,sym,enabled)
     b=board(img,sym)
-    for t,name in list(zip((1,350,540,730,920,1110,1300),[b'MTXT',b'TXT-',b'XT-1',b'T-1 ',b'-1  ',b'1   ',b'r6.4'])):
+    for t,name in list(zip((1,350,540,730,920,1110,1300),[b'MTXT',b'TXT-',b'XT-1',b'T-1 ',b'-1  ',b'1   ',b'r6.5'])):
         b.timer(t)
         assert b.events[-1]==('display',name)
     for i,(state,name) in enumerate([(2,b'LATC'),(3,b'ADD '),(1,b'ON  ')]):
@@ -89,7 +95,7 @@ def run(img,sym):
     click()
     assert b.r(ST-8)==0 and b.r(G+6)==1
     b.cc(105,77)
-    assert b.answers.pop()==bytes([176,111,77,176,112,64])
+    assert b.answers.pop()==bytes([176,111,77,176,112,65])
     b.cc(104,65);b.cc(106,64)
     assert b.r(0x2400f6e1)==0
     click();click()
@@ -99,7 +105,7 @@ def run(img,sym):
     for i in range(8):
         for j,x in [(1,60+i),(2,99),(3,80),(0,1+i%2)]:
             f=4*i+j
-            b.cc(104,64+f);b.cc(106,x);b.cc(105,f)
+            b.sx(48+f,x);b.cc(105,f)
             assert b.answers.pop()==bytes([176,111,f,176,112,x])
             assert b.r(0x200043b0+f)==x
     click();click();b.timer(4900)
@@ -134,7 +140,7 @@ def run(img,sym):
             b.m.mem_write(q-32+4*i,bytes([2 if i==3 else 1,60+i,96,50]))
         b.w(q+36,1);b.w(q+8,17);b.w(q+26,100)
         for field,v in [(35,25),(37,mode),(36,100 if mode==5 else 2)]:
-            b.cc(104,64+field);b.cc(106,v);b.cc(105,field)
+            b.sx(48+field,v);b.cc(105,field)
             assert b.answers.pop()[-1]==v
         notes=[]
         for t in range(576):

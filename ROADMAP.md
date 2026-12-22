@@ -1,17 +1,8 @@
-# MTXT-1 · Roadmap 6.5
+# MTXT-1 6.5
 
-## Italiano
+- [x] Global Jump, Catch, Soft su A/B con salvataggio e controllo dall’editor.
+- [x] Trasferimento operazioni proprietarie su SysEx USB MTX v1.
+- [x] Misura istruzioni Glide, verifiche ARM e browser. Vedi [test](TESTS.md).
+- [ ] Collaudo su NTS-1 mkII, compresi salvataggio Global, trasporto e carico audio con unità pesanti. Mantenere 6.4 ufficiale fino alla conferma.
 
-- [ ] **Global → Knob Mode**. Scelta persistente fra Catch (Pickup) e Jump per i potenziometri A e B. Disponibile sullo strumento e nella pagina Global dell’editor via SysEx, senza CC dedicati. TYPE resta invariato.
-  - **Catch**. Dopo il richiamo di un preset, un cambio di parametro o una modifica remota, il valore resta fermo finché la manopola raggiunge o attraversa il valore corrente. Prima dell’aggancio, ignorare il movimento anche in uscita MIDI.
-  - **Jump**. Al primo movimento applicare subito la posizione fisica della manopola.
-  - Verificare aggancio da entrambe le direzioni, valori estremi e persistenza dopo il riavvio.
-- [ ] **MIDI**. Migrare il protocollo proprietario a SysEx e riservare i CC ai controlli musicali.
-
-## English
-
-- [ ] **Global → Knob Mode**. Save a persistent choice of Catch (Pickup) or Jump for knobs A and B. Expose it on the device and in the editor’s Global page over SysEx, with no dedicated CC. Leave TYPE unchanged.
-  - **Catch**. After preset recall, parameter reassignment or remote editing, keep the current value until the knob reaches or crosses it. Suppress outgoing knob messages until pickup.
-  - **Jump**. Apply the physical position as soon as the knob moves.
-  - Test pickup from both directions, range endpoints and persistence after restart.
-- [ ] **MIDI**. Move the proprietary protocol to SysEx and reserve CCs for musical controls.
+Hardware validation pending. Keep 6.4 as the official version until confirmed.

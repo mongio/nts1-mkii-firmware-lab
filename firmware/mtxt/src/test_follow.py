@@ -18,11 +18,14 @@ for addr in (0x1a168,0x19750,0x59e74):
     b.m.hook_add(UC_HOOK_CODE,trace,begin=BASE+addr,end=BASE+addr)
 for t in (1,350,540,730,920,1110,1300):b.timer(t)
 def send(msg):
-    for i in range(0,len(msg),3):
-        b.cc(*msg[i+1:i+3])
+    if msg[0]==240:
+        b.wire(msg)
+        if msg[7]==4:b.timer(1800)
+    else:
+        for i in range(0,len(msg),3):b.rawcc(*msg[i+1:i+3])
     if b.answers:
-        data=b.answers.pop()
-        return [list(data[:3]),list(data[3:])]
+        b.answers.pop()
+        return [list(b.packets.pop())]
     return []
 with sync_playwright() as pw:
     br=pw.chromium.launch(executable_path=sys.argv[2] if len(sys.argv)>2 else None)
@@ -44,7 +47,7 @@ with sync_playwright() as pw:
     print(errors)
     p.click('#connect')
     p.select_option('#portIn','i');p.select_option('#portOut','o')
-    expect(p.locator('#fwBadge')).to_contain_text('6.4 · ID 064')
+    expect(p.locator('#fwBadge')).to_contain_text('6.5 · ID 065')
     t=1500
     def tick():
         global t
@@ -92,9 +95,7 @@ with sync_playwright() as pw:
         assert b.r(ST-8)&7==page and not any(pc==0x1a168 for pc,r,v in calls)
     b.w(ST-8,0)
     calls.clear()
-    b.cc(111,126);b.timer(t+4)
-    b.cc(111,9);b.timer(t+8)
-    b.cc(112,117);tick()
+    b.sx(25,117);tick()
     assert b.events[-1]==('display',b'b117')
     calls.clear()
     b.cc(111,126);b.cc(111,4)
@@ -102,10 +103,10 @@ with sync_playwright() as pw:
     b.cc(112,40);tick()
     assert not any(pc==0x1a168 for pc,r,v in calls)
     for field in [5,4,0,2]:
-        b.cc(111,126);b.cc(111,field);b.cc(112,76)
+        b.sx(16+field,76)
     tick()
     assert [r for pc,r,v in calls if pc==0x1a168]==[2]
-    b.cc(111,126);b.cc(111,1);b.cc(112,0);b.cc(105,79)
+    b.sx(17,0);b.cc(105,79)
     assert b.answers.pop()[-1]==61
     tick()
     assert b.call(BASE+0x1a1f0)==2

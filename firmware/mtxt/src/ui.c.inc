@@ -41,6 +41,7 @@ ENTRY void egLong(u32 text,u32 size,u32 scroll,u32 duration){
 }
 ENTRY void timer5(void){
  old_timer();
+ if(B(0x4a6a)&&(u8)(now()-B(0x4a6b))>=24)B(0x4a6a)=0;
  if(S.hold && B(0x2400f725))hold63(0);
  if(S.pending>=32){follow();return;}
  if(S.job>=128){
@@ -67,7 +68,7 @@ ENTRY void timer5(void){
   if(S.pending==10 || elapsed>=(S.pending==11?82:44)){
    u32 i=S.pending-10;
    if(i<6)display(&"MTXT-1    "[i]);
-   else display("r6.4");
+   else display("r6.5");
    S.pad=time;
    S.pending=i>=6?0:S.pending+1;
   }
@@ -196,6 +197,26 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
  ((void(*)(u32,u32,int))old_type)(a,k,delta);
 }
 ENTRY void pot5(u32 a,u32 k,u32 value){
+ if(k==1||k==2){
+  u32 x=value>>4,page=R.page;
+  track65(k,x);
+  u32 mode=pcFlags(GL)>>2;
+  if(mode&&page){
+   volatile Knob *p=KN(k);
+   u32 y=0,steps=0;
+   if(page==7&&k==2){steps=128;y=GD.time;}
+   if(page==2||page==3){
+    if(k==1){steps=26;y=CFG->swing;}
+    else if(CFG->mode==5){steps=101;y=CFG->amount;}
+   }
+   if(steps){
+    x=scale65(p,40+page,x,y*1023/(steps-1),mode);
+    if(x>1023)return;
+    value=x<<4;
+    p->last=((x*steps)>>10)*1023/(steps-1);
+   }else if(page==1&&k==1){knob65(0x2600,x,0,1);return;}
+  }
+ }
  cancelEG();
  if(R.page==7){
   if(k==1){GD.curve=value>=8192;display(GD.curve?"EXP ":"Lin ");}
