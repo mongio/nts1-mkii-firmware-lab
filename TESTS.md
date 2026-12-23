@@ -1,6 +1,6 @@
 # MTXT-1 6.5 · Rapporto di verifica
 
-Verifiche automatiche su ID 065. Il collaudo fisico riguarda la 6.4. La 6.5 richiede ancora verifica su hardware.
+Installazione e funzionamento della 6.5 confermati su NTS-1 mkII. Le misure di istruzioni riportate qui sono in emulazione.
 
 **Verifiche automatiche**
 

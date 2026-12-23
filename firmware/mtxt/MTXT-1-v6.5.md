@@ -1,6 +1,6 @@
 # MTXT-1 6.5 · ID 065
 
-Build di prova su base Korg 1.03, in attesa di verifica fisica. La versione ufficiale è la 6.4.
+Versione stabile 6.5 su base Korg 1.03, provata su NTS-1 mkII.
 
 ## Editor e installazione
 
