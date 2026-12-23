@@ -10,9 +10,14 @@ static void panelPC(u32 slot){
   if(!GL[14])((void(*)(u8*,u32,u32))0x5a9d)(packet,2,1);
  }
 }
+/* The latest Program Change waits here until notes, ARP and SEQ are idle. */
 ENTRY void pc59(u32 slot){
- if(slot<32 && (pcFlags(GL)&1) && !S.job && !S.pending && !R.page && !RUN && !HELD){
-  S.pad=slot;S.job=71;
+ if(slot<32 && (pcFlags(GL)&1))X.pc=slot+1;
+}
+static void queued66(void){
+ u32 slot=X.pc;
+ if(slot && !S.job && !S.pending && !R.page && !RUN && !HELD && !B(0x2400f725)){
+  X.pc=0;S.pad=slot-1;S.job=71;
  }
 }
 /* Input already filtered by short RX, route and channel. Preserve CC path. */

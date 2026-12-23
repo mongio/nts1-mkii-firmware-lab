@@ -1,14 +1,27 @@
-# MTXT-1 6.5 · ID 065
+# MTXT-1 6.6 · ID 066
 
-Versione stabile 6.5 su base Korg 1.03, provata su NTS-1 mkII.
+**Versione di prova** su base Korg 1.03, non ancora verificata sullo strumento. La stabile resta la 6.5.
 
 ## Editor e installazione
 
 Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. In accensione normale scegli Connetti MIDI. Verifica KNOB in ingresso, SOUND in uscita e il canale. In alto, Editor 6.5 indica la versione del file e Firmware indica quella ricevuta dal synth. Il trattino indica che manca una risposta.
 
-Prima dell’aggiornamento salva un backup completo con [Editor 6.4](https://mongio.github.io/Editor-Lab/mtxt-1/6.4/). Chiudi quella scheda. L’editor 6.5 richiede SysEx e può indicare versione sconosciuta con la 6.4. Scegli Usa MTXT-1 6.5 · ID 065. L’immagine integrata coincide con [MTXT-1-v6.5.vsb](MTXT-1-v6.5.vsb). Accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine prima di riavviare normalmente.
+Prima dell’aggiornamento salva un backup completo con [Editor 6.5](https://mongio.github.io/Editor-Lab/mtxt-1/6.5/). Chiudi quella scheda. L’editor 6.6 riconosce la 6.5 ma ne limita le funzioni. Scegli Usa MTXT-1 6.6 · ID 066. L’immagine integrata coincide con [MTXT-1-v6.6.vsb](MTXT-1-v6.6.vsb). Accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine prima di riavviare normalmente.
 
-Al riavvio controlla che il synth risponda con ID 065. Prima prova solo la lettura di Global e preset.
+Al riavvio controlla che il synth risponda con ID 066. Prima prova solo la lettura di Global e preset.
+
+## Novità della 6.6 e prove sul synth
+
+Il **controllo del carico** misura il lavoro del ciclo audio. Se per circa 85 ms supera il 97% del tempo disponibile, sospende un modulo e lo indica sul display: **CPUr** riverbero, **CPUd** delay, **CPUM** modulazione, **CPUO** oscillatore utente. Un effetto sospeso lascia passare il segnale diretto. Se l’oscillatore da solo è troppo pesante viene silenziato. Cambia TYPE per riattivare. Il controllo non protegge da un’unità che entra in un ciclo infinito o che scrive fuori dalla sua memoria.
+
+1. **Carico**. Collega l’editor. Accanto a Firmware appare CPU in percentuale. Annota il valore con i tuoi suoni abituali: nessuno deve provocare sospensioni.
+2. **Sovraccarico**. Abbassa il volume. Carica la combinazione di unità che bloccava lo strumento. Il display deve mostrare CPU e il pannello deve tornare a rispondere. Cambia TYPE su quel modulo e verifica che riprenda.
+3. **CC121**. Attiva HOLD con CC64, tieni una nota, invia CC121. La nota termina, Glide e Legato restano invariati.
+4. **Pitch bend**. In EG imposta 12, muovi il bend e verifica un’ottava. Riporta a 2. Il valore torna a 2 all’accensione.
+5. **Vibrato**. Muovi la rotella CC1 fino a zero e verifica che l’intonazione torni esatta.
+6. **Program Change**. Con SEQ in corsa invia un Program Change. Il suono cambia allo Stop.
+7. **Canale**. Scegli nell’editor un canale sbagliato. Dopo circa un secondo deve passare a quello giusto.
+8. **Preset**. Salva due volte lo stesso slot e richiamalo.
 
 ## Risposta delle manopole
 
@@ -37,7 +50,7 @@ Per la prova audio usa prima ON con due note distanti un’ottava. Poi in AUTO a
 
 CC5 imposta il tempo. CC65 disattiva a 0–63 e attiva a 64–127. AUTO, curva e stato ARP sono ora controllati da SysEx. Vedi la [tabella MIDI](../../MIDI.md).
 
-## Prove specifiche della 6.5
+## Prove specifiche della 6.6
 
 1. **HOLD**. Ferma SEQ e ARP. Seleziona AHR. Tieni premuto EG, gira TYPE a sinistra di uno scatto e controlla che appaia HOLD. Rilascia EG. Premi e rilascia una nota e poi una seconda. Deve restare l’ultima. Ripeti EG + TYPE a sinistra per disattivare. Controlla che appaia OFF e che il tipo resti AHR. Ogni pressione consente un solo cambio. Per scegliere un altro inviluppo gira TYPE con EG rilasciato. Ripeti mentre stai ancora suonando una nota. Questa deve suonare fino al rilascio del tasto. Un inviluppo che decade fino al silenzio può esaurirsi anche col gate aperto.
 2. **Tremolo**. Tieni EG per almeno due secondi, poi regola A (velocità) e B (profondità). Ripeti muovendoli subito. Verifica che il tremolo cambi senza attivare HOLD. Controlla anche il clic breve. Avviando ARP o SEQ termina la tenuta manuale.
@@ -50,11 +63,11 @@ CC5 imposta il tempo. CC65 disattiva a 0–63 e attiva a 64–127. AUTO, curva e
 
 Global usa la richiesta Korg 0x0E e il dump 0x51. Il blocco contiene 32 byte, codificati in 37 byte MIDI. L’editor parte dalla lettura originale e controlla che nulla sia cambiato prima di inviare. Modifica i parametri nei byte 4–18. Modifica i byte 24–27 solo quando cambia un flag PC o la risposta A/B e trova spazio vuoto o una firma MT compatibile. Attende 0x23 e confronta tutti i byte alla rilettura. Il confronto aggiuntivo dopo il riavvio richiede la stessa sessione dell’editor e gli stessi identificativi di porta. Con porte riassegnate controlla i valori manualmente. Il messaggio di conferma della scrittura da solo non prova la persistenza dopo lo spegnimento.
 
-Il protocollo SysEx MTX usa la richiesta 75 per leggere HOLD e Legato. La richiesta 77 restituisce la revisione 65.
+Il protocollo SysEx MTX usa la richiesta 75 per leggere HOLD e Legato. La richiesta 77 restituisce la revisione 66.
 
 ## Prova del pannello
 
-1. Esci da LP, SP e dalle pagine fisse di ARP e SEQ sullo strumento. Rilascia i pulsanti. Connetti l’editor e attendi ID 065.
+1. Esci da LP, SP e dalle pagine fisse di ARP e SEQ sullo strumento. Rilascia i pulsanti. Connetti l’editor e attendi ID 066.
 2. Seleziona FILTER nell’editor. Verifica il LED e muovi A e B. Dovresti vedere per circa un secondo la lettera della manopola e il valore MIDI. Sul synth A deve regolare Cutoff e B Resonance.
 3. Passa a Sweep. A regola la velocità e B la profondità. Verifica i due lati dello zero. Ripeti per OSC e LFO, poi per EG e Tremolo.
 4. Seleziona un effetto in DELAY o REVERB. Muovi Dry / Wet. B fisica segue il mix e al centro deve apparire bALn. Seleziona di nuovo la pagina principale per tornare a Depth. Anche un pulsante fisico riporta alla gestione locale.
@@ -86,7 +99,7 @@ Apri **Editor MIDI → SEQ** e premi **Ferma**. Premi Leggi dal synth per conser
 
 Swing e ratchet di ARP e SEQ sono indipendenti. Usa i rispettivi comandi di invio dalla schermata normale o da ARP1, ARP2, SEQ1 e SEQ2. Esci dai menu LP e SP prima di scrivere.
 
-### Protocollo MIDI 6.5
+### Protocollo MIDI 6.6
 
 L’editor prepara il trasporto con un SysEx di breve durata e invia Start o Stop MIDI Real Time. I messaggi esterni ordinari seguono il percorso Korg. Evita il rinvio verso altre macchine perché Start e Stop non sono filtrati per canale.
 
@@ -100,8 +113,8 @@ La ricompilazione facoltativa richiede il VSB Korg 1.03 originale per Mac, Pytho
 
 In alternativa, con dipendenze installate, usa Python.
 
-    python3 firmware/mtxt/src/build.py originale.vsb --out MTXT-1-v6.5.vsb
+    python3 firmware/mtxt/src/build.py originale.vsb --out MTXT-1-v6.6.vsb
 
-SHA-256 atteso 1fee5bdbe07fb7df209b5be6a5daf2b2585a6d3a074ba24fc7916fd216a21a3a
+SHA-256 atteso 47c3f424bd445fb9f043dcc336068a963b53ac8906cb2c8a446c1f207f991804
 
 Mantieni alimentazione stabile e copie indipendenti. Nessuna garanzia di recupero. Il ripristino non annulla le scritture già completate.

@@ -1,5 +1,6 @@
-firmware/rev3/src/map.json text eol=lf
-firmware/rev3/mac/** text eol=lf
+firmware/base/map.json text eol=lf
+*.zsh text eol=lf
+*.py text eol=lf
 *.vsb binary
 *.VSB binary
 *.ips binary

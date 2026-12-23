@@ -1,4 +1,4 @@
-"""6.5 atomic edits through the ARM SysEx decoder."""
+"""6.6 atomic edits through the ARM SysEx decoder."""
 from test_core import board,build,Path,sys,ST
 img,sym=build(Path(sys.argv[1]).read_bytes())
 b=board(img,sym)
@@ -32,7 +32,7 @@ for page in [5,6]:
     assert get(1)==67
 b.w(ST-8,0)
 b.cc(104,116);b.cc(104,1)
-assert get(77)==65
+assert get(77)==66
 b.cc(106,93)
 assert get(1)==67
 for field,v in [(32,26),(35,66),(37,8),(36,4),(33,101),(3,101)]:

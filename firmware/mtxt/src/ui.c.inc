@@ -37,16 +37,21 @@ static void cancelEG(void){
    preserving the native overlay unless HOLD was just selected. */
 ENTRY void egLong(u32 text,u32 size,u32 scroll,u32 duration){
  cancelEG();
- if(!S.egTurn)CALL(0x1959c,text,size,scroll,duration);
+ if(!X.egTurn)CALL(0x1959c,text,size,scroll,duration);
 }
 ENTRY void timer5(void){
  old_timer();
  if(B(0x4a6a)&&(u8)(now()-B(0x4a6b))>=24)B(0x4a6a)=0;
- if(S.hold && B(0x2400f725))hold63(0);
+ if(X.hold && B(0x2400f725))hold63(0);
+ if(X.notice){
+  char label[5]={'C','P','U',"OMdr"[X.notice-1],0};
+  X.notice=0;display(label);
+ }
+ queued66();
  if(S.pending>=32){follow();return;}
  if(S.job>=128){
   u32 x=S.job;
-  if(x==128 && R.page==5)panelPC(S.pad);
+  if(x==128 && R.page==5){X.pc=0;panelPC(S.pad);}
   if(x==128)leaveSlot();
   else slotLabel();
   S.job=0;
@@ -68,7 +73,7 @@ ENTRY void timer5(void){
   if(S.pending==10 || elapsed>=(S.pending==11?82:44)){
    u32 i=S.pending-10;
    if(i<6)display(&"MTXT-1    "[i]);
-   else display("r6.5");
+   else display("r6.6");
    S.pad=time;
    S.pending=i>=6?0:S.pending+1;
   }
@@ -87,14 +92,14 @@ ENTRY void timer5(void){
 ENTRY void button5(u32 a,u32 k,u32 down){
  if(R.page==7){
   if(k==2&&!down){
-   if(S.egTurn){
-    S.egTurn=0;((void(*)(u32,u32,u32))old_key)(a,k,0);
+   if(X.egTurn){
+    X.egTurn=0;((void(*)(u32,u32,u32))old_key)(a,k,0);
     CALL(0x1959c,(u32)"GLId",4,0,0);glideLabel();
    }else leaveSlot();
   }
   return;
  }
- if(k==2 && !down)S.egTurn=0;
+ if(k==2 && !down)X.egTurn=0;
  u32 prior=S.pending;
  u32 second=k==2 && down && !DOWN && prior==EG_WAIT && (u8)(now()-S.pad)<EG_WINDOW;
  u32 tap=k==2 && !down && DOWN==4 && egPressed(prior);
@@ -151,7 +156,7 @@ ENTRY void button5(u32 a,u32 k,u32 down){
   if(tap && !DOWN){
    if(prior==EG_SECOND){
     u32 enabled=!legato63();
-    S.legato=1+enabled;
+    X.legato=1+enabled;
     display(enabled?"LEG1":"LEG0");
    }else{S.pad=now();S.pending=EG_WAIT;}
   }
@@ -165,17 +170,17 @@ ENTRY void encoder5(u32 a,u32 k,int delta){
  /* Only steal the negative turn with EG alone. Consume additional
     detents in either direction until release, preserving EG type. */
  if(!R.page && DOWN==4 && section()<=6){
-  if(S.egTurn)return;
-  if(delta>0){S.egTurn=1;R.page=7;S.pending=0;display("GLId");return;}
+  if(X.egTurn)return;
+  if(delta>0){X.egTurn=1;R.page=7;S.pending=0;display("GLId");return;}
   if(delta<0){
-   S.egTurn=1;
+   X.egTurn=1;
    if(RUN || B(0x2400f725)){display("buSY");return;}
-   hold63(!S.hold);
-   display(S.hold?"HOLD":"OFF ");
+   hold63(!X.hold);
+   display(X.hold?"HOLD":"OFF ");
    return;
   }
  }
- if(R.page==7){if(!S.egTurn){GD.mode=(GD.mode+(delta<0?2:1))%3;glideLabel();}return;}
+ if(R.page==7){if(!X.egTurn){GD.mode=(GD.mode+(delta<0?2:1))%3;glideLabel();}return;}
  if(R.page>=5){S.pad=(S.pad+(delta<0?31:1))&31;slotLabel();return;}
  if(S.pending==6||S.pending==7)S.pending=0;
  if(R.page==4){CALL(0x5977c,0x2100,delta,0,1);return;}

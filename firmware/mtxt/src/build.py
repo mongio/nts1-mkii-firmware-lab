@@ -1,4 +1,4 @@
-"""Reproducible, offline MTXT-1 v6.5 preset builder. Requires the exact original VSB and base."""
+"""Reproducible, offline MTXT-1 v6.6 preset builder. Requires the exact original VSB and base."""
 import sys, tempfile, subprocess, argparse, struct
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
@@ -174,6 +174,23 @@ def build(raw,user=DEFAULT):
         check(r3[at:at+12]==bytes.fromhex('aff30080')*3,'ITCM reserved')
         write(at,bytes(12))
     hook(0x185fe,0x1b794,'knob65',False)
+    # 6.6 state, CPU guard, RPN and CC121. All gaps follow a branch or literal.
+    IT=0x47d88
+    for it in (0x5898,0x58a8,0x58b8,0x58e8):
+        check(r3[IT+it:IT+it+12]==bytes.fromhex('aff30080')*3,'ITCM state')
+        write(IT+it,bytes(12))
+    # Audio loop wait. One gap holds the long jump to the wrapper.
+    check(decode_branch(r3,IT+0xabe2)==(IT+0xc970,True),'audio wait')
+    check(r3[IT+0xa73c:IT+0xa748]==bytes.fromhex('aff30080')*3,'ITCM veneer')
+    write(IT+0xa73c,bytes.fromhex('dff800f0')+struct.pack('<I',BASE+sym['wait66']+1))
+    jump(IT+0xabe2,IT+0xa73c,True)
+    for it,old in ((0xc9d8,0x2a038),(0xca20,0x26090),(0xcbf8,0x27ed8)):
+        check(r3[IT+it:IT+it+4]==bytes.fromhex('5ff800f0'),'effect veneer')
+        ptr(IT+it+4,old,'fx66')
+    for cc,old,name in ((98,0x6895,'nrpnhook66'),(99,0x68c1,'nrpnhook66'),(100,0x6633,'rpnhook66'),(101,0x6633,'rpnhook66'),(121,0x664b,'resethook66')):
+        at=IT+0x6660+4*(cc-96)
+        check(prev.u32(rom,at)==old,'CC table')
+        write(at,struct.pack('<I',BASE+sym[name]+1))
     # Remove the stock scrolling title without touching boot code or USB strings.
     check(r3[0x442d8:0x442e2]==b'NTS-1 NTS\x00','Unexpected title')
     write(0x442d8,b' '*9)
@@ -187,7 +204,7 @@ def build(raw,user=DEFAULT):
     check(result[:256+PAGE]==raw[:256+PAGE] and result[256+3*PAGE:]==raw[256+3*PAGE:],'protected sectors')
     sys.path.insert(0,str(HERE.parents[1]/'tools'))
     from stamp_revision import stamp
-    return stamp(result,65),sym
+    return stamp(result,66),sym
 
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__)

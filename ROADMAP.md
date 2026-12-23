@@ -1,7 +1,7 @@
-# MTXT-1 6.5
+# MTXT-1 6.6
 
-- [x] Global Jump, Catch, Soft su A/B con salvataggio e controllo dall’editor.
-- [x] Trasferimento operazioni proprietarie su SysEx USB MTX v1.
-- [x] Misura istruzioni Glide, verifiche ARM e browser. Vedi [test](TESTS.md).
-- [x] Installazione e prova su NTS-1 mkII confermate. Versione stabile 6.5.
-- [ ] Misurare il carico audio sullo strumento con unità logue pesanti.
+- [x] Protezione dal sovraccarico audio e lettura del carico CPU nell’editor.
+- [x] Recupero degli slot dopo una scrittura interrotta.
+- [x] CC121, estensione del pitch bend, vibrato CC1, ricerca del canale, coda Program Change.
+- [x] Stati condivisi fra MIDI e pannello in byte separati.
+- [ ] Installazione e prova su NTS-1 mkII.

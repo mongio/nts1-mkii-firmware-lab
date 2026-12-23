@@ -12,7 +12,7 @@ for line in (root/'SHA256SUMS.txt').read_text().splitlines():
     check(hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,name)
 vsb,=root.glob('firmware/mtxt/*.vsb')
 editor=(root/'web/MTXT-1-Editor.html').read_text()
-encoded=re.search(r'id="image065">([^<]+)</script>',editor).group(1)
+encoded=re.search(r'id="image066">([^<]+)</script>',editor).group(1)
 check(gzip.decompress(base64.b64decode(encoded))==vsb.read_bytes(),'embedded VSB differs')
 for doc in root.rglob('*.md'):
     for path in re.findall(r'\]\(([^)]+)\)',doc.read_text()):
@@ -31,4 +31,4 @@ if len(sys.argv)>1:
             name=test.stem[5:]
             extra=[chrome] if name in ('backup','editor','follow') else [vsb] if name in ('arp','core','presets') else []
             run(test,original,*extra)
-        for test in ('panel','librarian'):run(root/'web/tests'/f'{test}.py',chrome)
+        for test in ('panel','librarian','load'):run(root/'web/tests'/f'{test}.py',chrome)

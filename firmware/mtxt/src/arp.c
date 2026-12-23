@@ -1,4 +1,4 @@
-/* MTXT-1 6.5 · Korg 1.03 */
+/* MTXT-1 6.6 · Korg 1.03 */
 /* NTS-1 mkII 1.03 only. All callback addresses are Thumb pointers. */
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -13,8 +13,9 @@ typedef unsigned int u32;
 #define N 24
 /* Upper 40 bytes of the original 64-byte list reserved by limiting both
    input routes. No allocation, no dependence on unverified free SRAM. */
-struct state { u8 notes[N], count, root, selection, add:1, hold:1, deferred:1, local:1, legato:2, egTurn:1, tx, pending:7, fast:1, job, pad; };
+struct state { u8 notes[N], count, root, selection, add, tx, pending, job, pad; };
 _Static_assert(sizeof(struct state)==32,"space");
+#include "ext.h"
 #define S (*(volatile struct state *)(0x2400f564+32))
 #define FREE (S.selection>=12)
 #define SCALE (S.selection%12)
@@ -50,6 +51,7 @@ static void clear(void){
 }
 ENTRY void init4(void){
  for(u32 i=0;i<40;i++) KEYS[24+i]=0;
+ X.hold=X.deferred=X.legato=X.egTurn=X.fast=X.pc=X.mod=X.range=X.rpn=0;
  B(0x4a6a)=B(0x4a60)=B(0x4ad0)=B(0x4af0)=0;
  GD.mode=GD.curve=GR.gate=GR.valid=0;GD.time=32;
  S.pending=10;
@@ -118,17 +120,17 @@ static void toggle(u32 note){
 }
 /* The mono voice retains only the last released note. Its entry stays
    in the native key list until replacement or explicit release. */
-static u32 legato63(void){return S.legato?S.legato-1:B(0x240001c9);}
+static u32 legato63(void){return X.legato?X.legato-1:B(0x240001c9);}
 static void releaseHeld(void){
- if(!S.deferred)return;
- S.deferred=0;
+ if(!X.deferred)return;
+ X.deferred=0;
  if(!RUN && HELD==1){
   u32 n=KEYS[0];
-  if(S.local)CALL(0x1cfd8,n);else CALL(0x1cd08,n);
+  if(X.local)CALL(0x1cfd8,n);else CALL(0x1cd08,n);
  }
 }
 static void hold63(u32 enable){
- S.hold=enable;
+ X.hold=enable;
  if(!enable)releaseHeld();
 }
 /* Reproduce the native overlapping-note prologue only when overriding
@@ -143,7 +145,7 @@ TAIL void overlap63(u32 n,u32 v,u32 legato){
  "1: ldr pc,=0x0801cc87\n 2: add sp,#12\n pop {r4,r5,r6,r7,pc}\n .ltorg");
 }
 static void note63(u32 n,u32 v,u32 local){
- u32 mode=S.legato;
+ u32 mode=X.legato;
  if(mode && HELD){
   overlap63(n,v,mode-1);
   if(local)CALL(0x3bd2c,n,v);
@@ -155,11 +157,11 @@ static void press(u32 note,u32 velocity,u32 local){
  u32 before=HELD;
  u32 active=RUN;
  if(!active){
-  u32 prior=S.deferred && before==1, last=KEYS[0],send=S.local;
+  u32 prior=X.deferred && before==1, last=KEYS[0],send=X.local;
   if(prior && (last==note || !legato63())){releaseHeld();prior=0;}
   note63(note,velocity,local);
   if(prior){
-   S.deferred=0;
+   X.deferred=0;
    if(send)CALL(0x1cfd8,last);else CALL(0x1cd08,last);
   }
   return;
@@ -188,8 +190,8 @@ static void press(u32 note,u32 velocity,u32 local){
 }
 static void lift(u32 note,u32 local){
  if(note>127)return;
- if(!RUN && S.hold && HELD==1 && KEYS[0]==note){
-  if(!S.deferred){S.local=local;S.deferred=1;}
+ if(!RUN && X.hold && HELD==1 && KEYS[0]==note){
+  if(!X.deferred){X.local=local;X.deferred=1;}
   return;
  }
  if(!RUN && local){CALL(0x1cfd8,note);return;}
@@ -225,7 +227,7 @@ ENTRY void stop4(void){
  F(0x1cf60)();
 }
 ENTRY void panic4(void){
- S.hold=S.deferred=0;
+ X.hold=X.deferred=0;
  clear();
  F(0x1cff4)();
  HELD=0;
@@ -250,11 +252,11 @@ ENTRY void blink(void){
   if(PERIOD==400){
    PERIOD=200;
    if(PHASE>=200)PHASE=0;
-   S.fast=1;
+   X.fast=1;
   }
- }else if(S.fast){
+ }else if(X.fast){
   if(PERIOD==200)PERIOD=400;
-  S.fast=0;
+  X.fast=0;
  }
 }
 ENTRY void led_tick(u32 arg){
@@ -381,6 +383,7 @@ ENTRY void play4(u32 pos,u32 base,u32 vel){
 }
 
 #include "midi.h"
+#include "load.h"
 /* SEQ and ARP share the clock but never play at the same time.
    Keep the native pattern engine, including transposition and rests. */
 ENTRY void seq_tick(u32 edge,u32 counter){

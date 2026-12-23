@@ -94,11 +94,33 @@ assert ops[-1]==('protect',1)
 fault=0
 init()
 run(0,0);assert b.r(p+0x121)==83
+# The damaged twin is recycled. The valid copy is never erased first.
+def recycled(value,slot=0):
+    ops.clear();b.w(p+0x121,value);run(1,slot)
+    erases=[o for o in ops if o[0]==0x1133c]
+    assert len(erases)==1
+    init();run(0,slot);assert b.r(p+0x121)==value
+    return erases[0][1]
+one=recycled(84)
+b.w(p+0x121,85);run(1,0)                      # both copies valid again
+newest=0x30000 if int.from_bytes(flash[0x30008:0x3000c],'little')>int.from_bytes(flash[0x31008:0x3100c],'little') else 0x31000
+twin=newest^0x1000
+# Power lost during the erase: arbitrary bytes over the whole sector.
+flash[twin:twin+4096]=bytes((i*73+11)&255 for i in range(4096))
+init();run(0,0);assert b.r(p+0x121)==85
+assert recycled(86)==twin
+# First save of an empty slot interrupted at every kind of offset.
+for slot,cut in ((9,4),(10,111),(11,531)):
+    a=0x30000+8192*slot;flash[a:a+8192]=b'\xff'*8192
+    fault=cut;b.w(p+0x121,50);run(1,slot,131);fault=0
+    init();run(0,slot,133)
+    recycled(51,slot)
 ops.clear()
-run(1,0,130)
-flash[0x30000+8192*4+3000]=0
-flash[0x30000+8192*4+4096+3000]=0
-run(1,4,130)
+# Foreign data in a slot never saved by us, in either sector, head or tail.
+a=0x30000+8192*5
+for at in (0,3000,4096,4096+3000):
+    flash[a:a+8192]=b'\xff'*8192;flash[a+at]=0
+    run(1,5,130)
 b.w(0x2400f725,1);run(1,7,132)
 assert not ops
 print('PASS 32 panel slots, restart, overwrite, CRC, partial write fallback, foreign data and playback guards')
@@ -136,5 +158,5 @@ if __name__=='__main__':
     b.cc(64,127);run(0,0)
     b.cc(105,75);assert b.answers.pop()[-1]&1
     b.cc(105,73);assert b.answers.pop()[-1]==0
-    assert b.r(ST+27)&48==0
+    assert b.r(ST+27)==0
     print('PASS Auto, live HOLD independent, legacy record defaults')

@@ -57,13 +57,17 @@ static u32 link58(u32 op,u32 v){
 }
 ENTRY void receive5(u32 op,u32 v){
  if(v>127)return;
- if(S.pending==EG_WAIT && !(op==1 && v==75))S.pending=0;
+ /* Live reads leave the EG double-click window open. */
+ if(S.pending==EG_WAIT && (op!=1 || v>=79))S.pending=0;
 
  u32 field;
  /* Explicit storage and sequencer transactions take priority over screen refresh. */
  if(op==1&&v==73){reply5(v,GD.mode|(GD.curve<<2));return;}
  if(op==1&&v==74){reply5(v,GD.time);return;}
- if(op==1&&v==75){reply5(75,S.hold|(legato63()<<1));return;}
+ if(op==1&&v==75){reply5(75,X.hold|(legato63()<<1));return;}
+
+ if(op==1&&v==76){reply5(v,X.load);return;}
+ if(op==1&&v==72){u32 x=X.shed;X.shed=0;reply5(v,x);return;}
 
  if(S.pending>=32 && S.pending<93)S.pending=0;
  if(op==1 && v==79){
@@ -76,7 +80,7 @@ ENTRY void receive5(u32 op,u32 v){
  }
  if(link58(op,v))return;
  if(op==1){
-  if(v==77){reply5(77,65);return;}
+  if(v==77){reply5(77,66);return;}
   if(v==78){reply5(78,R.page);return;}
   if(v>=32 && v<=37){
    volatile Settings *s=v<35?&R.arp:&R.seq;
@@ -118,15 +122,19 @@ apply:;
    original 6/7, 38/39 and 96+ paths with the original registers. */
 ENTRY void live63(u32 op,u32 value){
  if(value>127)return;
- if(op==5)GD.time=value;
+ if(op==1)X.mod=value;
+ else if(op==6){
+  /* RPN 0/0. Whole semitones, a zero state means 2. */
+  if(X.rpn==0x7f7f)X.range=(value>24?24:value)^2;
+ }else if(op==5)GD.time=value;
  else if(op==65)GD.mode=value>=64;
  else if(op==64){
   if(value<64 || (!RUN && !B(0x2400f725)))hold63(value>=64);
- }else if(op==68)S.legato=1+(value>=64);
+ }else if(op==68)X.legato=1+(value>=64);
 }
 TAIL void unmapped63(void){
  __asm volatile(
- "cmp r2,#95\n bhi 1f\n cmp r4,#5\n beq 5f\n cmp r4,#38\n beq 2f\n blo 3f\n cmp r4,#39\n beq 4f\n"
- "5: mov r0,r4\n mov r1,r7\n bl live63\n ldr pc,=0x664b\n"
+ "cmp r2,#95\n bhi 1f\n cmp r4,#38\n beq 2f\n cmp r4,#39\n beq 4f\n"
+ "mov r0,r4\n mov r1,r7\n bl live63\n cmp r4,#38\n blo 3f\n ldr pc,=0x664b\n"
  "1: ldr pc,=0x6655\n 2: ldr pc,=0x6ae1\n 3: ldr pc,=0x6731\n 4: ldr pc,=0x66fb\n .ltorg");
 }

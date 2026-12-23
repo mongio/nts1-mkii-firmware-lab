@@ -43,6 +43,10 @@ static u32 tailBlank(u32 a){
 typedef struct {u32 tag,pos,slot,mode,state; Record data;} Link58;
 #define W (*(volatile Link58*)(0x2400e534+2304))
 #define LINK58 0x58543538u
+/* Written by us, complete or cut short by a power loss. */
+static u32 ours(Record *p){
+ return p->magic==MAGIC||erased(p,sizeof *p);
+}
 static u32 operate(u32 job,u32 remote){
  u32 slot=(job-1)&31,base=0x30000+8192*slot;
  Record *x=BUF,*y=BUF+1;
@@ -65,14 +69,17 @@ static u32 operate(u32 job,u32 remote){
   if(((u32(*)(void*,u32))0x0805972d)(last->prog,2))return 134;
   *(volatile u32*)0x2400f580=rhythm;
   if((ext>>11)==(0x474c5000u>>11) && (ext&3)<3){
-   GD.time=(ext>>3)&127;GD.curve=(ext>>2)&1;S.legato=1+((ext>>10)&1);GD.mode=ext&3;
-  }else{GD.mode=GD.curve=S.legato=0;GD.time=32;}
+   GD.time=(ext>>3)&127;GD.curve=(ext>>2)&1;X.legato=1+((ext>>10)&1);GD.mode=ext&3;
+  }else{GD.mode=GD.curve=X.legato=0;GD.time=32;}
   return OK;
  }
- if((!vx&&!erased(x,sizeof *x))||(!vy&&!erased(y,sizeof *y)))return LOCK;
+ /* The first save needs two sectors free of foreign data. From then on a
+    valid copy proves that both belong to this slot, so a damaged twin is an
+    interrupted write or erase and can be recycled. */
+ if(!vx&&!vy&&!(ours(x)&&ours(y)&&tailBlank(base)&&tailBlank(base+4096)))return LOCK;
  u32 which=(vx||vy)?1-newest:0;
- u32 a=base+4096*which;
- if(a<0x30000||a>=0x70000||!tailBlank(a))return LOCK;
+ u32 a=base+4096*which,blank=erased(BUF+which,sizeof *x)&&tailBlank(a);
+ if(a<0x30000||a>=0x70000)return LOCK;
  Record *p=BUF+2;
  p->magic=MAGIC;p->slot=slot;p->gen=(vx||vy)?last->gen+1:1;
  if(!p->gen)return LOCK;
@@ -97,7 +104,7 @@ static u32 operate(u32 job,u32 remote){
  /* Blank destinations do not need an erase. Never erase the newest copy. */
  CALL(0x112a4,0);
  u32 err=0;
- if(which?vy:vx)err=((u32(*)(u32))0x0801133d)(a>>12);
+ if(!blank)err=((u32(*)(u32))0x0801133d)(a>>12);
  if(!err)err=WRITE(a,p,532);
  Record *verify=BUF+which;
  if(!err)err=READ(a,verify,532);

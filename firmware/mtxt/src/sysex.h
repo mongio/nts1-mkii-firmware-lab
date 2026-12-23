@@ -1,6 +1,7 @@
 /* USB SOUND only. F0 7D M T X 01 channel opcode value xor F7.
    Reply opcode = request index, version byte = 65 (response bit).
-   Experiment ID 7D is shared. Check the entire signature and direction. */
+   Experiment ID 7D is shared. Check the entire signature and direction.
+   Channel 127 is accepted only by the read-only firmware query. */
 #define RX65 ((volatile u8*)0x4a60)
 static void reply5(u32 id,u32 value){
  u8 ch=GL[15]&15;
@@ -25,7 +26,7 @@ ENTRY u32 byte65(u32 x){
  }
  buf[0]=0;
  if(n==10 && buf[2]==77 && buf[3]==84 && buf[4]==88 && buf[5]==1 &&
-    buf[6]==(GL[15]&15) && buf[9]==(1^buf[6]^buf[7]^buf[8])){
+    (buf[6]==(GL[15]&15) || (buf[6]==127 && buf[7]==1 && buf[8]==77)) && buf[9]==(1^buf[6]^buf[7]^buf[8])){
   u32 op=buf[7],v=buf[8];
   if(op<3||(op>=48&&op<86))receive5(op,v);
   else if(op>=16&&op<45)focus65(op-16,v);

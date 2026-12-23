@@ -20,7 +20,7 @@ for bad in [frame(1,77,1),p[:-2]+[247],p[:-1]+[0,247],p[:6]+[176,65,0,247]]:
  b.wire(bad)
 assert not b.answers
 b.wire(p[:6]+[248]+p[6:])
-assert len(b.answers)==1 and b.answers.pop()[-1]==65
+assert len(b.answers)==1 and b.answers.pop()[-1]==66
 b.wire(b.packets[-1]);assert not b.answers
 b.wire(frame(5,0));assert b.r(0x7980)==0
 b.wire(frame(5,127));assert b.r(0x7980)==2
@@ -41,5 +41,5 @@ tx=Board(img,sym)
 tx.m.reg_write(UC_ARM_REG_C1_C0_2,0xf<<20)
 for a in [0x2400e04d,0x2400e04a]:tx.w(a,1)
 tx.sx(1,77)
-assert bytes(tx.m.mem_read(0x20006390+20,16))==bytes.fromhex('04f07d4d 04545841 04004d41 064df700')
-print('PASS native USB packetizer and four MIDI event packets for ID 065')
+assert bytes(tx.m.mem_read(0x20006390+20,16))==bytes.fromhex('04f07d4d 04545841 04004d42 064ef700')
+print('PASS native USB packetizer and four MIDI event packets for ID 066')

@@ -24,7 +24,8 @@ if __name__=='__main__':
     dispatch(176,0,0x4878)
     dispatch(192,32);assert not b.r(job)
     b.w(0x240001b8+27,2);dispatch(192,9);assert not b.r(job)
-    b.w(0x240001b8+27,3);dispatch(192,9);assert b.r(job)==71
+    b.w(0x240001b8+27,3);dispatch(192,9);assert not b.r(job)
+    b.timer(9000);assert b.r(job)==71
     b.w(p+0x121,11)
     b.call('work55')
     assert not b.r(job) and not b.answers and b.r(p+0x121)!=11
