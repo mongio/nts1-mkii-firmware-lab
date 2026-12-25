@@ -1,6 +1,6 @@
 # MTXT-1 6.6 · Rapporto di verifica
 
-La 6.6 è verificata solo in emulazione. La base 6.5 è stata provata su NTS-1 mkII. Le misure di istruzioni riportate qui sono in emulazione.
+Le suite qui descritte girano in emulazione. Il controllo del carico è provato con tempi simulati. Le misure di istruzioni riportate qui sono in emulazione.
 
 **Verifiche automatiche**
 

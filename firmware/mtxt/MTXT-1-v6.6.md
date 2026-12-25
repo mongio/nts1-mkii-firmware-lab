@@ -1,10 +1,10 @@
 # MTXT-1 6.6 · ID 066
 
-**Versione di prova** su base Korg 1.03, non ancora verificata sullo strumento. La stabile resta la 6.5.
+Versione stabile su base Korg 1.03.
 
 ## Editor e installazione
 
-Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. In accensione normale scegli Connetti MIDI. Verifica KNOB in ingresso, SOUND in uscita e il canale. In alto, Editor 6.5 indica la versione del file e Firmware indica quella ricevuta dal synth. Il trattino indica che manca una risposta.
+Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. In accensione normale scegli Connetti MIDI. Verifica KNOB in ingresso, SOUND in uscita e il canale. In alto, Editor 6.6 indica la versione del file e Firmware indica quella ricevuta dal synth. Il trattino indica che manca una risposta.
 
 Prima dell’aggiornamento salva un backup completo con [Editor 6.5](https://mongio.github.io/Editor-Lab/mtxt-1/6.5/). Chiudi quella scheda. L’editor 6.6 riconosce la 6.5 ma ne limita le funzioni. Scegli Usa MTXT-1 6.6 · ID 066. L’immagine integrata coincide con [MTXT-1-v6.6.vsb](MTXT-1-v6.6.vsb). Accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine prima di riavviare normalmente.
 
