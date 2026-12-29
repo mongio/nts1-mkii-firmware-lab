@@ -6,7 +6,7 @@ La 6.6 protegge lo strumento dal sovraccarico delle unità logue, mostra il cari
 
 [Editor e installer 6.6](web/MTXT-1-Editor.html) · [Guida e prove sul synth](firmware/mtxt/MTXT-1-v6.6.md) · [VSB](firmware/mtxt/MTXT-1-v6.6.vsb) · [MIDI IT/EN](MIDI.md) · [Test](TESTS.md) · [Sorgenti](firmware/mtxt/src)
 
-1. Salva il backup completo con [Editor 6.5](https://mongio.github.io/Editor-Lab/mtxt-1/6.5/) e chiudi la scheda.
+1. Salva il backup completo con [Editor 6.5](https://github.com/mongio/Editor-Lab/blob/100bf0c/mtxt-1/6.5/index.html) e chiudi la scheda.
 2. Apri l’HTML 6.6 in Chrome e autorizza MIDI e SysEx.
 3. Accendi il synth tenendo premuto OSC, usa l’installer integrato e attendi il termine. Al riavvio controlla ID 066.
 

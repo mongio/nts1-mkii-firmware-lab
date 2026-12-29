@@ -1,4 +1,4 @@
-/* Korg 1.03 GLOB (32 bytes). Keep active RAM untouched until reboot. */
+/* Korg 1.3 GLOB (32 bytes). Keep active RAM untouched until reboot. */
 #define GL ((volatile u8*)0x240001b8)
 static u32 pcFlags(volatile u8 *g){
  return g[24]=='M'&&g[25]=='T'&&g[26]==1&&g[27]<12?g[27]:1;

@@ -1,10 +1,10 @@
 #!/bin/zsh
-# Compile from a user-supplied Korg 1.03 VSB, in a separate Python environment.
+# Compile from a user-supplied Korg 1.3 VSB, in a separate Python environment.
 set -eu
 cd "${0:A:h}"
 input=${1:-}
 if [[ -z "$input" ]]; then
-  input=$(osascript -e 'POSIX path of (choose file with prompt "Seleziona il VSB Korg originale 1.03 per NTS-1 mkII")')
+  input=$(osascript -e 'POSIX path of (choose file with prompt "Seleziona il VSB Korg originale 1.3 per NTS-1 mkII")')
 fi
 out="$HOME/Downloads/MTXT-1-v6.6.vsb"
 if [[ -e "$out" ]]; then

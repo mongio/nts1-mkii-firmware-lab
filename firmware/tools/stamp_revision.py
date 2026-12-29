@@ -1,4 +1,4 @@
-"""Firmware Lab producer step for a new NTS-1 mkII build based on Korg 1.03.
+"""Firmware Lab producer step for a new NTS-1 mkII build based on Korg 1.3.
 Run only after linking, with the final 64 bytes of sector 2 reserved.
 This utility is separate from the USB installer. No device I/O.
 """

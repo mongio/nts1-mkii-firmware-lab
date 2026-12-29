@@ -2,7 +2,7 @@
 
 Tutti gli offset escludono l'intestazione di 256 byte. La mappa, ottenuta
 seguendo il flusso Thumb-2, elenca solo istruzioni e puntatori verificati.
-Il file di ingresso è sempre la versione Korg per Mac 1.03.
+Il file di ingresso è sempre la versione Korg per Mac 1.3.
 """
 import hashlib
 import json

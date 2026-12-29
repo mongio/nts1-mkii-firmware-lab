@@ -1,5 +1,5 @@
-/* MTXT-1 6.6 · Korg 1.03 */
-/* NTS-1 mkII 1.03 only. All callback addresses are Thumb pointers. */
+/* MTXT-1 6.6 · Korg 1.3 */
+/* NTS-1 mkII 1.3 only. All callback addresses are Thumb pointers. */
 typedef unsigned char u8;
 typedef unsigned int u32;
 #define B(a) (*(volatile u8 *)(a))

@@ -1,12 +1,12 @@
 # MTXT-1 6.6 · ID 066
 
-Versione stabile su base Korg 1.03.
+Versione stabile su base Korg 1.3.
 
 ## Editor e installazione
 
 Scarica [MTXT-1-Editor.html](../../web/MTXT-1-Editor.html) e aprilo in Chrome. In accensione normale scegli Connetti MIDI. Verifica KNOB in ingresso, SOUND in uscita e il canale. In alto, Editor 6.6 indica la versione del file e Firmware indica quella ricevuta dal synth. Il trattino indica che manca una risposta.
 
-Prima dell’aggiornamento salva un backup completo con [Editor 6.5](https://mongio.github.io/Editor-Lab/mtxt-1/6.5/). Chiudi quella scheda. L’editor 6.6 riconosce la 6.5 ma ne limita le funzioni. Scegli Usa MTXT-1 6.6 · ID 066. L’immagine integrata coincide con [MTXT-1-v6.6.vsb](MTXT-1-v6.6.vsb). Accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine prima di riavviare normalmente.
+Prima dell’aggiornamento salva un backup completo con [Editor 6.5](https://github.com/mongio/Editor-Lab/blob/100bf0c/mtxt-1/6.5/index.html). Chiudi quella scheda. L’editor 6.6 riconosce la 6.5 ma ne limita le funzioni. Scegli Usa MTXT-1 6.6 · ID 066. L’immagine integrata coincide con [MTXT-1-v6.6.vsb](MTXT-1-v6.6.vsb). Accendi tenendo premuto OSC, verifica USB, controlla la destinazione e conferma. Attendi il termine prima di riavviare normalmente.
 
 Al riavvio controlla che il synth risponda con ID 066. Prima prova solo la lettura di Global e preset.
 
@@ -107,7 +107,7 @@ Lo stato 79 restituisce 61 quando il dispositivo è pronto, 1 durante la riprodu
 
 ## Generazione locale
 
-La ricompilazione facoltativa richiede il VSB Korg 1.03 originale per Mac, Python 3 con venv, pyelftools e ziglang 0.13.0. Dalla radice del progetto su Mac esegui il comando seguente. Lo script chiede il file originale, installa le dipendenze in un ambiente temporaneo, verifica SHA-256 e salva in Download senza installare nulla sul synth.
+La ricompilazione facoltativa richiede il VSB Korg 1.3 originale per Mac, Python 3 con venv, pyelftools e ziglang 0.13.0. Dalla radice del progetto su Mac esegui il comando seguente. Lo script chiede il file originale, installa le dipendenze in un ambiente temporaneo, verifica SHA-256 e salva in Download senza installare nulla sul synth.
 
     /bin/zsh firmware/mtxt/src/build-mac.zsh
 

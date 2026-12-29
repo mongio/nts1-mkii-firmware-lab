@@ -46,7 +46,7 @@ Dalla radice del progetto, con Python 3 e i file del ramo 6.6, esegui il control
 
     python3 firmware/tools/verify.py
 
-Per ricompilare serve il VSB Korg 1.03 originale. Per le suite di test servono Unicorn, Playwright e Chromium. Sostituisci i due percorsi con quelli locali.
+Per ricompilare serve il VSB Korg 1.3 originale. Per le suite di test servono Unicorn, Playwright e Chromium. Sostituisci i due percorsi con quelli locali.
 
     python3 -m pip install ziglang==0.13.0 pyelftools unicorn playwright
     python3 firmware/tools/verify.py /percorso/originale.vsb /percorso/chromium
